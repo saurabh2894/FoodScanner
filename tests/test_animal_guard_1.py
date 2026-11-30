@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from foodscan.classify import _scoped_animal_terms
 from foodscan.pipeline import analyse_text
 
 ROWS = ["beef", "lamb", "pork", "chicken", "veal", "turkey", "duck", "goose"]
@@ -44,6 +45,10 @@ def test_synthetic_animal_powders_abstain_whatever_the_text_states(t):
 def test_synthetic_conditioned_forms_abstain_or_follow_the_existing_guards(t):
     for f in ("smoked {x}", "cured {x}", "canned {x}", "breaded {x}", "battered {x}", "fried {x}", "pan fried {x}", "minced {x}", "formed {x}", "cooked {x}", "chilled {x}",
               "{x} (XQ9)", "{x} (rice)", "{x} (milk)", "{x} (egg)", "{x} (brine)", "{x} (canned)", "{x} (preserved)", "{x} (sunflower oil)", "{x}, water", "{x}, rice"):
+        if f in ("smoked {x}", "cured {x}"):
+            # smoked-cured-27d: FAO Table 1 Group 3 "salted, dried, cured, or smoked meats and fish" (https://www.fao.org/3/ca5644en/ca5644en.pdf p.7) places scoped meat and finfish rows in Group 3
+            assert g(f.format(x=t))[0] == (3 if t in _scoped_animal_terms() else None), f.format(x=t)
+            continue
         assert g(f.format(x=t))[0] is None, f.format(x=t)
     assert g(f"{t}, salt")[0] == 3 and g(f"{t}, sugar")[0] == 3 and g(f"{t}, sunflower oil")[0] == 3
     assert g(f"hydrogenated {t}")[0] == 4 and g(f"{t}, flavour")[0] == 4 and g(f"{t}, maltodextrin")[0] == 4

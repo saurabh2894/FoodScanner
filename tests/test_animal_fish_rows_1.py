@@ -66,6 +66,11 @@ def test_synthetic_powders_and_conditioned_forms_abstain(t):
     smoked_rows = {"haddock", "sturgeon", "whitefish"}
     for f in ("{x} powder", "100% {x} powder", "whole {x} powder", "smoked {x}", "cured {x}", "canned {x}", "breaded {x}", "battered {x}", "fried {x}", "minced {x}", "formed {x}", "cooked {x}", "chilled {x}",
               "{x} (XQ9)", "{x} (rice)", "{x} (milk)", "{x} (brine)", "{x} (sunflower oil)", "{x}, water"):
+        if f in ("smoked {x}", "cured {x}"):
+            # smoked-cured-27d: reversed with the FAO Table 1 Group 3 clause "salted, dried, cured, or smoked meats and fish" (https://www.fao.org/3/ca5644en/ca5644en.pdf p.7); scoped rows are Group 3, unscoped shellfish and others still abstain
+            from foodscan.classify import _scoped_animal_terms
+            assert g(f.format(x=t))[0] == (3 if t in _scoped_animal_terms() else None), f.format(x=t)
+            continue
         if f == "smoked {x}" and t in smoked_rows:
             assert g(f.format(x=t))[0] == 3, f.format(x=t)
             continue

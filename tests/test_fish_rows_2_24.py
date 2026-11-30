@@ -31,8 +31,13 @@ def test_synthetic_all_rows_are_group_1():
         assert g(f"{t.title()} (5%)")[0] == 1, t
 
 
+def test_smoked_trout_is_group_3_on_the_scoped_finfish_row():
+    # smoked-cured-27d: FAO Table 1 Group 3 "salted, dried, cured, or smoked meats and fish"
+    assert g("Smoked Trout")[0] == 3
+
+
 def test_synthetic_processed_form_words_abstain():
-    for t in ["Smoked Trout", "Canned Clam", "Fried Squid", "Breaded Oyster", "Oyster Sauce", "Squid Ink", "Clam Chowder", "Squid Powder"]:
+    for t in ["Canned Clam", "Fried Squid", "Breaded Oyster", "Oyster Sauce", "Squid Ink", "Clam Chowder", "Squid Powder"]:
         assert g(t)[0] is None, t
 
 
