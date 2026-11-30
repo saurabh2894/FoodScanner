@@ -312,6 +312,13 @@ def animal_dried(ing, kind: str) -> bool:
     return kind == "whole_food" and is_animal_row(row) and any(m in row["source"] for m in _DRIED_SCOPES) and _added(ing, _ANIMAL_DRIED)
 
 
+# dry-animal-27c: "dry" is a descriptor that leaves a plant food in Group 1, but on an animal row it can mean dried (FAO Group 3 example) or dry-aged (fresh meat aged); the label does not say which, so it abstains
+# instead of silently falling to Group 1. "dried" and "dehydrated" keep their Group 3 route.
+def animal_dry_word(ing, kind: str) -> bool:
+    row = lookup(ing.name)
+    return kind == "whole_food" and is_animal_row(row) and _added(ing, frozenset({"dry"})) and not _added(ing, _ANIMAL_DRIED)
+
+
 def animal_dried_unscoped(ing, kind: str) -> bool:
     row = lookup(ing.name)
     return kind == "whole_food" and is_animal_row(row) and not any(m in row["source"] for m in _DRIED_SCOPES) and _added(ing, _ANIMAL_DRIED)
@@ -889,6 +896,7 @@ def classify_ingredients(ings: list[Ingredient], declarations: list[str] | None 
     animal_powders = [i.raw for i, k in zip(ings, kinds) if animal_powder(i, k)]
     animal_dry = [i.raw for i, k in zip(ings, kinds) if animal_dried(i, k)]
     animal_dry_unscoped = [i.raw for i, k in zip(ings, kinds) if animal_dried_unscoped(i, k)]
+    animal_dry_ambiguous = [i.raw for i, k in zip(ings, kinds) if animal_dry_word(i, k)]
     wf_condition = [(i.raw, whole_food_observed(i, k)) for i, k in zip(ings, kinds) if whole_food_observed(i, k)]
     wf_nested = [(i.raw, whole_food_nested(i, k)) for i, k in zip(ings, kinds) if whole_food_nested(i, k)]
     kinds = ["food_powder" if powder_routed(i, k) else k for i, k in zip(ings, kinds)]
@@ -930,6 +938,8 @@ def classify_ingredients(ings: list[Ingredient], declarations: list[str] | None 
         return Classification(None, reason=what + names + "; ".join(f"{raw}: {', '.join(r)}" for raw, r, _ in bracket_unknown) + tail)
     if animal_powders:
         return Classification(None, reason="a powder of an animal food is named (" + "; ".join(animal_powders) + "): no source read names powdered meat, poultry, fish or seafood, so its form and composition are not established and no group is asserted, whatever percentage the item states")
+    if animal_dry_ambiguous:
+        return Classification(None, reason="the word dry is used on an animal food (" + "; ".join(animal_dry_ambiguous) + "): it can mean dried (an FAO Group 3 example names dried meats and fish) or dry-aged fresh meat, and the label does not say which, so no group is asserted")
     if animal_dry_unscoped:
         return Classification(None, reason="a dried or salted form of an animal food is named (" + "; ".join(animal_dry_unscoped) + "): the FAO Group 3 example names dried or salted meats and fish only, so whether a dried or salted form of this food is processed that way is not established, and drying or salting alone does not make it Group 1")
     if fat_powders:
