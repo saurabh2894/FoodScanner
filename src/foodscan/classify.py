@@ -107,7 +107,7 @@ def _scoped_animal_terms() -> frozenset:
 
 
 def _scoped_terms_for(word: str) -> frozenset:
-    return _scoped_animal_terms() if word in ("smoked", "cured") else _SCOPED_TERMS.get(word, frozenset())
+    return _scoped_animal_terms() if word in ("smoked", "cured", "steak", "steaks", "fillet", "fillets", "cut", "cuts") else _SCOPED_TERMS.get(word, frozenset())
 
 
 def _scoped_lookup(name: str, scoped: dict, lex: dict, idx: dict):

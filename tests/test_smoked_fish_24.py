@@ -22,7 +22,8 @@ def test_sole_plain_is_group3(t):
     assert a.answered and a.group == 3
 
 
-FORMS = ["{}, Salt", "{} (Atlantic)", "{} powder", "Canned {}", "Salted {}", "{} pate", "{} spread", "Raw {}", "Milk, {}", "{}, Dill", "{} fillets", "{} flavour", "Dried {}"]
+# cuts-27e: "smoked X fillets" is a cut of a smoked fish and now resolves to Group 3 (FAO Table 1 Group 1 cuts example + Group 3 smoked fish); see test_cuts_27e.py
+FORMS = ["{}, Salt", "{} (Atlantic)", "{} powder", "Canned {}", "Salted {}", "{} pate", "{} spread", "Raw {}", "Milk, {}", "{}, Dill", "{} flavour", "Dried {}"]
 
 
 @pytest.mark.parametrize("t", STAGED)
