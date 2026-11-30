@@ -100,12 +100,22 @@ _SCOPED_TERMS = {"toasted": frozenset({"barley", "black rice", "buckwheat", "mil
 _SCOPED_BENIGN = frozenset({"unsalted", "organic", "whole", "plain", "pure", "white", "brown", "red", "common", "edible"})
 
 
+@cache
+def _scoped_animal_terms() -> frozenset:
+    # smoked-cured-27d: the meat, poultry and finfish rows that already carry the dried scope marker (FAO Group 3 "salted, dried, cured, or smoked meats and fish")
+    return frozenset(r["term"] for r in load_table("lexicon.csv") if r["kind"] == "whole_food" and _ANIMAL_MARK in r["source"] and any(m in r["source"] for m in _DRIED_SCOPES))
+
+
+def _scoped_terms_for(word: str) -> frozenset:
+    return _scoped_animal_terms() if word in ("smoked", "cured") else _SCOPED_TERMS.get(word, frozenset())
+
+
 def _scoped_lookup(name: str, scoped: dict, lex: dict, idx: dict):
     words = {t for t in name.split() if t in scoped}
     others = [t for t in name.split() if t not in scoped]
     for cand in (" ".join(others), " ".join(t for t in others if t not in _SCOPED_BENIGN)):
         row = lex.get(cand) or idx.get(_singular_phrase(cand))
-        if row and all(row["kind"] in scoped[w] and row["term"] in _SCOPED_TERMS.get(w, frozenset()) for w in words):
+        if row and all(row["kind"] in scoped[w] and row["term"] in _scoped_terms_for(w) for w in words):
             return row
     return None
 
@@ -295,7 +305,7 @@ def fat_powder(ing, kind: str) -> bool:
 # (grinding, steaming, boiling and roasting are named minimal processes WITH their no-added-substance condition, which the observed-condition guard keeps); salted, smoked, cured, canned, breaded, fried and generic cooked forms
 # abstain as before; plant, dairy and fat rows are not animal rows.
 _ANIMAL_MARK = "meat, poultry, fish and seafood, whole or in the form of steaks, fillets and other cuts"
-_ANIMAL_DRIED = frozenset({"dried", "dehydrated", "salted"})   # salted-animal-1: the same FAO Group 3 example names "salted ... meats and fish"; scoped rows only (DRIED-G3-SCOPE meat or finfish), see animal_dried; smoked and cured stay abstaining (not descriptors, a global parser change)
+_ANIMAL_DRIED = frozenset({"dried", "dehydrated", "salted", "smoked", "cured"})   # salted-animal-1: the same FAO Group 3 example names "salted ... meats and fish"; scoped rows only (DRIED-G3-SCOPE meat or finfish), see animal_dried; smoked and cured (smoked-cured-27d) follow the same FAO example on the same scoped rows
 
 
 def is_animal_row(row) -> bool:
@@ -317,6 +327,13 @@ def animal_dried(ing, kind: str) -> bool:
 def animal_dry_word(ing, kind: str) -> bool:
     row = lookup(ing.name)
     return kind == "whole_food" and is_animal_row(row) and _added(ing, frozenset({"dry"})) and not _added(ing, _ANIMAL_DRIED)
+
+
+def animal_dry_phrase(ing) -> str:
+    # smoked-cured-27d: the driver text names the process the label states: smoked or cured alone, or dried/salted, or both kinds together
+    has_dry = _added(ing, frozenset({"dried", "dehydrated", "salted"}))
+    has_sc = _added(ing, frozenset({"smoked", "cured"}))
+    return "dried, salted, smoked or cured" if has_dry and has_sc else ("smoked or cured" if has_sc else "dried or salted")
 
 
 def animal_dried_unscoped(ing, kind: str) -> bool:
@@ -995,7 +1012,7 @@ def classify_ingredients(ings: list[Ingredient], declarations: list[str] | None 
             return Classification(3, drivers=[Driver(ings[0].raw, what, lookup(ings[0].name)["source"], ings[0].section)])
         return Classification(1, drivers=[Driver(ings[0].raw, "single recognised unprocessed food", lookup(ings[0].name)["source"], ings[0].section)])
     if len(ings) == 1 and animal_dry:
-        return Classification(3, drivers=[Driver(ings[0].raw, "dried or salted meat, poultry or fish (FAO Table 1 Group 3 example: 'salted, dried, cured, or smoked meats and fish'); class-instance of that example", lookup(ings[0].name)["source"], ings[0].section)])
+        return Classification(3, drivers=[Driver(ings[0].raw, animal_dry_phrase(ings[0]) + " meat, poultry or fish (FAO Table 1 Group 3 example: 'salted, dried, cured, or smoked meats and fish'); class-instance of that example", lookup(ings[0].name)["source"], ings[0].section)])
     if len(ings) == 1 and kinds[0] in ("whole_food", "flour") and nut_salted:            # only the salted-grain guard can fill nut_salted for these kinds
         return Classification(3, drivers=[Driver(ings[0].raw, "grain or grain flour with added salt (FAO: group 1 foods with salt added are classed in NOVA group 3 as processed foods; inference: no clause names a salted grain)", lookup(ings[0].name)["source"], ings[0].section)])
     if len(ings) == 1 and kinds[0] in ("whole_food", "flour"):

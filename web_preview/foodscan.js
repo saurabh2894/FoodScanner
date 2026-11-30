@@ -416,12 +416,21 @@
     // 'toasted' (per-form-1, owner amendment 2): dropped only when the remaining name is one of the 23 terms Batch 4 placed and carries no other qualifier (mirrors classify._scoped_lookup)
     const SCOPED_TERMS = { toasted: new Set(["barley", "black rice", "buckwheat", "millet", "parboiled rice", "red rice", "rice", "sorghum", "wild rice", "amaranth flour", "barley flour", "buckwheat flour", "cornmeal", "millet flour", "oat flour", "quinoa flour", "rice flour", "rye flour", "semolina", "sorghum flour", "spelt flour", "wheat flour", "whole wheat flour"]) };
     const SCOPED_BENIGN = new Set(["unsalted", "organic", "whole", "plain", "pure", "white", "brown", "red", "common", "edible"]);
+    // smoked-cured-27d: smoked and cured resolve only onto the meat, poultry and finfish rows that carry the dried scope marker (mirrors classify._scoped_animal_terms)
+    let scopedAnimalTerms = null;
+    const scopedTermsFor = (w) => {
+      if (w === "smoked" || w === "cured") {
+        if (!scopedAnimalTerms) scopedAnimalTerms = new Set(T.lexicon.filter((r) => r.kind === "whole_food" && r.source.includes("meat, poultry, fish and seafood, whole or in the form of steaks, fillets and other cuts") && (r.source.includes("DRIED-G3-SCOPE: meat") || r.source.includes("DRIED-G3-SCOPE: finfish"))).map((r) => r.term));
+        return scopedAnimalTerms;
+      }
+      return SCOPED_TERMS[w];
+    };
     function scopedLookup(name) {
       const words = name.split(" ").filter((t) => has(scopedDescriptors, t));
       const others = name.split(" ").filter((t) => t && !has(scopedDescriptors, t));
       for (const cand of [others.join(" "), others.filter((t) => !SCOPED_BENIGN.has(t)).join(" ")]) {
         const row = has(lexicon, cand) ? lexicon[cand] : has(lexIndex, singularPhrase(cand)) ? lexIndex[singularPhrase(cand)] : null;
-        if (row && words.every((w) => scopedDescriptors[w].has(row.kind) && SCOPED_TERMS[w] && SCOPED_TERMS[w].has(row.term))) return row;
+        if (row && words.every((w) => scopedDescriptors[w].has(row.kind) && scopedTermsFor(w) && scopedTermsFor(w).has(row.term))) return row;
       }
       return null;
     }
@@ -719,7 +728,7 @@
     const isFatRow = (row) => !!row && row.kind === "culinary" && (FAT_LAST_WORDS.has(row.term.split(" ").slice(-1)[0]) || FAT_ROWS.has(row.term));
     // animal-guard-1 (mirrors classify.is_animal_row / animal_dried / animal_powder)
     const ANIMAL_MARK = "meat, poultry, fish and seafood, whole or in the form of steaks, fillets and other cuts";
-    const ANIMAL_DRIED = new Set(["dried", "dehydrated", "salted"]);
+    const ANIMAL_DRIED = new Set(["dried", "dehydrated", "salted", "smoked", "cured"]);
     const isAnimalRow = (row) => !!row && row.kind === "whole_food" && row.source.includes(ANIMAL_MARK);
     const DRIED_SCOPES = ["DRIED-G3-SCOPE: meat", "DRIED-G3-SCOPE: finfish"];
     // cheese-g3-1 (mirrors classify.is_cheese_row / _CHEESE_ABSTAIN)
@@ -769,6 +778,7 @@
     const isCuredMeatRow = (row) => !!row && row.kind === "whole_food" && row.source.includes("CURED-MEAT-G3");
     const animalDried = (ing, kind) => { const row = lookup(ing.name); return kind === "whole_food" && isAnimalRow(row) && DRIED_SCOPES.some((m) => row.source.includes(m)) && addedIn(ing, ANIMAL_DRIED); };
     const animalDryWord = (ing, kind) => { const row = lookup(ing.name); return kind === "whole_food" && isAnimalRow(row) && addedIn(ing, new Set(["dry"])) && !addedIn(ing, ANIMAL_DRIED); };
+    const animalDryPhrase = (ing) => { const hasDry = addedIn(ing, new Set(["dried", "dehydrated", "salted"])); const hasSc = addedIn(ing, new Set(["smoked", "cured"])); return hasDry && hasSc ? "dried, salted, smoked or cured" : hasSc ? "smoked or cured" : "dried or salted"; };
     const animalDriedUnscoped = (ing, kind) => { const row = lookup(ing.name); return kind === "whole_food" && isAnimalRow(row) && !DRIED_SCOPES.some((m) => row.source.includes(m)) && addedIn(ing, ANIMAL_DRIED); };
     const animalPowder = (ing, kind) => kind === "whole_food" && isAnimalRow(lookup(ing.name)) && addedIn(ing, POWDER_WORDS);
     // direct-culinary-2: no blanket culinary or raw-food guard expansion.
@@ -1038,7 +1048,7 @@
           ? { group: 3, drivers: [{ ingredient: ings[0].raw, detail: kinds[0] === "nut_seed" ? nutGroup3Driver(ings[0]) : kinds[0] === "fruit" ? "fruit with added sugar, syrup or salt (FAO Group 3: 'whole fruit preserved in syrup'; definition: adding salt or sugar to group 1 foods)" : kinds[0] + " with added salt, sugar or brine (FAO Group 3: 'canned or bottled vegetables or legumes (pulses) preserved in brine'; definition: adding salt or sugar to group 1 foods)", source: lookup(ings[0].name).source, section: ings[0].section ?? null }], reason: null }
           : { group: 1, drivers: [{ ingredient: ings[0].raw, detail: "single recognised unprocessed food", source: lookup(ings[0].name).source, section: ings[0].section ?? null }], reason: null };
       if (ings.length === 1 && animalDry.length)
-        return { group: 3, drivers: [{ ingredient: ings[0].raw, detail: "dried or salted meat, poultry or fish (FAO Table 1 Group 3 example: 'salted, dried, cured, or smoked meats and fish'); class-instance of that example", source: lookup(ings[0].name).source, section: ings[0].section ?? null }], reason: null };
+        return { group: 3, drivers: [{ ingredient: ings[0].raw, detail: animalDryPhrase(ings[0]) + " meat, poultry or fish (FAO Table 1 Group 3 example: 'salted, dried, cured, or smoked meats and fish'); class-instance of that example", source: lookup(ings[0].name).source, section: ings[0].section ?? null }], reason: null };
       if (ings.length === 1 && (kinds[0] === "whole_food" || kinds[0] === "flour") && nutSalted.length)
         return { group: 3, drivers: [{ ingredient: ings[0].raw, detail: "grain or grain flour with added salt (FAO: group 1 foods with salt added are classed in NOVA group 3 as processed foods; inference: no clause names a salted grain)", source: lookup(ings[0].name).source, section: ings[0].section ?? null }], reason: null };
       if (ings.length === 1 && (kinds[0] === "whole_food" || kinds[0] === "flour"))

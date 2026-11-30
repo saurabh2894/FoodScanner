@@ -1,5 +1,6 @@
 """cofid-fish-fruit-24: CoFID-named raw fish and fruit behave exactly like the existing haddock and gooseberries rows."""
 import pytest
+from foodscan.classify import _scoped_animal_terms
 from foodscan.pipeline import analyse_text
 
 
@@ -18,7 +19,8 @@ FRUIT = ["Redcurrants", "Whitecurrants", "Damsons", "Greengages"]
 def test_fish_matches_haddock(form, name):
     if form == "Smoked {}":
         # smoked-fish-24: "Smoked Haddock" is now an explicit Group 3 row (FAO "smoked fish", FDC identity); these CoFID names stay unrecognised when smoked
-        assert res(form.format(name)) is None
+        # smoked-cured-27d: scoped finfish rows are Group 3 under FAO Table 1 Group 3 "salted, dried, cured, or smoked meats and fish" (https://www.fao.org/3/ca5644en/ca5644en.pdf p.7)
+        assert res(form.format(name)) == (3 if name.lower() in _scoped_animal_terms() else None)
         return
     assert res(form.format(name)) == res(form.format("Haddock"))
 

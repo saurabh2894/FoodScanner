@@ -33,7 +33,8 @@ def test_other_forms_never_group3(t, f):
 
 
 def test_neighbours_unchanged():
+    # smoked-cured-27d: smoked trout and smoked chicken now resolve to Group 3 on scoped rows (FAO Table 1 Group 3 "salted, dried, cured, or smoked meats and fish"); see test_smoked_cured_27d.py
     assert run("Haddock").group == 1 and run("Dried haddock").group == 3
-    for n in ["Salmon", "Herring", "Smoked trout", "Smoked chicken", "Smoked paprika"]:
+    for n in ["Salmon", "Herring", "Smoked paprika"]:
         a = run(n)
         assert not a.answered or a.group is None
