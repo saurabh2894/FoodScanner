@@ -1070,6 +1070,10 @@
       const hasCulinary = substantive.some(([, k]) => k === "culinary") || nutSalted.length > 0;
       if (hasFood && hasCulinary)
         return { group: 3, drivers: substantive.map(([i, k]) => ({ ingredient: i.raw, detail: "recognised " + (k === "nut_seed" || BRINE_KINDS.includes(k) ? "whole food" : k.replace(/_/g, " ")), source: lookup(i.name).source, section: i.section ?? null })), reason: null };
+      if (substantive.length >= 2 && substantive.every(([, k]) => k === "whole_food" || k === "nut_seed" || k === "legume" || k === "vegetable" || k === "fruit" || k === "herb_spice")
+          && !substantive.some(([i]) => (i.inner && i.inner.length) || (i.ins && i.ins.length)) && nutSalted.length === 0
+          && substantive.some(([, k]) => k !== "herb_spice") && !substantive.some(([i]) => isAnimalRow(lookup(i.name)) || /\b(egg|eggs|milk|whey|casein|curd|yoghurt|yogurt|dahi|cheese|cream|paneer|khoa|khoya)\b/.test(i.name)))
+        return { group: 1, drivers: substantive.map(([i]) => ({ ingredient: i.raw, detail: "recognised Group 1 food in a list made only of Group 1 foods (FAO Table 1 Group 1: 'foods made up from two or more items in this group')", source: lookup(i.name).source, section: i.section ?? null })), reason: null };
       return { group: null, drivers: [], reason: "recognised ingredients, but the combination does not match a group 1, 2 or 3 pattern" };
     }
 
@@ -1410,7 +1414,8 @@
       const r = classifyIngredients(ings, parsed.declarations);
       const blocking = truncation || unread || headingRisk || lost
         || (r.group !== null && sectionSuspects.length ? "a section label may not have been split from an ingredient" : null)
-        || (r.group !== null && bracketColons.length ? "a bracketed label and its contents were not assessed separately" : null);
+        || (r.group !== null && bracketColons.length ? "a bracketed label and its contents were not assessed separately" : null)
+        || ((r.group === 1 || r.group === 3) && boundarySuspects.length ? "an additive-class bracket follows a closed food bracket without a separator, so an additive may be missing from the items" : null);
       // Option A (user decision): a strong-marker Group 4 call stands on a possibly incomplete list, with a warning.
       if (blocking && r.group !== 4) return abstain(blocking, text, Object.assign({ drivers: r.drivers }, common));
       if (r.group === null) return abstain(r.reason || "classification uncertain", text, Object.assign({ drivers: r.drivers }, common));
