@@ -22,6 +22,7 @@ def g(t):
 
 @pytest.mark.parametrize("t", ROWS)
 def test_synthetic_plain_and_minimal_process_forms_are_group_1(t):
+    # minced-28a: "minced {x}" is no longer a conditioned form; mincing is cutting or chopping small (Merriam-Webster), like chopped/ground, grinding being a Group 1 handling step in the FAO definition. Covered in test_minced_28a.py
     for f in ("{x}", "ground {x}", "roasted {x}", "boiled {x}", "steamed {x}"):
         assert g(f.format(x=t))[0] == 1, f.format(x=t)
 
@@ -43,7 +44,7 @@ def test_synthetic_animal_powders_abstain_whatever_the_text_states(t):
 
 @pytest.mark.parametrize("t", ROWS)
 def test_synthetic_conditioned_forms_abstain_or_follow_the_existing_guards(t):
-    for f in ("smoked {x}", "cured {x}", "canned {x}", "breaded {x}", "battered {x}", "fried {x}", "pan fried {x}", "minced {x}", "formed {x}", "cooked {x}", "chilled {x}",
+    for f in ("smoked {x}", "cured {x}", "canned {x}", "breaded {x}", "battered {x}", "fried {x}", "pan fried {x}", "formed {x}", "cooked {x}", "chilled {x}",
               "{x} (XQ9)", "{x} (rice)", "{x} (milk)", "{x} (egg)", "{x} (brine)", "{x} (canned)", "{x} (preserved)", "{x} (sunflower oil)", "{x}, water", "{x}, rice"):
         if f in ("smoked {x}", "cured {x}"):
             # smoked-cured-27d: FAO Table 1 Group 3 "salted, dried, cured, or smoked meats and fish" (https://www.fao.org/3/ca5644en/ca5644en.pdf p.7) places scoped meat and finfish rows in Group 3

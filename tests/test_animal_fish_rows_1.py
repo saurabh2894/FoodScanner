@@ -48,6 +48,7 @@ def test_synthetic_dried_fish_is_group_3_with_the_fao_example(t):
 def test_synthetic_dried_crustaceans_and_molluscs_abstain_and_never_fall_back_to_group_1(t):
     # owner review of animal-guard-1: the FAO Group 3 example names dried 'meats and fish', not seafood; the Group 1 example grouping is not extended to it
     assert "DRIED-G3-SCOPE: none" in LEX[t] and t in ROWS
+    # minced-28a: "minced {x}" is no longer a conditioned form; mincing is cutting or chopping small (Merriam-Webster), like chopped/ground, grinding being a Group 1 handling step in the FAO definition. Covered in test_minced_28a.py
     for f in ("dried {x}", "dehydrated {x}", "dried {x}, salt", "dried {x} powder"):
         group, a = g(f.format(x=t))
         assert group is None, f.format(x=t)
@@ -64,7 +65,7 @@ def test_synthetic_the_scope_split_is_twelve_seafood_and_fifty_six_fish_rows():
 def test_synthetic_powders_and_conditioned_forms_abstain(t):
     # smoked-fish-24: "smoked haddock", "smoked sturgeon" and "smoked whitefish" are now explicit rows placed Group 3 (FAO Group 3 prose "smoked fish"; FDC SR Legacy identity), so the bare "smoked {x}" pin is skipped for them
     smoked_rows = {"haddock", "sturgeon", "whitefish"}
-    for f in ("{x} powder", "100% {x} powder", "whole {x} powder", "smoked {x}", "cured {x}", "canned {x}", "breaded {x}", "battered {x}", "fried {x}", "minced {x}", "formed {x}", "cooked {x}", "chilled {x}",
+    for f in ("{x} powder", "100% {x} powder", "whole {x} powder", "smoked {x}", "cured {x}", "canned {x}", "breaded {x}", "battered {x}", "fried {x}", "formed {x}", "cooked {x}", "chilled {x}",
               "{x} (XQ9)", "{x} (rice)", "{x} (milk)", "{x} (brine)", "{x} (sunflower oil)", "{x}, water"):
         if f in ("smoked {x}", "cured {x}"):
             # smoked-cured-27d: reversed with the FAO Table 1 Group 3 clause "salted, dried, cured, or smoked meats and fish" (https://www.fao.org/3/ca5644en/ca5644en.pdf p.7); scoped rows are Group 3, unscoped shellfish and others still abstain
