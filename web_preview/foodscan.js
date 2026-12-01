@@ -419,7 +419,7 @@
     // smoked-cured-27d: smoked and cured resolve only onto the meat, poultry and finfish rows that carry the dried scope marker (mirrors classify._scoped_animal_terms)
     let scopedAnimalTerms = null;
     const scopedTermsFor = (w) => {
-      if (["smoked", "cured", "steak", "steaks", "fillet", "fillets", "cut", "cuts"].includes(w)) {
+      if (["smoked", "cured", "steak", "steaks", "fillet", "fillets", "cut", "cuts", "mince"].includes(w)) {
         if (!scopedAnimalTerms) scopedAnimalTerms = new Set(T.lexicon.filter((r) => r.kind === "whole_food" && r.source.includes("meat, poultry, fish and seafood, whole or in the form of steaks, fillets and other cuts") && (r.source.includes("DRIED-G3-SCOPE: meat") || r.source.includes("DRIED-G3-SCOPE: finfish"))).map((r) => r.term));
         return scopedAnimalTerms;
       }
