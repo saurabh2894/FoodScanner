@@ -1048,6 +1048,12 @@ def classify_ingredients(ings: list[Ingredient], declarations: list[str] | None 
     if has_food and has_culinary:
         drv = [Driver(i.raw, f"recognised {'whole food' if k in ('nut_seed', 'legume', 'vegetable', 'fruit') else k.replace('_', ' ')}", lookup(i.name)["source"], i.section) for i, k in substantive]
         return Classification(3, drivers=drv)
+    # multi-g1-29b: FAO Table 1 Group 1 "Also includes foods made up from two or more items in this group, such as dried mixed fruits, granola made from cereals, nuts and dried fruit with no added sugar, honey or oil". Every substantive item is itself a Group 1 kind, none carries a bracket, and nothing was added: Group 1.
+    if len(substantive) >= 2 and len(substantive) == len(ings) - sum(1 for k in kinds if k in ("neutral", "culture")) \
+            and all(k in ("whole_food", "nut_seed", "legume", "vegetable", "fruit", "herb_spice") for _, k in substantive) \
+            and any(k != "herb_spice" for _, k in substantive) and not any(is_animal_row(lookup(i.name)) or re.search(r"\b(egg|eggs|milk|whey|casein|curd|yoghurt|yogurt|dahi|cheese|cream|paneer|khoa|khoya)\b", i.name) for i, _ in substantive) \
+            and not any(i.inner or i.ins for i, _ in substantive) and not nut_salted:
+        return Classification(1, drivers=[Driver(i.raw, "recognised Group 1 food in a list made only of Group 1 foods (FAO Table 1 Group 1: 'foods made up from two or more items in this group')", lookup(i.name)["source"], i.section) for i, _ in substantive])
     return Classification(None, reason="recognised ingredients, but the combination does not match a group 1, 2 or 3 pattern")
 
 

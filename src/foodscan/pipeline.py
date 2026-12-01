@@ -553,6 +553,8 @@ def analyse_text(text: str, *, source: str = "ocr") -> Analysis:
             blocking = blocking or "a section label may not have been split from an ingredient"
         if bracket_colons:
             blocking = blocking or "a bracketed label and its contents were not assessed separately"
+        if boundary_suspects and result.group in (1, 3):
+            blocking = blocking or "an additive-class bracket follows a closed food bracket without a separator, so an additive may be missing from the items"
 
     # Option A (decided by the user): missing text can never remove a marker, so a
     # strong-marker Group 4 call stands on a possibly incomplete list, with a warning.
