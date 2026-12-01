@@ -80,7 +80,7 @@ def test_synthetic_carrier_and_shared_descriptor_forms_never_take_group_1(t):
 @pytest.mark.parametrize("t", ["Spinach", "Dried Spinach", "Unsalted Carrots", "Salted Pinto Beans", "Rice, Carrots", "Kale (frozen)"])
 def test_synthetic_plain_negated_and_guarded_forms_are_unchanged(t):
     group, a = g(t)
-    expected = {"Spinach": 1, "Dried Spinach": 1, "Unsalted Carrots": 1, "Salted Pinto Beans": 3, "Rice, Carrots": None, "Kale (frozen)": 1}[t]
+    expected = {"Spinach": 1, "Dried Spinach": 1, "Unsalted Carrots": 1, "Salted Pinto Beans": 3, "Rice, Carrots": 1, "Kale (frozen)": 1}[t]
     assert group == expected, t
 
 

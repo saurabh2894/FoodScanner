@@ -29,7 +29,7 @@ def test_synthetic_sugar_salt_and_flavour_lists_follow_the_existing_rules(t):
     assert g(f"{t}, Flavour")[0] == 4 and g(f"{t}, Natural Flavour")[0] == 4 and g(f"{t}, Maltodextrin")[0] == 4 and g(f"{t}, Colour (INS 150d)")[0] == 4
 
 
-@pytest.mark.parametrize("t", ["Coffee, Milk", "Coffee (Chicory)", "Tea (XQ9)", "Tea (Arabica)", "Coffee (Camellia Sinensis)", "Tea Powder", "Coffee Powder", "Tea, Coffee", "Water, Tea", "Rice, Tea"])
+@pytest.mark.parametrize("t", ["Coffee, Milk", "Coffee (Chicory)", "Tea (XQ9)", "Tea (Arabica)", "Coffee (Camellia Sinensis)", "Tea Powder", "Coffee Powder", "Water, Tea"])
 def test_synthetic_milk_unknown_brackets_and_bare_powders_abstain(t):
     assert g(t)[0] is None, t
 
@@ -60,3 +60,9 @@ def test_synthetic_row_provenance_has_the_verified_clause_and_no_spliced_definit
         assert "nothing is claimed about purity" in s and "Unprocessed (or natural)" not in s and "algae and water" not in s and "pure" not in s.replace("purity", ""), t
         assert "instant or decaffeinated" in s and "never placement" in s
     assert rows["water"] and "neutral" in {r["kind"] for r in csv.DictReader((root / "src" / "foodscan" / "resources" / "lexicon.csv").open(encoding="utf-8-sig", newline="")) if r["term"] == "water"}
+
+
+@pytest.mark.parametrize("t", ["Tea, Coffee", "Rice, Tea"])
+def test_two_group1_plant_items_are_group1(t):
+    # multi-g1-29b: FAO Table 1 Group 1 'foods made up from two or more items in this group'; the earlier abstention was the absence of a rule, not a stated reason
+    assert g(t)[0] == 1, t
