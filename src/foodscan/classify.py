@@ -109,6 +109,9 @@ def _scoped_animal_terms() -> frozenset:
 # cuts-28c: cut names scoped to the animals whose USDA FoodData Central raw entries (CC0, SR Legacy) name that cut; FAO Table 1 Group 1 'whole or in the form of steaks, fillets and other cuts'
 _CUT_PAIRS = {"breast": frozenset(['chicken', 'duck', 'turkey']), "breasts": frozenset(['chicken', 'duck', 'turkey']), "brisket": frozenset(['beef']), "briskets": frozenset(['beef']), "drumstick": frozenset(['chicken', 'turkey']), "drumsticks": frozenset(['chicken', 'turkey']), "loin": frozenset(['pork']), "loins": frozenset(['pork']), "shoulder": frozenset(['pork']), "shoulders": frozenset(['pork']), "tenderloin": frozenset(['pork']), "tenderloins": frozenset(['pork']), "thigh": frozenset(['chicken', 'turkey']), "thighs": frozenset(['chicken', 'turkey']), "wing": frozenset(['chicken', 'turkey']), "wings": frozenset(['chicken', 'turkey'])}
 
+# offal-28e: offal names scoped to the animals whose USDA FDC raw entries name them; FAO Table 1 Group 1 definition 'edible parts ... of or from animals (muscle, fat, offal, eggs, milk)'
+_CUT_PAIRS.update({"gizzard": frozenset(['chicken', 'turkey']), "gizzards": frozenset(['chicken', 'turkey']), "heart": frozenset(['beef', 'chicken', 'lamb', 'pork', 'turkey']), "hearts": frozenset(['beef', 'chicken', 'lamb', 'pork', 'turkey']), "kidney": frozenset(['beef', 'lamb']), "kidneys": frozenset(['beef', 'lamb']), "liver": frozenset(['beef', 'chicken', 'duck', 'lamb', 'pork', 'turkey']), "livers": frozenset(['beef', 'chicken', 'duck', 'lamb', 'pork', 'turkey']), "tongue": frozenset(['beef', 'lamb', 'pork']), "tongues": frozenset(['beef', 'lamb', 'pork'])})
+
 
 def _scoped_terms_for(word: str) -> frozenset:
     return _scoped_animal_terms() if word in ("smoked", "cured", "steak", "steaks", "fillet", "fillets", "cut", "cuts", "mince") else _CUT_PAIRS.get(word) or _SCOPED_TERMS.get(word, frozenset())
