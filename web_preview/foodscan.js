@@ -417,13 +417,14 @@
     const SCOPED_TERMS = { toasted: new Set(["barley", "black rice", "buckwheat", "millet", "parboiled rice", "red rice", "rice", "sorghum", "wild rice", "amaranth flour", "barley flour", "buckwheat flour", "cornmeal", "millet flour", "oat flour", "quinoa flour", "rice flour", "rye flour", "semolina", "sorghum flour", "spelt flour", "wheat flour", "whole wheat flour"]) };
     const SCOPED_BENIGN = new Set(["unsalted", "organic", "whole", "plain", "pure", "white", "brown", "red", "common", "edible"]);
     // smoked-cured-27d: smoked and cured resolve only onto the meat, poultry and finfish rows that carry the dried scope marker (mirrors classify._scoped_animal_terms)
+    const CUT_PAIRS = {breast: new Set(["chicken", "duck", "turkey"]), breasts: new Set(["chicken", "duck", "turkey"]), brisket: new Set(["beef"]), briskets: new Set(["beef"]), drumstick: new Set(["chicken", "turkey"]), drumsticks: new Set(["chicken", "turkey"]), loin: new Set(["pork"]), loins: new Set(["pork"]), shoulder: new Set(["pork"]), shoulders: new Set(["pork"]), tenderloin: new Set(["pork"]), tenderloins: new Set(["pork"]), thigh: new Set(["chicken", "turkey"]), thighs: new Set(["chicken", "turkey"]), wing: new Set(["chicken", "turkey"]), wings: new Set(["chicken", "turkey"])};
     let scopedAnimalTerms = null;
     const scopedTermsFor = (w) => {
       if (["smoked", "cured", "steak", "steaks", "fillet", "fillets", "cut", "cuts", "mince"].includes(w)) {
         if (!scopedAnimalTerms) scopedAnimalTerms = new Set(T.lexicon.filter((r) => r.kind === "whole_food" && r.source.includes("meat, poultry, fish and seafood, whole or in the form of steaks, fillets and other cuts") && (r.source.includes("DRIED-G3-SCOPE: meat") || r.source.includes("DRIED-G3-SCOPE: finfish"))).map((r) => r.term));
         return scopedAnimalTerms;
       }
-      return SCOPED_TERMS[w];
+      return CUT_PAIRS[w] || SCOPED_TERMS[w];
     };
     function scopedLookup(name) {
       const words = name.split(" ").filter((t) => has(scopedDescriptors, t));
