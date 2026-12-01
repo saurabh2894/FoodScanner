@@ -72,4 +72,5 @@ def test_synthetic_the_condition_is_read_from_the_items_own_text_never_from_a_ne
     assert legume_preserved_form(normalise_ingredient("Kidney Beans (canned)")) and not legume_preserved_form(normalise_ingredient("Kidney Beans"))
     group, a = g("Rice, Salt, Pinto Beans")
     assert group == 3 and any(d.ingredient == "Pinto Beans" and d.detail == "recognised whole food" for d in a.drivers)
-    assert g("Rice, Pinto Beans")[0] is None                                   # plain beans in a two-food list: existing abstention, unchanged
+    # multi-g1-29b: FAO Table 1 Group 1 'foods made up from two or more items in this group'; the earlier abstention was the absence of a rule, not a stated reason
+    assert g("Rice, Pinto Beans")[0] == 1

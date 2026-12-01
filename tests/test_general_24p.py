@@ -40,4 +40,5 @@ def test_pineapple_guava_alias_matches_feijoa(form):
 
 
 def test_pineapple_and_guava_separate_words_stay_unrecognised():
-    assert g("Pineapple, Guava") is None
+    # multi-g1-29b: FAO Table 1 Group 1 'foods made up from two or more items in this group'; the earlier abstention was the absence of a rule, not a stated reason
+    assert g("Pineapple, Guava") == 1
