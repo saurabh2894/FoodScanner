@@ -20,9 +20,9 @@ def g(text):
 
 def test_synthetic_the_toasted_descriptor_is_kind_scoped_and_cites_the_fao_methods_clause_verbatim():
     # smoked-cured-27d adds the kind-scoped descriptors smoked and cured (whole_food, scoped meat and finfish rows only)
-    # mince-28b adds the noun "mince" on the same scoped rows; cuts-27e adds steak(s), fillet(s), cut(s): FAO Group 1 example "whole or in the form of steaks, fillets and other cuts"
+    # cuts-28c adds animal-scoped cut names (USDA FDC raw entries); mince-28b adds the noun "mince" on the same scoped rows; cuts-27e adds steak(s), fillet(s), cut(s): FAO Group 1 example "whole or in the form of steaks, fillets and other cuts"
     wf = frozenset({"whole_food"})
-    assert _scoped_descriptors() == {"toasted": frozenset({"whole_food", "flour"}), "smoked": wf, "cured": wf, **{w: wf for w in ("steak", "steaks", "fillet", "fillets", "cut", "cuts", "mince")}}
+    assert _scoped_descriptors() == {"toasted": frozenset({"whole_food", "flour"}), "smoked": wf, "cured": wf, **{w: wf for w in ("steak", "steaks", "fillet", "fillets", "cut", "cuts", "mince", "breast", "breasts", "thigh", "thighs", "wing", "wings", "drumstick", "drumsticks", "loin", "loins", "shoulder", "shoulders", "tenderloin", "tenderloins", "brisket", "briskets")}}
     row = next(r for r in csv.DictReader((ROOT / "src" / "foodscan" / "resources" / "descriptors.csv").open(encoding="utf-8-sig", newline="")) if r["word"] == "toasted")
     assert "drying, crushing, grinding, powdering, fractioning, filtering, roasting, boiling, non-alcoholic fermentation, pasteurization, chilling, freezing, placing in containers, and vacuum packaging" in row["source"]
     assert "INFERENCE" in row["source"] and row["kinds"] == "whole_food;flour"
