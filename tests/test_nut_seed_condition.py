@@ -1,5 +1,5 @@
-"""provenance-fixes-1: the FAO nuts/seeds condition '(with no added salt or sugar)' is applied AT ITEM LEVEL (SYNTHETIC cases; negative tests both ways).
-Group 3 of the same table covers 'salted or sugared nuts and seeds'; the condition is about the nuts, not about the product they sit in."""
+"""provenance-fixes-1: the FAO nuts/seeds condition '(with no salt or sugar added)' is applied AT ITEM LEVEL (SYNTHETIC cases; negative tests both ways).
+Group 3 of the same table covers nuts and seeds with salt or sugar added; the condition is about the nuts, not about the product they sit in."""
 from __future__ import annotations
 
 import csv
