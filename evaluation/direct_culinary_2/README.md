@@ -10,7 +10,7 @@ No INS mapping, marker, pending Codex/GSFA data, OCR algorithm, deployment setti
 
 | Ingredient | Placement | Evidence role |
 | --- | --- | --- |
-| corn starch | Group 2 | Class-instance of FAO Table 1, printed p.11: "starches extracted from corn and other plants". Applies to plain corn starch, not corn flour or modified starch. |
+| corn starch | Group 2 | Class-instance of FAO Table 1, printed p.11: starches extracted from corn and other plants (paraphrase) (paraphrase) (paraphrase). Applies to plain corn starch, not corn flour or modified starch. |
 | baking powder | Group 2 | Explicitly named in Table 4, footnote 5, under Other processed culinary ingredients in the published NOVA coding study PMC10127522. This is the study's named placement, not an alleged FAO quote. |
 | baking soda | Group 2 | Same exact-named Table 4, footnote 5 placement. No inference from this food name to an INS code, chemical name or unspecified additive function. |
 | cornstarch, maize starch | Same ingredient as corn starch | USDA National Agricultural Library Thesaurus preferred term and synonyms, concept 29170. Naming only, not independent NOVA evidence. |

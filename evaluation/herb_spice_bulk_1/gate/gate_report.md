@@ -88,7 +88,7 @@ Nothing was merged. `lexicon_candidate_rows.csv` holds the ready rows in lexicon
 - `Vinegar, red wine` (clause_tier, qualifier_unresolved): qualifier(s) ['red wine'] are not clause forms and cannot be resolved mechanically
 - `Vinegar, balsamic` (clause_tier, qualifier_unresolved): qualifier(s) ['balsamic'] are not clause forms and cannot be resolved mechanically
 - `Vinegar, cider` (clause_tier, qualifier_unresolved): qualifier(s) ['cider'] are not clause forms and cannot be resolved mechanically
-- `poppy seed` (policy, overlaps_conditioned_clause): FAO Table 1 Group 1 also lists 'tree and ground nuts and other oily seeds (with no added salt or sugar)': a conditioned clause. Poppy seed sits on the boundary between that clause and the unconditioned herbs-and-spices clause; the boundary is unresolved, so it is parked (same discipline as the juice rows).
+- `poppy seed` (policy, overlaps_conditioned_clause): FAO Table 1 Group 1 also lists 'tree nuts, groundnuts and other oil-rich seeds with no salt or sugar added (paraphrase)': a conditioned clause. Poppy seed sits on the boundary between that clause and the unconditioned herbs-and-spices clause; the boundary is unresolved, so it is parked (same discipline as the juice rows).
 
 ## Unassessed drops attributed to ready rows
 

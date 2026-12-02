@@ -7,7 +7,7 @@ Rule: `data/ingest/class_legumes_1.json` (class-legumes-1). Mapper: `scripts/cla
 
 **FAO clause this category maps to** (verbatim; FAO 2019 ca5644en.pdf, Table 1, Group 1 examples, p.11; verified verbatim in the PDF text by the gate: PASS):
 
-> legumes such as beans, lentils, and chickpeas
+> pulses such as beans, lentils and chickpeas (paraphrase)
 
 Scope of the clause: The clause is unconditioned and names a CLASS (legumes) with three examples. It places legumes as foods of the first group: the Group 1 definition (FAO p.6) covers dried, ground, cracked, roasted, boiled and similar minimal processing, but adds no salt, sugar, oil, fat or other substance. A plain dry or raw legume is an instance of the class. Anything that is a product made from a legume (tofu, tempeh, miso, milk, butter, sauce, flour, protein fraction, canned in brine, cooked with sauce) is not an instance of this clause.
 

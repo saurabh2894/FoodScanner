@@ -229,7 +229,7 @@
       "source_row": "fdc_sr_legacy:171330",
       "origin": "policy",
       "reason_code": "overlaps_conditioned_clause",
-      "reason": "FAO Table 1 Group 1 also lists 'tree and ground nuts and other oily seeds (with no added salt or sugar)': a conditioned clause. Poppy seed sits on the boundary between that clause and the unconditioned herbs-and-spices clause; the boundary is unresolved, so it is parked (same discipline as the juice rows).",
+      "reason": "FAO Table 1 Group 1 also lists 'tree nuts, groundnuts and other oil-rich seeds with no salt or sugar added (paraphrase)': a conditioned clause. Poppy seed sits on the boundary between that clause and the unconditioned herbs-and-spices clause; the boundary is unresolved, so it is parked (same discipline as the juice rows).",
       "description": ""
     }
   ],

@@ -43,31 +43,31 @@
   {
    "term": "cocoa butter",
    "kind": "culinary",
-   "source": "PROVISIONAL: NUPENS 'Food classification Nova' page (nupens.fsp.usp.br/en/food-classification-nova/), group 2 \"Processed culinary ingredients are substances extracted from foods of the first group by physical procedures such as pressing, centrifugation, and concentration\"; exact term not named (class-instance inference: cocoa butter is a fat pressed from cocoa beans); FDC names 'Oil, cocoa butter' (sr_legacy 171421; naming only); name from USDA FoodData Central (CC0 1.0): sr_legacy FDC id 171421 \"Oil, cocoa butter\"; demand-driven row (pmc-decisions-4)",
+   "source": "PROVISIONAL: NUPENS 'Food classification Nova' page (nupens.fsp.usp.br/en/food-classification-nova/), group 2 processed culinary ingredients are substances pulled from group 1 foods by physical steps such as pressing, centrifuging and concentrating (paraphrase); exact term not named (class-instance inference: cocoa butter is a fat pressed from cocoa beans); FDC names 'Oil, cocoa butter' (sr_legacy 171421; naming only); name from USDA FoodData Central (CC0 1.0): sr_legacy FDC id 171421 \"Oil, cocoa butter\"; demand-driven row (pmc-decisions-4)",
    "demand_term": "cocoa butter"
   },
   {
    "term": "roasted gram",
    "kind": "whole_food",
-   "source": "PROVISIONAL: FAO 2019 (ca5644en.pdf) Table 1 Group 1 p.11 \"legumes such as beans, lentils, and chickpeas\"; exact term not named (class-instance inference: gram is a pulse; FDC names 'bengal gram' as chickpea; roasting is a process named in the Group 1 definition on p.6); every pulse is Group 1, so the ambiguity between bengal, green and black gram does not change the placement; demand-driven row (pmc-decisions-4)",
+   "source": "PROVISIONAL: FAO 2019 (ca5644en.pdf) Table 1 Group 1 p.11 pulses such as beans, lentils and chickpeas (paraphrase); exact term not named (class-instance inference: gram is a pulse; FDC names 'bengal gram' as chickpea; roasting is a process named in the Group 1 definition on p.6); every pulse is Group 1, so the ambiguity between bengal, green and black gram does not change the placement; demand-driven row (pmc-decisions-4)",
    "demand_term": "roasted gram"
   },
   {
    "term": "refined oil",
    "kind": "culinary",
-   "source": "PROVISIONAL: FAO 2019 (ca5644en.pdf) Table 1 Group 2 p.11 \"Vegetable oils crushed from seeds, nuts or fruit (notably olives)\"; exact term not named (class-instance: an oil; the plant is not stated on the label, which does not change the Group 2 placement of culinary oils); demand-driven row (pmc-decisions-4)",
+   "source": "PROVISIONAL: FAO 2019 (ca5644en.pdf) Table 1 Group 2 p.11 vegetable oils pressed from seeds, nuts or fruit, olive oil being the main example (paraphrase); exact term not named (class-instance: an oil; the plant is not stated on the label, which does not change the Group 2 placement of culinary oils); demand-driven row (pmc-decisions-4)",
    "demand_term": "refined oil"
   },
   {
    "term": "butter oil",
    "kind": "culinary",
-   "source": "PROVISIONAL: FAO 2019 (ca5644en.pdf) Table 1 Group 2 p.11 \"butter and lard obtained from milk and pork\"; exact term not named (class-instance inference: a fat obtained from butter; whether it is anhydrous milk fat or ghee is not stated); demand-driven row (pmc-decisions-4)",
+   "source": "PROVISIONAL: FAO 2019 (ca5644en.pdf) Table 1 Group 2 p.11 butter and lard made from milk and pork (paraphrase); exact term not named (class-instance inference: a fat obtained from butter; whether it is anhydrous milk fat or ghee is not stated); demand-driven row (pmc-decisions-4)",
    "demand_term": "butter oil"
   },
   {
    "term": "dehydrated vegetable",
    "kind": "whole_food",
-   "source": "PROVISIONAL: FAO 2019 (ca5644en.pdf) Table 1 Group 1 p.11 \"Fresh, squeezed, chilled, frozen, or dried fruit and leafy and root vegetables\"; exact term not named (a class phrase: dried vegetables are named; 'dehydrated' read as dried is a definitional step; the contents are unstated, so this is a class-level row); demand-driven row (pmc-decisions-4)",
+   "source": "PROVISIONAL: FAO 2019 (ca5644en.pdf) Table 1 Group 1 p.11 fruits and leafy or root vegetables that are fresh, chilled, frozen, dried or plain-squeezed (paraphrase); exact term not named (a class phrase: dried vegetables are named; 'dehydrated' read as dried is a definitional step; the contents are unstated, so this is a class-level row); demand-driven row (pmc-decisions-4)",
    "demand_term": "dehydrated vegetable"
   }
  ],
@@ -75,7 +75,7 @@
   {
    "from": "caster sugar",
    "to": "sugar",
-   "source": "PROVISIONAL: FAO 2019 (ca5644en.pdf) Table 1 Group 2 p.11 \"sugar and molasses obtained from cane or beet\"; exact term not named (same ingredient, fine granulation form: an inference; FDC names 'Sugars, granulated' and powdered forms, naming only); demand-driven row (pmc-decisions-4)"
+   "source": "PROVISIONAL: FAO 2019 (ca5644en.pdf) Table 1 Group 2 p.11 sugar and molasses made from cane or beet (paraphrase); exact term not named (same ingredient, fine granulation form: an inference; FDC names 'Sugars, granulated' and powdered forms, naming only); demand-driven row (pmc-decisions-4)"
   },
   {
    "from": "natural vinegar",
@@ -85,7 +85,7 @@
   {
    "from": "mango pieces",
    "to": "mango",
-   "source": "PROVISIONAL: Monteiro et al., Lancet 2025 'Ultra-processed foods and human health: the main thesis and the evidence' (fsp.usp.br PDF) (Group 1 process list) \"cutting, drying, crushing, grinding, fractioning, roasting,\"; exact term not named (same fruit, cut form: 'cutting' is a named Group 1 process; the 'pieces' form is an inference); demand-driven row (pmc-decisions-4)"
+   "source": "PROVISIONAL: Monteiro et al., Lancet 2025 'Ultra-processed foods and human health: the main thesis and the evidence' (fsp.usp.br PDF) (Group 1 process list) cutting, drying, crushing, grinding, fractionating and roasting (paraphrase); exact term not named (same fruit, cut form: 'cutting' is a named Group 1 process; the 'pieces' form is an inference); demand-driven row (pmc-decisions-4)"
   }
  ],
  "flip": {

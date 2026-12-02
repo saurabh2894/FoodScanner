@@ -155,7 +155,7 @@
    "disposition": "ACCEPT_ROW",
    "kind": "flour",
    "group_label": "FAO 2019 Table 1 Group 1 p.11",
-   "clause": "grits, flakes or flour made from corn, wheat, oats, or cassava",
+   "clause": "grits, flakes or flour from corn, wheat, oats or cassava (paraphrase)",
    "named": "exact term not named verbatim (the clause names flour made from wheat); kind flour makes every multi-item list abstain, only a single-item list answers",
    "fdc": []
   },
@@ -310,7 +310,7 @@
    "disposition": "ACCEPT_ROW",
    "kind": "whole_food",
    "group_label": "FAO 2019 Table 1 Group 1 p.11",
-   "clause": "legumes such as beans, lentils, and chickpeas",
+   "clause": "pulses such as beans, lentils and chickpeas (paraphrase)",
    "named": "exact term IS named by the clause",
    "fdc": []
   },
@@ -329,7 +329,7 @@
    "disposition": "ACCEPT_ROW",
    "kind": "whole_food",
    "group_label": "FAO 2019 Table 1 Group 1 p.11",
-   "clause": "Fresh, squeezed, chilled, frozen, or dried fruit and leafy and root vegetables",
+   "clause": "fruits and leafy or root vegetables that are fresh, chilled, frozen, dried or plain-squeezed (paraphrase)",
    "named": "exact term not named by the clause (a class phrase)",
    "fdc": [
     "fdc_sr_legacy:169975"
@@ -769,7 +769,7 @@
    "disposition": "ACCEPT_ROW",
    "kind": "culinary",
    "group_label": "FAO 2019 Table 1 Group 2 p.11",
-   "clause": "Vegetable oils crushed from seeds, nuts or fruit (notably olives)",
+   "clause": "vegetable oils pressed from seeds, nuts or fruit, olive oil being the main example (paraphrase)",
    "named": "exact term not named by the clause (a class phrase); 'edible' is a descriptor word",
    "fdc": [
     "fdc_sr_legacy:171410",
@@ -833,7 +833,7 @@
    "disposition": "ACCEPT_SYNONYM",
    "to": "water",
    "group_label": "FAO 2019 Table 1 Group 1 p.11",
-   "clause": "tea, coffee, and drinking water",
+   "clause": "tea, coffee and drinking water (paraphrase)",
    "named": "exact term not named by the clause: it names 'drinking water'; treating potable water as drinking water is a definitional step, not stated by a source read",
    "fdc": []
   },

@@ -83,7 +83,7 @@
    "disposition": "ACCEPT_ROW",
    "kind": "culinary",
    "group_label": "NUPENS 'Food classification Nova' page (nupens.fsp.usp.br/en/food-classification-nova/), group 2",
-   "clause": "Processed culinary ingredients are substances extracted from foods of the first group by physical procedures such as pressing, centrifugation, and concentration",
+   "clause": "processed culinary ingredients are substances pulled from group 1 foods by physical steps such as pressing, centrifuging and concentrating (paraphrase)",
    "named": "exact term not named (class-instance inference: cocoa butter is a fat pressed from cocoa beans); FDC names 'Oil, cocoa butter' (sr_legacy 171421; naming only)",
    "fdc": [
     "fdc_sr_legacy:171421"
@@ -111,7 +111,7 @@
    "disposition": "ACCEPT_ROW",
    "kind": "whole_food",
    "group_label": "FAO 2019 (ca5644en.pdf) Table 1 Group 1 p.11",
-   "clause": "legumes such as beans, lentils, and chickpeas",
+   "clause": "pulses such as beans, lentils and chickpeas (paraphrase)",
    "named": "exact term not named (class-instance inference: gram is a pulse; FDC names 'bengal gram' as chickpea; roasting is a process named in the Group 1 definition on p.6); every pulse is Group 1, so the ambiguity between bengal, green and black gram does not change the placement",
    "fdc": []
   },
@@ -122,7 +122,7 @@
    "disposition": "ACCEPT_ROW",
    "kind": "culinary",
    "group_label": "FAO 2019 (ca5644en.pdf) Table 1 Group 2 p.11",
-   "clause": "Vegetable oils crushed from seeds, nuts or fruit (notably olives)",
+   "clause": "vegetable oils pressed from seeds, nuts or fruit, olive oil being the main example (paraphrase)",
    "named": "exact term not named (class-instance: an oil; the plant is not stated on the label, which does not change the Group 2 placement of culinary oils)",
    "fdc": []
   },
@@ -133,7 +133,7 @@
    "disposition": "ACCEPT_ROW",
    "kind": "culinary",
    "group_label": "FAO 2019 (ca5644en.pdf) Table 1 Group 2 p.11",
-   "clause": "butter and lard obtained from milk and pork",
+   "clause": "butter and lard made from milk and pork (paraphrase)",
    "named": "exact term not named (class-instance inference: a fat obtained from butter; whether it is anhydrous milk fat or ghee is not stated)",
    "fdc": []
   },
@@ -144,7 +144,7 @@
    "disposition": "ACCEPT_ROW",
    "kind": "whole_food",
    "group_label": "FAO 2019 (ca5644en.pdf) Table 1 Group 1 p.11",
-   "clause": "Fresh, squeezed, chilled, frozen, or dried fruit and leafy and root vegetables",
+   "clause": "fruits and leafy or root vegetables that are fresh, chilled, frozen, dried or plain-squeezed (paraphrase)",
    "named": "exact term not named (a class phrase: dried vegetables are named; 'dehydrated' read as dried is a definitional step; the contents are unstated, so this is a class-level row)",
    "fdc": []
   },
@@ -155,7 +155,7 @@
    "disposition": "ACCEPT_SYNONYM",
    "to": "sugar",
    "group_label": "FAO 2019 (ca5644en.pdf) Table 1 Group 2 p.11",
-   "clause": "sugar and molasses obtained from cane or beet",
+   "clause": "sugar and molasses made from cane or beet (paraphrase)",
    "named": "exact term not named (same ingredient, fine granulation form: an inference; FDC names 'Sugars, granulated' and powdered forms, naming only)",
    "fdc": []
   },
@@ -178,7 +178,7 @@
    "disposition": "ACCEPT_SYNONYM",
    "to": "mango",
    "group_label": "Monteiro et al., Lancet 2025 'Ultra-processed foods and human health: the main thesis and the evidence' (fsp.usp.br PDF) (Group 1 process list)",
-   "clause": "cutting, drying, crushing, grinding, fractioning, roasting,",
+   "clause": "cutting, drying, crushing, grinding, fractionating and roasting (paraphrase)",
    "named": "exact term not named (same fruit, cut form: 'cutting' is a named Group 1 process; the 'pieces' form is an inference)",
    "fdc": [],
    "clause_source": "LANCET"

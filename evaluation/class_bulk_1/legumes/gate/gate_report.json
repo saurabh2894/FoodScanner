@@ -362,7 +362,7 @@
       "source_row": "fdc_sr_legacy:174267",
       "origin": "clause_tier",
       "reason_code": "queue_peanut",
-      "reason": "overlaps the CONDITIONED FAO nuts/seeds clause ('tree and ground nuts and other oily seeds (with no added salt or sugar)'); FDC files peanuts under Legumes. Boundary and kind (nut_seed) belong to the Nut and Seed batch.",
+      "reason": "overlaps the CONDITIONED FAO nuts/seeds clause ('tree nuts, groundnuts and other oil-rich seeds with no salt or sugar added (paraphrase)'); FDC files peanuts under Legumes. Boundary and kind (nut_seed) belong to the Nut and Seed batch.",
       "description": "Peanut flour, defatted"
     },
     {

@@ -5,12 +5,12 @@ Branch claude/fats-rows-1 (off main cf06f63; main bbc54e3, with the whole-food g
 ## 1. Rows (existing kind `culinary`; text in the lexicon `source` column; 24 FDC records, `staged_rows.csv`)
 | term | clause (FAO 2019 ca5644en Table 1 Group 2, p.11, verified verbatim) | inference level |
 |---|---|---|
-| almond, hazelnut, walnut, babassu, sheanut oil | "Vegetable oils crushed from seeds, nuts or fruit (notably olives)" | class-instance of vegetable oils (nuts) |
+| almond, hazelnut, walnut, babassu, sheanut oil | vegetable oils pressed from seeds, nuts or fruit, olive oil being the main example (paraphrase) | class-instance of vegetable oils (nuts) |
 | apricot kernel, palm kernel oil | same | class-instance (oil from the kernel, the seed of the fruit) |
 | avocado oil | same | class-instance (fruit) |
 | canola, cupuassu, flaxseed, grapeseed, poppyseed, safflower, teaseed, tomatoseed oil | same | class-instance (seeds) |
-| corn oil, wheat germ oil, oat oil | Group 2 definition: "Substances obtained directly from group 1 foods or from nature by industrial processes such as pressing, centrifuging, refining, extracting or mining. Used to prepare, season and cook group 1 foods." | class-instance of the general definition, not of the example list |
-| lard | "butter and lard obtained from milk and pork"; section 2 p.9 "Processed culinary ingredients include oils, butter, lard, sugar and salt." | exact-named |
+| corn oil, wheat germ oil, oat oil | Group 2 definition: substances obtained directly from group 1 foods or from nature by pressing, centrifuging, refining, extracting or mining, used to prepare, season and cook group 1 foods (paraphrase) | class-instance of the general definition, not of the example list |
+| lard | butter and lard made from milk and pork (paraphrase); section 2 p.9 processed culinary ingredients include oils, butter, lard, sugar and salt (paraphrase) | exact-named |
 No row is purity-claiming (FDC names only 'Oil, X'); none is NAMED beyond lard. The olive-oil wording is unchanged (existing row). Excluded/held: nutmeg butter, ucuhuba butter; the five industrial/brand records (171042, 171438, 171439, 172357, 171033); synonym candidates; animal fats other than lard; fish oils. Canonical count after source-grounded dedup: 20 (19 oils + lard), as expected.
 
 ## 2. Gates (committed tree vs main bbc54e3, the whole-food and culinary guards included; separate fresh processes)

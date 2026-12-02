@@ -1,5 +1,5 @@
 rank,term,paste_inputs,disposition,code_or_kind,reason_or_clause
-1,coconut fat,1,ACCEPT_ROW,culinary,"Vegetable oils crushed from seeds, nuts or fruit (notably olives)"
+1,coconut fat,1,ACCEPT_ROW,culinary,vegetable oils pressed from seeds, nuts or fruit, olive oil being the main example (paraphrase)
 2,liquid glucose,1,PARK,single_source_flag,PMC10127522 stands ALONE for glucose syrup and its 'all syrups' coding is broader than FAO; any placement would be a strong-marker proposal (classification-bearing): parked and flagged until a second admissible source agrees
 3,glucose syrup,1,PARK,single_source_flag,PMC10127522 stands ALONE for glucose syrup and its 'all syrups' coding is broader than FAO; any placement would be a strong-marker proposal (classification-bearing): parked and flagged until a second admissible source agrees
 4,dehydrated onion,1,PARK,owner_decision_descriptor,"two sources agree for DRIED vegetables, but 'dehydrated' and 'flakes' are not the word 'dried' and a descriptor word would change every recognition: needs the owner's decision on a 'dehydrated' descriptor (proposal only)"

@@ -5,11 +5,11 @@
  "strength": "strong",
  "clause": {
   "where": "FAO 2019 (Monteiro et al.), ca5644en.pdf, p. 9 (section 2, ingredients characteristic of ultra-processed foods)",
-  "text": "include varieties of sugars (fructose, high-fructose corn syrup, ‘fruit juice concentrates’, invert sugar, maltodextrin, dextrose, lactose), modified oils (hydrogenated or interesterified oils) and sources of protein (hydrolysed proteins, soya protein isolate, gluten, casein, whey protein, and ‘mechanically separated meat’)"
+  "text": "sugars (fructose, high-fructose corn syrup, fruit juice concentrates, invert sugar, maltodextrin, dextrose, lactose), modified oils (hydrogenated or interesterified) and similar ingredients (paraphrase; clause continues in the source)"
  },
  "basis": {
   "where": "FAO 2019, ca5644en.pdf, p. 10 (section 3, identifying ultra-processed foods)",
-  "text": "The presence in the list of ingredients of one or more of these food substances identifies a product as ultra-processed."
+  "text": "one or more of these substances in an ingredient list marks the product as ultra-processed (paraphrase)"
  },
  "rows": [
   {

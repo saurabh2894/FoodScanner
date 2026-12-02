@@ -76,7 +76,7 @@ def test_held_names_and_derivatives_are_not_lifted(name):
 def test_current_source_record_keeps_identity_separate_from_nova():
     p=M['new_foods'][0]
     assert p['term']=='peanut' and p['kind']=='nut_seed'
-    assert 'Nuts, peanuts, and other oilseeds without salt or sugar' in p['source'] and 'with no added salt or sugar' in p['source']
+    assert 'Nuts, peanuts, and other oilseeds without salt or sugar' in p['source'] and 'no salt or sugar added (paraphrase)' in p['source']  # PR1c: FAO text is cite-only, so the FAO clause is stored as a paraphrase
     assert 'milk solids' in M['rationale']['bovine milk']
     assert 'swiss swiss chard' in M['rationale']['chard']
 

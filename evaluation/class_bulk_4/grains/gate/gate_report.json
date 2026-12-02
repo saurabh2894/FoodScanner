@@ -294,7 +294,7 @@
       "source_row": "fdc_sr_legacy:169699",
       "origin": "clause_tier",
       "reason_code": "queue_couscous",
-      "reason": "couscous is named in the Group 1 DEFINITION ('pasta, couscous and polenta made with flours, flakes or grits and water'), not in the examples: per-term decision.",
+      "reason": "couscous is named in the Group 1 DEFINITION ('pasta, couscous and polenta made from flour, flakes or grits and water (paraphrase)'), not in the examples: per-term decision.",
       "description": "Couscous, dry"
     },
     {

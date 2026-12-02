@@ -6,13 +6,13 @@ Status: STAGED on branch claude/class-bulk-3 (main merged in, incl. the legume/v
 
 FAO 2019 (ca5644en.pdf), Table 1, Group 1, p.11, verified verbatim in the report text by the gate:
 
-> Fresh, squeezed, chilled, frozen, or dried fruit and leafy and root vegetables
+> fruits and leafy or root vegetables that are fresh, chilled, frozen, dried or plain-squeezed (paraphrase)
 
 Inference level: inference level: class-instance of fruit; the clause names 'fruit' without listing species, and the Group 1 definition names 'edible parts of plants (fruit, seeds, leaves, stems, roots, tubers)' (same table); botanical fruit used as vegetables or berries/drupes/pomes/tropical fruit are instances of the class, none is named
 
-Scope: The clause is unconditioned and names the forms fresh, squeezed, chilled, frozen or dried. In THIS batch only the plain raw and the frozen-unsweetened whole/cut fruit are instances: 'squeezed' (juice) and 'dried' forms, juices, concentrates, purees, sauces, jams, canned or syrup-packed or sweetened fruit, fruit cocktails and salads, smoothies and dishes are not accepted here (juices are a CONDITIONED clause: 'fresh or pasteurized fruit or vegetable juices (with no added sugar, sweeteners or flavours)'; fruit in syrup is Group 3: 'whole fruit preserved in syrup').
+Scope: The clause is unconditioned and names the forms fresh, squeezed, chilled, frozen or dried. In THIS batch only the plain raw and the frozen-unsweetened whole/cut fruit are instances: 'squeezed' (juice) and 'dried' forms, juices, concentrates, purees, sauces, jams, canned or syrup-packed or sweetened fruit, fruit cocktails and salads, smoothies and dishes are not accepted here (juices are a CONDITIONED clause: 'fresh or pasteurised fruit or vegetable juice with no added sugar, sweetener or flavour (paraphrase)'; fruit in syrup is Group 3: 'whole fruit preserved in syrup').
 
-Related clauses used only for the guard and for what is NOT accepted: Group 3 prose 'whole fruit preserved in syrup' (p.7, verified verbatim) and Table 1 continuation 'fruit in syrup (with or without added anti-oxidants)'; the conditioned juice clause 'fresh or pasteurized fruit or vegetable juices (with no added sugar, sweeteners or flavours)' (a different, conditioned batch).
+Related clauses used only for the guard and for what is NOT accepted: Group 3 prose 'whole fruit preserved in syrup' (p.7, verified verbatim) and Table 1 continuation 'fruit in syrup (with or without added anti-oxidants)'; the conditioned juice clause 'fresh or pasteurised fruit or vegetable juice with no added sugar, sweetener or flavour (paraphrase)' (a different, conditioned batch).
 
 **Acceptance criteria**
 

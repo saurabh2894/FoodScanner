@@ -11,7 +11,7 @@ Conditions applied (owner decision): corroborating source only, paraphrase, iden
 
 | Term | PMC10127522 (paraphrase) | FAO 2019 / Monteiro status | Result |
 |---|---|---|---|
-| starch, tapioca starch | coded with "Other processed culinary ingredients" | FAO Table 1 Group 2 "starches extracted from corn and other plants": AGREES | corroborated; staged as a PROPOSAL only because the lexicon-1 senior review holds both terms: flip evidence below, NOT in lexicon.csv, needs your lift of the hold |
+| starch, tapioca starch | coded with "Other processed culinary ingredients" | FAO Table 1 Group 2 starches extracted from corn and other plants (paraphrase) (paraphrase) (paraphrase): AGREES | corroborated; staged as a PROPOSAL only because the lexicon-1 senior review holds both terms: flip evidence below, NOT in lexicon.csv, needs your lift of the hold |
 | cocoa powder | unsweetened baking chocolate and cocoa powder coded with processed culinary ingredients | FAO/Monteiro silent (cocoa only in products) | PMC alone, extends beyond FAO: PARKED and FLAGGED for you; its coding concerns unsweetened cocoa powder |
 | yeast | coded with unprocessed or minimally processed foods | silent (FAO names fresh or dried mushrooms as fungi) | PMC alone: PARKED and FLAGGED; distinct from yeast extract (standing non-marker decision) |
 | sorghum flour, soya flour, split pulse urad flour | generic "flours" coded with unprocessed or minimally processed foods | FAO names flour from corn, wheat, oats or cassava only: PMC is broader | extends beyond FAO for these flours: PARKED and FLAGGED (wheat flour is already a kind-flour row) |

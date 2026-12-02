@@ -13,7 +13,7 @@ Existing source-supported salted-grain Group 3 routes are retained, including a 
 FAO, *Ultra-processed foods, diet quality, and health using the NOVA classification system*, 2019: https://www.fao.org/4/ca5644en/ca5644en.pdf
 
 - Table 1, Group 1 minimal-processing definition: "other methods that do not add salt, sugar, oils or fats or other food substances to the original food."
-- Table 1, Group 1 examples: "grits, flakes or flour made from corn, wheat, oats, or cassava".
+- Table 1, Group 1 examples: grits, flakes or flour from corn, wheat, oats or cassava (paraphrase).
 - Table 1, Group 1 mixtures: "Also includes foods made up from two or more items in this group".
 - Table 1, Group 3 definition: "Products made by adding salt, oil, sugar or other group 2 ingredients to group 1 foods".
 

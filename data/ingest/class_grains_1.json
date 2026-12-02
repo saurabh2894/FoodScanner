@@ -13,7 +13,7 @@
   "form_phrase": "plain grain or plain flour form",
   "clause": {
     "id": "G1",
-    "text": "grains such as brown, parboiled or white rice, corn cob or kernel, wheat berry or grain",
+    "text": "cereal grains such as brown, parboiled or white rice, corn kernels and wheat berries (paraphrase)",
     "where": "FAO 2019 (Monteiro et al.), Table 1, Group 1 examples, p. 11",
     "url": "https://www.fao.org/3/ca5644en/ca5644en.pdf",
     "pdf_sha256": "c8024c194a8294a0355759877712ea7f61d4da62efc4dec46f3889821b19ceff",
@@ -28,7 +28,7 @@
   "clauses_alt": [
     {
       "id": "G2",
-      "text": "grits, flakes or flour made from corn, wheat, oats, or cassava",
+      "text": "grits, flakes or flour from corn, wheat, oats or cassava (paraphrase)",
       "where": "FAO 2019, Table 1, Group 1 examples (minimally processed), p. 11",
       "named_terms": [
         "flour",
@@ -169,7 +169,7 @@
     "triticale": "hybrid grain; rare; QUEUE per-term.",
     "pearled": "pearled grains are polished (a milling step beyond the clause's whole grain); QUEUE per-term.",
     "bulgur": "parboiled cracked wheat: the clause names 'parboiled' rice; per-term decision.",
-    "couscous": "couscous is named in the Group 1 DEFINITION ('pasta, couscous and polenta made with flours, flakes or grits and water'), not in the examples: per-term decision.",
+    "couscous": "couscous is named in the Group 1 DEFINITION ('pasta, couscous and polenta made from flour, flakes or grits and water (paraphrase)'), not in the examples: per-term decision.",
     "rolled": "rolled oats are flaked (process); the clause names 'flakes' of oats: per-term decision (existing 'oat' row).",
     "steel": "steel cut oats: per-term decision.",
     "corn": "corn overlaps vegetables (sweet corn, queued in Batch 2) and cereal; QUEUE for an owner decision on corn.",

@@ -86,7 +86,7 @@ Nothing was merged. `lexicon_candidate_rows.csv` holds the ready rows in lexicon
 - `Corn grain, white` (clause_tier, queue_corn): corn overlaps vegetables (sweet corn, queued in Batch 2) and cereal; QUEUE for an owner decision on corn.
 - `Corn flour, whole-grain, blue (harina de maiz morado)` (clause_tier, queue_corn): corn overlaps vegetables (sweet corn, queued in Batch 2) and cereal; QUEUE for an owner decision on corn.
 - `Cornstarch` (clause_tier, plain_form_not_stated): the name does not state a raw or dry seed form; the plain form is not established by the name or by the attributes
-- `Couscous, dry` (clause_tier, queue_couscous): couscous is named in the Group 1 DEFINITION ('pasta, couscous and polenta made with flours, flakes or grits and water'), not in the examples: per-term decision.
+- `Couscous, dry` (clause_tier, queue_couscous): couscous is named in the Group 1 DEFINITION ('pasta, couscous and polenta made from flour, flakes or grits and water (paraphrase)'), not in the examples: per-term decision.
 - `Oats (Includes foods for USDA's Food Distribution Program)` (clause_tier, plain_form_not_stated): the name does not state a raw or dry seed form; the plain form is not established by the name or by the attributes
 - `Sorghum grain` (clause_tier, plain_form_not_stated): the name does not state a raw or dry seed form; the plain form is not established by the name or by the attributes
 - `Triticale` (clause_tier, queue_triticale): hybrid grain; rare; QUEUE per-term.
