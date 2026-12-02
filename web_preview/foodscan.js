@@ -716,7 +716,7 @@
       const toks = claims.join(" ").toLowerCase().match(/[a-z]+/g) || [];
       return toks.includes("whole") && !ownToks.includes("milk") && !(row && MILK_TERMS.includes(row.term));
     }
-    // powdered milk is placed by name (FAO Table 1 Group 1 'fresh, powdered or pasteurized milk'): mirrors classify.milk_powder_named
+    // powdered milk is placed by name (FAO Table 1 Group 1 milk that is fresh, powdered or pasteurized): mirrors classify.milk_powder_named
     const MILK_POWDER_ROWS = ["milk", "toned milk", "double toned milk", "buffalo milk", "cow milk", "goat milk", "sheep milk", "camel milk"];
     const MILK_POWDER_WORDS = new Set(["milk", "toned", "double", "buffalo", "cow", "goat", "sheep", "camel", "whole", "skimmed", "skim", "powder", "powdered"]);
     function milkPowderNamed(ing) {
@@ -749,7 +749,7 @@
       if (others.some((o) => !CANNED_SIBLINGS.has((lookup(o.name) || {}).term) || o.inner)) return [null, "the list holds something besides the canned fish and water, salt or a plain oil, so no source read here places the combination"];
       const parts = (t.inner || "").replace(/^\s*(?:in|packed in)\s+/i, "").split(/\s*(?:,|;|&|\band\b)\s*/).map((p) => p.trim().toLowerCase()).filter(Boolean);
       if (parts.some((p) => !CANNED_INNER_OK.has(p)) || addedIn(t, CANNED_ABSTAIN)) return [null, "the item's bracket or wording holds something besides oil, salt, water or brine, or a stated form, so no source read here places it"];
-      return [3, "canned fish (Brazil Dietary Guidelines Group 3 and PAHO NP Model Panel A: 'canned sardine and tuna')"];
+      return [3, "canned fish (Brazil Dietary Guidelines Group 3 and PAHO NP Model Panel A: canned sardine and tuna (paraphrase))"];
     };
     // tomato-g3-1 (mirrors classify.is_tomato_conc_row / tomato_conc_verdict)
     const TOMATO_OK_TERMS = new Set(["salt", "sugar", "iodised salt"]);
@@ -766,7 +766,7 @@
       if (parts.some((p) => !TOMATO_INNER_OK.has(p)) || addedIn(t, CHEESE_ABSTAIN)) return [null, "the bracket or wording after the concentrate is not limited to tomato, salt or sugar, so the Group 3 clause's condition is not shown to be met and nothing is placed"];
       const stated = others.length > 0 || parts.some((p) => p === "salt" || p === "sugar");
       if (!stated) return [null, "salt or sugar is not stated, and the Brazil Group 3 clause covers tomato concentrates only 'with salt and/or sugar'"];
-      return [3, "tomato concentrate with stated salt or sugar (Brazil Dietary Guidelines Group 3: 'tomato extract or concentrates (with salt and/or sugar)')"];
+      return [3, "tomato concentrate with stated salt or sugar (Brazil Dietary Guidelines Group 3: tomato extracts or concentrates, with salt or sugar)"];
     };
     const isCheeseRow = (row) => !!row && row.kind === "whole_food" && row.source.includes("CHEESE-G3");
     // cured-meat-g3-1 (mirrors classify.is_cured_meat_row / _CURED_ABSTAIN)
@@ -876,8 +876,8 @@
     const nutGroup3Driver = (ing) => {
       const obs = nutAddedObserved(ing);
       return !obs.length || obs.every((w) => ["salt", "salted", "sugar", "sugared"].includes(w))
-        ? "nut or seed with added salt or sugar (FAO Table 1 Group 3: 'salted or sugared nuts and seeds')"
-        : "nut or seed with added " + obs.join(", ") + " (FAO Table 1 Group 3 definition: 'Products made by adding salt, oil, sugar or other group 2 ingredients to group 1 foods'; class-instance of that rule, no FAO example names this form)";
+        ? "nut or seed with added salt or sugar (FAO Table 1 Group 3: nuts and seeds with salt or sugar added)"
+        : "nut or seed with added " + obs.join(", ") + " (FAO Table 1 Group 3 definition: group 1 foods with group 2 ingredients (salt, oil, sugar) added; class-instance of that rule, no FAO example names this form)";
     };
     const legumeAddedSaltSugarOrBrine = (ing) => addedIn(ing, LEGUME_ADDED) || (ing.inner || "").split(/\s*(?:,|;|&|\band\b)\s*/).some((p) => p.trim() && isRecognised(p.trim()) && lookup(p.trim()).kind === "culinary");
     function hitsFor(ing) {
@@ -1018,25 +1018,25 @@
       const cheeseNames = ings.filter((i, n) => kinds[n] === "whole_food" && isCheeseRow(lookup(i.name))).map((i) => i.raw);
       if (cheeseNames.length) {
         if (ings.length === 1 && !ings[0].inner && !addedIn(ings[0], CHEESE_ABSTAIN))
-          return { group: 3, drivers: [{ ingredient: ings[0].raw, detail: "cheese (Brazil Dietary Guidelines Group 3: 'cheeses'; FAO Table 1 Group 3: 'simple cheeses to which salt is added'); a sole plain cheese item", source: lookup(ings[0].name).source, section: ings[0].section ?? null }], reason: null };
+          return { group: 3, drivers: [{ ingredient: ings[0].raw, detail: "cheese (Brazil Dietary Guidelines Group 3: 'cheeses'; FAO Table 1 Group 3: simple cheeses with salt added); a sole plain cheese item", source: lookup(ings[0].name).source, section: ings[0].section ?? null }], reason: null };
         return { group: null, drivers: [], reason: "a cheese is named (" + cheeseNames.join("; ") + ") inside a longer list, with a bracket, or with a stated form (powder, processed, smoked, spread, sauce, flavoured, grated, sliced): no source read here places that form or combination, so no group is asserted" };
       }
       const yoghurtNames = ings.filter((i, n) => kinds[n] === "whole_food" && isYoghurtRow(lookup(i.name))).map((i) => i.raw);
       if (yoghurtNames.length) {
         if (ings.length === 1 && !ings[0].inner && !addedIn(ings[0], YOGHURT_ABSTAIN))
-          return { group: 1, drivers: [{ ingredient: ings[0].raw, detail: "plain yoghurt (FAO Table 1 Group 1: 'fresh or pasteurized plain yoghurt'); a sole plain item, identity FSSAI Chapter 2.1 and USDA FDC SR Legacy", source: lookup(ings[0].name).source, section: ings[0].section ?? null }], reason: null };
+          return { group: 1, drivers: [{ ingredient: ings[0].raw, detail: "plain yoghurt (FAO Table 1 Group 1: plain yoghurt, fresh or pasteurized); a sole plain item, identity FSSAI Chapter 2.1 and USDA FDC SR Legacy", source: lookup(ings[0].name).source, section: ings[0].section ?? null }], reason: null };
         return { group: null, drivers: [], reason: "yoghurt is named (" + yoghurtNames.join("; ") + ") inside a longer list, with a bracket, or with a stated form (sweetened, flavoured, fruit, frozen, drinking, powder): the FAO clause names only plain yoghurt, so no group is asserted" };
       }
       const smokedFishNames = ings.filter((i, n) => kinds[n] === "whole_food" && isSmokedFishRow(lookup(i.name))).map((i) => i.raw);
       if (smokedFishNames.length) {
         if (ings.length === 1 && !ings[0].inner && !addedIn(ings[0], SMOKED_FISH_ABSTAIN))
-          return { group: 3, drivers: [{ ingredient: ings[0].raw, detail: "smoked fish (FAO Table 1 Group 3 prose: 'processed animal foods such as ham, bacon, pastrami, and smoked fish'); a sole plain item, identity USDA FDC SR Legacy", source: lookup(ings[0].name).source, section: ings[0].section ?? null }], reason: null };
+          return { group: 3, drivers: [{ ingredient: ings[0].raw, detail: "smoked fish (FAO Table 1 Group 3 prose: processed animal foods like ham, bacon, pastrami and smoked fish); a sole plain item, identity USDA FDC SR Legacy", source: lookup(ings[0].name).source, section: ings[0].section ?? null }], reason: null };
         return { group: null, drivers: [], reason: "a smoked fish is named (" + smokedFishNames.join("; ") + ") inside a longer list, with a bracket, or with a stated form (canned, salted, pate, spread, powder, flavoured): no source read here places that form or combination, so no group is asserted" };
       }
       const curedNames = ings.filter((i, n) => kinds[n] === "whole_food" && isCuredMeatRow(lookup(i.name))).map((i) => i.raw);
       if (curedNames.length) {
         if (ings.length === 1 && !ings[0].inner && !addedIn(ings[0], CURED_ABSTAIN))
-          return { group: 3, drivers: [{ ingredient: ings[0].raw, detail: "cured meat (FAO Table 1 Group 3 prose: 'processed animal foods such as ham, bacon, pastrami'); a sole plain item, identity USDA FDC SR Legacy", source: lookup(ings[0].name).source, section: ings[0].section ?? null }], reason: null };
+          return { group: 3, drivers: [{ ingredient: ings[0].raw, detail: "cured meat (FAO Table 1 Group 3 prose: processed animal foods like ham, bacon and pastrami); a sole plain item, identity USDA FDC SR Legacy", source: lookup(ings[0].name).source, section: ings[0].section ?? null }], reason: null };
         return { group: null, drivers: [], reason: "a cured meat is named (" + curedNames.join("; ") + ") inside a longer list, with a bracket, or with a stated form or other-species word: no source read here places that form or combination, so no group is asserted" };
       }
       const legumePreserved = ings.filter((i, n) => GUARDED_KINDS.includes(kinds[n]) && legumePreservedForm(i) && !legumeAddedSaltSugarOrBrine(i)).map((i) => i.raw);
@@ -1047,14 +1047,14 @@
       }
       if (ings.length === 1 && (kinds[0] === "nut_seed" || BRINE_KINDS.includes(kinds[0])))
         return nutSalted.length
-          ? { group: 3, drivers: [{ ingredient: ings[0].raw, detail: kinds[0] === "nut_seed" ? nutGroup3Driver(ings[0]) : kinds[0] === "fruit" ? "fruit with added sugar, syrup or salt (FAO Group 3: 'whole fruit preserved in syrup'; definition: adding salt or sugar to group 1 foods)" : kinds[0] + " with added salt, sugar or brine (FAO Group 3: 'canned or bottled vegetables or legumes (pulses) preserved in brine'; definition: adding salt or sugar to group 1 foods)", source: lookup(ings[0].name).source, section: ings[0].section ?? null }], reason: null }
+          ? { group: 3, drivers: [{ ingredient: ings[0].raw, detail: kinds[0] === "nut_seed" ? nutGroup3Driver(ings[0]) : kinds[0] === "fruit" ? "fruit with added sugar, syrup or salt (FAO Group 3: whole fruit kept in syrup; definition: adding salt or sugar to group 1 foods)" : kinds[0] + " with added salt, sugar or brine (FAO Group 3: vegetables or pulses canned or bottled in brine; definition: adding salt or sugar to group 1 foods)", source: lookup(ings[0].name).source, section: ings[0].section ?? null }], reason: null }
           : { group: 1, drivers: [{ ingredient: ings[0].raw, detail: "single recognised unprocessed food", source: lookup(ings[0].name).source, section: ings[0].section ?? null }], reason: null };
       if (ings.length === 1 && animalDry.length)
-        return { group: 3, drivers: [{ ingredient: ings[0].raw, detail: animalDryPhrase(ings[0]) + " meat, poultry or fish (FAO Table 1 Group 3 example: 'salted, dried, cured, or smoked meats and fish'); class-instance of that example", source: lookup(ings[0].name).source, section: ings[0].section ?? null }], reason: null };
+        return { group: 3, drivers: [{ ingredient: ings[0].raw, detail: animalDryPhrase(ings[0]) + " meat, poultry or fish (FAO Table 1 Group 3 example: meats and fish that are salted, dried, cured or smoked); class-instance of that example", source: lookup(ings[0].name).source, section: ings[0].section ?? null }], reason: null };
       if (ings.length === 1 && (kinds[0] === "whole_food" || kinds[0] === "flour") && nutSalted.length)
         return { group: 3, drivers: [{ ingredient: ings[0].raw, detail: "grain or grain flour with added salt (FAO: group 1 foods with salt added are classed in NOVA group 3 as processed foods; inference: no clause names a salted grain)", source: lookup(ings[0].name).source, section: ings[0].section ?? null }], reason: null };
       if (ings.length === 1 && (kinds[0] === "whole_food" || kinds[0] === "flour"))
-        return { group: 1, drivers: [{ ingredient: ings[0].raw, detail: milkPowderNamed(ings[0]) ? "powdered milk (FAO Table 1 Group 1: 'fresh, powdered or pasteurized milk')" : "single recognised unprocessed food", source: lookup(ings[0].name).source, section: ings[0].section ?? null }], reason: null };
+        return { group: 1, drivers: [{ ingredient: ings[0].raw, detail: milkPowderNamed(ings[0]) ? "powdered milk (FAO Table 1 Group 1: milk that is fresh, powdered or pasteurized)" : "single recognised unprocessed food", source: lookup(ings[0].name).source, section: ings[0].section ?? null }], reason: null };
       if (ings.length === 1 && kinds[0] === "food_powder" && powderCompositionStated(ings[0]))
         return { group: 1, drivers: [{ ingredient: ings[0].raw, detail: "single recognised powder of one food whose own text states whole-food composition ('100%' or 'whole'); nothing else listed", source: lookup(ings[0].name).source, section: ings[0].section ?? null }], reason: null };
       if (ings.length === 1 && kinds[0] === "culinary")
@@ -1073,7 +1073,7 @@
       if (substantive.length >= 2 && substantive.every(([, k]) => k === "whole_food" || k === "nut_seed" || k === "legume" || k === "vegetable" || k === "fruit" || k === "herb_spice")
           && !substantive.some(([i]) => (i.inner && i.inner.length) || (i.ins && i.ins.length)) && nutSalted.length === 0
           && substantive.some(([, k]) => k !== "herb_spice") && !substantive.some(([i]) => isAnimalRow(lookup(i.name)) || /\b(egg|eggs|milk|whey|casein|curd|yoghurt|yogurt|dahi|cheese|cream|paneer|khoa|khoya)\b/.test(i.name)))
-        return { group: 1, drivers: substantive.map(([i]) => ({ ingredient: i.raw, detail: "recognised Group 1 food in a list made only of Group 1 foods (FAO Table 1 Group 1: 'foods made up from two or more items in this group')", source: lookup(i.name).source, section: i.section ?? null })), reason: null };
+        return { group: 1, drivers: substantive.map(([i]) => ({ ingredient: i.raw, detail: "recognised Group 1 food in a list made only of Group 1 foods (FAO Table 1 Group 1: foods combining two or more Group 1 items)", source: lookup(i.name).source, section: i.section ?? null })), reason: null };
       return { group: null, drivers: [], reason: "recognised ingredients, but the combination does not match a group 1, 2 or 3 pattern" };
     }
 
