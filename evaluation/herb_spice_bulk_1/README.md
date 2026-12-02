@@ -5,7 +5,7 @@ Rule: data/ingest/clause_tier1_herbs_spices.json (tier1-herbs-and-spices-1), FAO
 Variant policy: data/ingest/variant_policy_1.json (below). Inputs: FDC Foundation Foods 2026-10-29 and SR Legacy 2018-04 (CC0), hashes in scope_summary.json.
 
 ## Revision 2 changes (from the owner's review)
-1. `poppy seed` moved from ready to the ambiguity queue (origin `policy`, reason `overlaps_conditioned_clause`): FAO's conditioned "tree and ground nuts and other oily seeds (with no added salt or sugar)" clause overlaps it and the boundary is unresolved.
+1. `poppy seed` moved from ready to the ambiguity queue (origin `policy`, reason `overlaps_conditioned_clause`): FAO's conditioned tree nuts, groundnuts and other oil-rich seeds with no salt or sugar added (paraphrase) clause overlaps it and the boundary is unresolved.
 2. Variant policy (consistent, enforced by the gate): SAME ingredient + SAME plant part + SAME form as an existing row -> synonym in synonyms.csv, not a new lexicon row; DIFFERENT plant part or species -> separate row.
    | Staged term | Disposition | Why |
    |---|---|---|
