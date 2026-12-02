@@ -4,15 +4,15 @@ rank,term,paste_inputs,disposition,code_or_kind,reason_or_clause
 3,soya flour,1,ACCEPT_ROW,flour,flours; tapioca
 4,split pulse urad flour,1,ACCEPT_ROW,flour,flours; tapioca
 5,cocoa powder,1,PARK,owner_park_pending_mechanism,"OWNER DECISION (2026-11-21): PARK until an item-level 'unsweetened' condition mechanism exists for this kind (like nut_seed). PMC10127522 fn5 places 'unsweetened baking chocolate, cocoa powder and gelatin powder' (exact-named, condition 'unsweetened'). Do not stage the row without the mechanism."
-6,cocoa butter,1,ACCEPT_ROW,culinary,"Processed culinary ingredients are substances extracted from foods of the first group by physical procedures such as pressing, centrifugation, and concentration"
+6,cocoa butter,1,ACCEPT_ROW,culinary,processed culinary ingredients are substances pulled from group 1 foods by physical steps such as pressing, centrifuging and concentrating (paraphrase)
 7,dry fruits,1,PARK,owner_park_pending_mechanism,"OWNER DECISION (2026-11-21): PARK. The clause covers 'dried fruits (without added sugars)', a dried-FRUIT class with a sugar condition; kind nut_seed is a stretch and there is no dried-fruit condition mechanism. Revisit together with the cocoa powder mechanism."
-8,roasted gram,1,ACCEPT_ROW,whole_food,"legumes such as beans, lentils, and chickpeas"
-9,refined oil,1,ACCEPT_ROW,culinary,"Vegetable oils crushed from seeds, nuts or fruit (notably olives)"
-10,butter oil,1,ACCEPT_ROW,culinary,butter and lard obtained from milk and pork
-11,dehydrated vegetable,1,ACCEPT_ROW,whole_food,"Fresh, squeezed, chilled, frozen, or dried fruit and leafy and root vegetables"
-12,caster sugar,1,ACCEPT_SYNONYM,,sugar and molasses obtained from cane or beet
+8,roasted gram,1,ACCEPT_ROW,whole_food,pulses such as beans, lentils and chickpeas (paraphrase)
+9,refined oil,1,ACCEPT_ROW,culinary,vegetable oils pressed from seeds, nuts or fruit, olive oil being the main example (paraphrase)
+10,butter oil,1,ACCEPT_ROW,culinary,butter and lard made from milk and pork (paraphrase)
+11,dehydrated vegetable,1,ACCEPT_ROW,whole_food,fruits and leafy or root vegetables that are fresh, chilled, frozen, dried or plain-squeezed (paraphrase)
+12,caster sugar,1,ACCEPT_SYNONYM,,sugar and molasses made from cane or beet (paraphrase)
 13,natural vinegar,1,ACCEPT_SYNONYM,,vinegar; baking powder and baking soda
-14,mango pieces,1,ACCEPT_SYNONYM,,"cutting, drying, crushing, grinding, fractioning, roasting,"
+14,mango pieces,1,ACCEPT_SYNONYM,,cutting, drying, crushing, grinding, fractionating and roasting (paraphrase)
 15,liquid glucose,1,HELD,owner_held_gap,"OWNER AMENDMENT (2026-11-21): HELD (not parked, not staged). Gap: no ingredient-level naming in an admissible source; product-level coding alone insufficient. FAO p.9 names specific sugar varieties (fructose, HFCS, 'fruit juice concentrates', invert sugar, maltodextrin, dextrose, lactose), a named list, not 'all sugars'; Monteiro 2019 (PMC10260459) repeats it; PMC10127522 fn12 'all syrups (excluding 100% maple syrup)' is product-level NHANES coding, corroboration only when a source applies it to ingredients. Bring back only as a fresh proposal if an admissible primary clause names the ingredient form itself."
 16,glucose syrup,1,HELD,owner_held_gap,"OWNER AMENDMENT (2026-11-21): HELD (not parked, not staged). Gap: no ingredient-level naming in an admissible source; product-level coding alone insufficient. FAO p.9 names specific sugar varieties (fructose, HFCS, 'fruit juice concentrates', invert sugar, maltodextrin, dextrose, lactose), a named list, not 'all sugars'; Monteiro 2019 (PMC10260459) repeats it; PMC10127522 fn12 'all syrups (excluding 100% maple syrup)' is product-level NHANES coding, corroboration only when a source applies it to ingredients. Bring back only as a fresh proposal if an admissible primary clause names the ingredient form itself."
 17,texturized soy protein,1,HELD,owner_held_gap,"OWNER AMENDMENT (2026-11-21): HELD (not parked, not staged). Gap: class membership not established for the texturized form. NUPENS and Lancet 2025 name 'protein isolates or concentrates', but texturizing does not establish an isolate or concentrate (common TVP is texturized soy flour, ~50% protein); no reachable admissible source names texturized/textured protein. Bring back only as a fresh proposal if an admissible primary clause names the ingredient form itself."
