@@ -368,7 +368,7 @@ def is_cured_meat_row(row) -> bool:
     return bool(row) and row["kind"] == "whole_food" and _CURED_MARK in row["source"]
 
 
-# yoghurt-g1-1: a row whose source records 'YOGHURT-G1' is plain yoghurt. FAO Table 1 Group 1 prose: "plain yoghurt, fresh or pasteurized"; identity FSSAI Chapter 2.1 item 1(f)(xvii) 'yoghurt' and USDA FDC SR Legacy 'Yogurt, plain'.
+# yoghurt-g1-1: a row whose source records 'YOGHURT-G1' is plain yoghurt. FAO Table 1 Group 1 names plain yoghurt (paraphrase); identity USDA FDC SR Legacy 'Yogurt, plain'.
 # A sole, plain item is Group 1; any list, bracket, sweetened, flavoured, fruit, frozen, drinking, powder or other stated form abstains (the clause names only plain yoghurt).
 _YOGHURT_MARK = "YOGHURT-G1"
 _YOGHURT_ABSTAIN = _CHEESE_ABSTAIN | frozenset({"sweetened", "sugar", "sugared", "fruit", "fruity", "low", "fat", "drinking", "drink", "frozen", "probiotic", "greek", "strawberry", "mango", "vanilla", "honey", "dried", "freeze"})
@@ -981,7 +981,7 @@ def classify_ingredients(ings: list[Ingredient], declarations: list[str] | None 
     _ms_rows = [lookup(i.name) for i in ings]
     _ms_culture_rule = any(r["kind"] == "culture" for r in _ms_rows) and all(r["kind"] == "culture" or r["term"] in _MILK_TERMS for r in _ms_rows)
     if any(r["term"] == "milk solids" for r in _ms_rows) and not _ms_culture_rule:
-        return Classification(None, reason="milk solids is named outside a fermented milk (" + "; ".join(i.raw for i, r in zip(ings, _ms_rows) if r["term"] == "milk solids") + "): no source read defines generic milk solids as milk or as dried milk (FSSAI 2.1 uses the words only as a composition measure; Chapter 2.7 defines them for chocolate), and the term can name a fraction or concentrate, so no group is asserted")
+        return Classification(None, reason="milk solids is named outside a fermented milk (" + "; ".join(i.raw for i, r in zip(ings, _ms_rows) if r["term"] == "milk solids") + "): no source read defines generic milk solids as milk or as dried milk, and the term can name a fraction or concentrate, so no group is asserted")
     cheese_names = [i.raw for i, k in zip(ings, kinds) if k == "whole_food" and is_cheese_row(lookup(i.name))]
     if cheese_names:
         if len(ings) == 1 and not ings[0].inner and not _added(ings[0], _CHEESE_ABSTAIN):
@@ -990,7 +990,7 @@ def classify_ingredients(ings: list[Ingredient], declarations: list[str] | None 
     yoghurt_names = [i.raw for i, k in zip(ings, kinds) if k == "whole_food" and is_yoghurt_row(lookup(i.name))]
     if yoghurt_names:
         if len(ings) == 1 and not ings[0].inner and not _added(ings[0], _YOGHURT_ABSTAIN):
-            return Classification(1, drivers=[Driver(ings[0].raw, "plain yoghurt (FAO Table 1 Group 1: plain yoghurt, fresh or pasteurized); a sole plain item, identity FSSAI Chapter 2.1 and USDA FDC SR Legacy", lookup(ings[0].name)["source"], ings[0].section)])
+            return Classification(1, drivers=[Driver(ings[0].raw, "plain yoghurt (FAO Table 1 Group 1: plain yoghurt, paraphrase); a sole plain item, identity USDA FDC SR Legacy", lookup(ings[0].name)["source"], ings[0].section)])
         return Classification(None, reason="yoghurt is named (" + "; ".join(yoghurt_names) + ") inside a longer list, with a bracket, or with a stated form (sweetened, flavoured, fruit, frozen, drinking, powder): the FAO clause names only plain yoghurt, so no group is asserted")
     smoked_fish_names = [i.raw for i, k in zip(ings, kinds) if k == "whole_food" and is_smoked_fish_row(lookup(i.name))]
     if smoked_fish_names:
