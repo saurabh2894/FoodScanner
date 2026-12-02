@@ -6,7 +6,7 @@
   "form_phrase": "plain raw or frozen-unprepared form",
   "clause": {
     "id": "V1",
-    "text": "Fresh, squeezed, chilled, frozen, or dried fruit and leafy and root vegetables",
+    "text": "fruits and leafy or root vegetables that are fresh, chilled, frozen, dried or plain-squeezed (paraphrase)",
     "where": "FAO 2019 (Monteiro et al.), Table 1, Group 1 examples, p. 11 (first example of the Group 1 row)",
     "url": "https://www.fao.org/3/ca5644en/ca5644en.pdf",
     "pdf_sha256": "c8024c194a8294a0355759877712ea7f61d4da62efc4dec46f3889821b19ceff",
@@ -20,7 +20,7 @@
   "clauses_alt": [
     {
       "id": "V2",
-      "text": "starchy roots and tubers such as potatoes, sweet potatoes and cassava",
+      "text": "starchy roots and tubers such as potato, sweet potato and cassava (paraphrase)",
       "where": "FAO 2019, Table 1, Group 1 examples, p. 11",
       "named_terms": [
         "potatoes",
@@ -55,7 +55,7 @@
     },
     {
       "id": "V3",
-      "text": "fungi such as fresh or dried mushrooms",
+      "text": "fungi such as fresh or dried mushrooms (paraphrase)",
       "where": "FAO 2019, Table 1, Group 1 examples, p. 11",
       "named_terms": [
         "mushrooms"
