@@ -28,7 +28,8 @@ def driver_details(r):
 def test_milk_solids_and_starter_culture_rows_follow_the_citation_rule():
     rows = {r["term"]: r["source"] for r in load_table("lexicon.csv")}
     assert rows["milk solids"].startswith("PROVISIONAL, exact ingredient term not defined in a source") and "2.1.13 item 2(a)(ii)" in rows["milk solids"]
-    assert rows["starter culture"].startswith("Identity:") and "2.1.13 item 2(b)(i)" in rows["starter culture"] and "NOVA method only" in rows["starter culture"]
+    # 2026-12-02 open-sources-only rule: the FSSAI identity clause was replaced by an open identity (NALT, CC BY 4.0); the NOVA-method text is unchanged
+    assert rows["starter culture"].startswith("PROVISIONAL as a NOVA entry") and "NALT concept" in rows["starter culture"] and "19653" in rows["starter culture"] and "NOVA method only" in rows["starter culture"] and "FSSAI" not in rows["starter culture"]
 
 
 @pytest.mark.parametrize("text", [
