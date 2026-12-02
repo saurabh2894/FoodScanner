@@ -1014,7 +1014,7 @@
       const msRows = ings.map((i) => lookup(i.name));
       const msCultureRule = msRows.some((r) => r.kind === "culture") && msRows.every((r) => r.kind === "culture" || MILK_TERMS.includes(r.term));
       if (msRows.some((r) => r.term === "milk solids") && !msCultureRule)
-        return { group: null, drivers: [], reason: "milk solids is named outside a fermented milk (" + ings.filter((i, n) => msRows[n].term === "milk solids").map((i) => i.raw).join("; ") + "): no source read defines generic milk solids as milk or as dried milk (FSSAI 2.1 uses the words only as a composition measure; Chapter 2.7 defines them for chocolate), and the term can name a fraction or concentrate, so no group is asserted" };
+        return { group: null, drivers: [], reason: "milk solids is named outside a fermented milk (" + ings.filter((i, n) => msRows[n].term === "milk solids").map((i) => i.raw).join("; ") + "): no source read defines generic milk solids as milk or as dried milk, and the term can name a fraction or concentrate, so no group is asserted" };
       const cheeseNames = ings.filter((i, n) => kinds[n] === "whole_food" && isCheeseRow(lookup(i.name))).map((i) => i.raw);
       if (cheeseNames.length) {
         if (ings.length === 1 && !ings[0].inner && !addedIn(ings[0], CHEESE_ABSTAIN))
@@ -1024,7 +1024,7 @@
       const yoghurtNames = ings.filter((i, n) => kinds[n] === "whole_food" && isYoghurtRow(lookup(i.name))).map((i) => i.raw);
       if (yoghurtNames.length) {
         if (ings.length === 1 && !ings[0].inner && !addedIn(ings[0], YOGHURT_ABSTAIN))
-          return { group: 1, drivers: [{ ingredient: ings[0].raw, detail: "plain yoghurt (FAO Table 1 Group 1: plain yoghurt, fresh or pasteurized); a sole plain item, identity FSSAI Chapter 2.1 and USDA FDC SR Legacy", source: lookup(ings[0].name).source, section: ings[0].section ?? null }], reason: null };
+          return { group: 1, drivers: [{ ingredient: ings[0].raw, detail: "plain yoghurt (FAO Table 1 Group 1: plain yoghurt, paraphrase); a sole plain item, identity USDA FDC SR Legacy", source: lookup(ings[0].name).source, section: ings[0].section ?? null }], reason: null };
         return { group: null, drivers: [], reason: "yoghurt is named (" + yoghurtNames.join("; ") + ") inside a longer list, with a bracket, or with a stated form (sweetened, flavoured, fruit, frozen, drinking, powder): the FAO clause names only plain yoghurt, so no group is asserted" };
       }
       const smokedFishNames = ings.filter((i, n) => kinds[n] === "whole_food" && isSmokedFishRow(lookup(i.name))).map((i) => i.raw);
