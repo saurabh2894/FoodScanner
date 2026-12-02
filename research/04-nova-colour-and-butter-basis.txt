@@ -19,7 +19,7 @@ PROVISIONALLY. Foodscan gives a label-based NOVA classification. It is not a fin
    salts, sweeteners, thickeners, and anti-foaming, bulking, carbonating, foaming, gelling and glazing agents)".
 2. NUPENS/USP, "Learn how to classify foods" (page dated 5 March 2018),
    https://www.fsp.usp.br/nupens/en/learn-how-to-classify-foods/ (redirects to nupens.fsp.usp.br). READ in full.
-   - Group 2 examples: "butter and lard obtained from milk and pork". "Products consisting of two group 2 items, such as
+   - Group 2 examples: butter and lard made from milk and pork (paraphrase). "Products consisting of two group 2 items, such as
      salted butter ... remain in this group. Group 2 items may contain additives used to preserve the product's original
      properties" (examples given: antioxidants in oils, anti-humectants in salt, preservatives in vinegar).
    - Group 4: "When products made solely of group 1 or group 3 foods also contain cosmetic or sensory intensifying
