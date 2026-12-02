@@ -22,7 +22,7 @@ def g(text):
 @pytest.mark.parametrize("t", ["starch", "tapioca starch"])
 def test_synthetic_plain_starch_rows_quote_the_fao_clause_and_cite_pmc_as_licence_unverified_paraphrase(t):
     s = LEX[t]["source"]
-    assert LEX[t]["kind"] == "culinary" and "starches extracted from corn and other plants" in s and "PMC10127522" in s and "licence unverified" in s and "paraphrase" in s
+    assert LEX[t]["kind"] == "culinary" and "starches extracted from corn and other plants" in s and "PMC10127522" not in s and "paraphrase" in s  # PR2: the PMC10127522 (Martinez Steele) corroboration was removed, it is not an open source
 
 
 def test_synthetic_plain_starch_behaves_as_a_group_2_ingredient():

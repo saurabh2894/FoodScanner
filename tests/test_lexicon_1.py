@@ -74,7 +74,7 @@ def test_explicit_exclusions_and_blocked_items_did_not_get_rows():
     assert rows['corn starch']['kind'] == 'culinary'
     assert 'starches extracted from corn and other plants' in rows['corn starch']['source']
     for starch in ["tapioca starch", "starch"]:
-        assert starch not in rows or (rows[starch]["kind"] == "culinary" and "PMC10127522" in rows[starch]["source"]), f"{starch} may only be the owner-lifted culinary row"
+        assert starch not in rows or (rows[starch]["kind"] == "culinary" and "FAO 2019" in rows[starch]["source"]), f"{starch} may only be the owner-lifted culinary row"
 
     # Milk and derivative terms held for decision
     for milk in ["whey", "whey powder"]:
