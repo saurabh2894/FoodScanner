@@ -8,7 +8,7 @@
       "page": "https://lod.nal.usda.gov/nalt/en/page/7329",
       "nalt_preferred_label": "mushrooms",
       "evidence_basis": "exact-named mushroom example; food means edible fungi only",
-      "nova_clause": "fungi such as fresh or dried mushrooms",
+      "nova_clause": "fungi such as fresh or dried mushrooms (paraphrase) (paraphrase)",
       "decision": "admit plain food, retain all existing form guards"
     },
     {
@@ -18,7 +18,7 @@
       "page": "https://lod.nal.usda.gov/nalt/en/page/43828",
       "nalt_preferred_label": "lettuce",
       "evidence_basis": "class-instance of edible plant parts (leaf or stem); leafy vegetables are named, celery is not named",
-      "nova_clause": "Fresh, squeezed, chilled, frozen, or dried fruit and leafy and root vegetables",
+      "nova_clause": "fruits and leafy or root vegetables that are fresh, chilled, frozen, dried or plain-squeezed (paraphrase)",
       "decision": "admit plain food, retain all existing form guards"
     },
     {
@@ -28,7 +28,7 @@
       "page": "https://lod.nal.usda.gov/nalt/en/page/42329",
       "nalt_preferred_label": "mangosteens",
       "evidence_basis": "class-instance of fruit",
-      "nova_clause": "Fresh, squeezed, chilled, frozen, or dried fruit and leafy and root vegetables",
+      "nova_clause": "fruits and leafy or root vegetables that are fresh, chilled, frozen, dried or plain-squeezed (paraphrase)",
       "decision": "admit plain food, retain all existing form guards"
     },
     {
@@ -38,7 +38,7 @@
       "page": "https://lod.nal.usda.gov/nalt/en/page/34902",
       "nalt_preferred_label": "durians",
       "evidence_basis": "class-instance of fruit",
-      "nova_clause": "Fresh, squeezed, chilled, frozen, or dried fruit and leafy and root vegetables",
+      "nova_clause": "fruits and leafy or root vegetables that are fresh, chilled, frozen, dried or plain-squeezed (paraphrase)",
       "decision": "admit plain food, retain all existing form guards"
     },
     {
@@ -48,7 +48,7 @@
       "page": "https://lod.nal.usda.gov/nalt/en/page/54627",
       "nalt_preferred_label": "rambutans",
       "evidence_basis": "class-instance of fruit",
-      "nova_clause": "Fresh, squeezed, chilled, frozen, or dried fruit and leafy and root vegetables",
+      "nova_clause": "fruits and leafy or root vegetables that are fresh, chilled, frozen, dried or plain-squeezed (paraphrase)",
       "decision": "admit plain food, retain all existing form guards"
     }
   ],
@@ -1585,7 +1585,7 @@
       "page": "https://lod.nal.usda.gov/nalt/en/page/29833",
       "nalt_preferred_label": "cranberries",
       "evidence_basis": "class-instance of fruit",
-      "nova_clause": "Fresh, squeezed, chilled, frozen, or dried fruit and leafy and root vegetables",
+      "nova_clause": "fruits and leafy or root vegetables that are fresh, chilled, frozen, dried or plain-squeezed (paraphrase)",
       "decision": "HOLD",
       "reason": "Existing standing plain/dried-status hold remains; current NALT category does not settle it. data/ingest/class_fruits_1.json canonical cranberries."
     },
@@ -1596,7 +1596,7 @@
       "page": "https://lod.nal.usda.gov/nalt/en/page/27585",
       "nalt_preferred_label": "coconuts",
       "evidence_basis": "class-instance of fruit",
-      "nova_clause": "Fresh, squeezed, chilled, frozen, or dried fruit and leafy and root vegetables",
+      "nova_clause": "fruits and leafy or root vegetables that are fresh, chilled, frozen, dried or plain-squeezed (paraphrase)",
       "decision": "HOLD",
       "reason": "Existing nut/seed identity and form review remains. Not silently reclassified as a fruit."
     },
@@ -1607,7 +1607,7 @@
       "page": "https://lod.nal.usda.gov/nalt/en/page/11117",
       "nalt_preferred_label": "celery",
       "evidence_basis": "class-instance of edible plant parts (leaf or stem); leafy vegetables are named, celery is not named",
-      "nova_clause": "Fresh, squeezed, chilled, frozen, or dried fruit and leafy and root vegetables",
+      "nova_clause": "fruits and leafy or root vegetables that are fresh, chilled, frozen, dried or plain-squeezed (paraphrase)",
       "decision": "HOLD",
       "reason": "Existing curing-powder/descriptor collision hold remains. data/ingest/class_vegetables_1.json celery."
     },
@@ -1618,7 +1618,7 @@
       "page": "https://lod.nal.usda.gov/nalt/en/page/65440",
       "nalt_preferred_label": "tamarinds",
       "evidence_basis": "class-instance of fruit",
-      "nova_clause": "Fresh, squeezed, chilled, frozen, or dried fruit and leafy and root vegetables",
+      "nova_clause": "fruits and leafy or root vegetables that are fresh, chilled, frozen, dried or plain-squeezed (paraphrase)",
       "decision": "HOLD",
       "reason": "Existing raw-fruit/pulp/paste scope hold remains. data/ingest/class_fruits_1.json queue_words tamarinds."
     }
