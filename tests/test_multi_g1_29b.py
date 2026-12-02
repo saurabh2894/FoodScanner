@@ -1,8 +1,7 @@
 """multi-g1-29b: a list made only of Group 1 foods is Group 1.
 
-FAO 2019 Table 1 Group 1: "Also includes foods made up from two or more items in this group,
-such as dried mixed fruits, granola made from cereals, nuts and dried fruit with no added sugar,
-honey or oil". Nothing added, no brackets, no additive codes.
+FAO 2019 Table 1 Group 1 (paraphrase): also covers foods combining two or more Group 1 items
+with nothing added, e.g. dried mixed fruit. Nothing added, no brackets, no additive codes.
 """
 import pytest
 from foodscan.pipeline import analyse_text
