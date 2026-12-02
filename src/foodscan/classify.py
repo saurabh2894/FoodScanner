@@ -102,14 +102,14 @@ _SCOPED_BENIGN = frozenset({"unsalted", "organic", "whole", "plain", "pure", "wh
 
 @cache
 def _scoped_animal_terms() -> frozenset:
-    # smoked-cured-27d: the meat, poultry and finfish rows that already carry the dried scope marker (FAO Group 3 "salted, dried, cured, or smoked meats and fish")
+    # smoked-cured-27d: the meat, poultry and finfish rows that already carry the dried scope marker (FAO Group 3 "meats and fish that are salted, dried, cured or smoked")
     return frozenset(r["term"] for r in load_table("lexicon.csv") if r["kind"] == "whole_food" and _ANIMAL_MARK in r["source"] and any(m in r["source"] for m in _DRIED_SCOPES))
 
 
-# cuts-28c: cut names scoped to the animals whose USDA FoodData Central raw entries (CC0, SR Legacy) name that cut; FAO Table 1 Group 1 'whole or in the form of steaks, fillets and other cuts'
+# cuts-28c: cut names scoped to the animals whose USDA FoodData Central raw entries (CC0, SR Legacy) name that cut; FAO Table 1 Group 1 whole or cut into steaks, fillets and similar pieces
 _CUT_PAIRS = {"breast": frozenset(['chicken', 'duck', 'turkey']), "breasts": frozenset(['chicken', 'duck', 'turkey']), "brisket": frozenset(['beef']), "briskets": frozenset(['beef']), "drumstick": frozenset(['chicken', 'turkey']), "drumsticks": frozenset(['chicken', 'turkey']), "loin": frozenset(['pork']), "loins": frozenset(['pork']), "shoulder": frozenset(['pork']), "shoulders": frozenset(['pork']), "tenderloin": frozenset(['pork']), "tenderloins": frozenset(['pork']), "thigh": frozenset(['chicken', 'turkey']), "thighs": frozenset(['chicken', 'turkey']), "wing": frozenset(['chicken', 'turkey']), "wings": frozenset(['chicken', 'turkey'])}
 
-# offal-28e: offal names scoped to the animals whose USDA FDC raw entries name them; FAO Table 1 Group 1 definition 'edible parts ... of or from animals (muscle, fat, offal, eggs, milk)'
+# offal-28e: offal names scoped to the animals whose USDA FDC raw entries name them; FAO Table 1 Group 1 definition edible parts of animals (muscle, fat, offal, eggs, milk)
 _CUT_PAIRS.update({"gizzard": frozenset(['chicken', 'turkey']), "gizzards": frozenset(['chicken', 'turkey']), "heart": frozenset(['beef', 'chicken', 'lamb', 'pork', 'turkey']), "hearts": frozenset(['beef', 'chicken', 'lamb', 'pork', 'turkey']), "kidney": frozenset(['beef', 'lamb']), "kidneys": frozenset(['beef', 'lamb']), "liver": frozenset(['beef', 'chicken', 'duck', 'lamb', 'pork', 'turkey']), "livers": frozenset(['beef', 'chicken', 'duck', 'lamb', 'pork', 'turkey']), "tongue": frozenset(['beef', 'lamb', 'pork']), "tongues": frozenset(['beef', 'lamb', 'pork'])})
 
 
@@ -196,16 +196,16 @@ def nested_juice_unresolved(ing) -> list[str]:
     return out
 
 
-# Item-level condition for the nut/seed rows (kind nut_seed): FAO Table 1 Group 1 covers tree and ground nuts and other oily seeds "(with no added salt or sugar)" and Group 3 covers
-# "salted or sugared nuts and seeds". The condition is about the nuts themselves, so it is read from the item's OWN name and bracket ("salted almonds", "almonds (almonds, salt)"),
+# Item-level condition for the nut/seed rows (kind nut_seed): FAO Table 1 Group 1 covers tree nuts, groundnuts and other oil-bearing seeds "(with no salt or sugar added)" and Group 3 covers
+# "nuts and seeds with salt or sugar added". The condition is about the nuts themselves, so it is read from the item's OWN name and bracket ("salted almonds", "almonds (almonds, salt)"),
 # never from the rest of the product (a plain "almonds" entry in a sweetened biscuit list keeps the placement). provenance_audit_1 dropped-condition finding.
 _NUT_ADDED = frozenset({"salt", "salted", "sugar", "sugared", "sweetened", "candied", "caramelised", "caramelized", "honey", "glazed", "jaggery", "syrup"})
 
 
-# Same item-level condition for LEGUME rows (kind legume, class-bulk-1): FAO Group 3 covers "canned or bottled vegetables or legumes (pulses) preserved in brine" (p. 7 prose;
-# Table 1 continuation p. 12, Group 3 "Canned or bottled vegetables and legumes in brine") and its definition is "adding salt, oil, sugar or other group 2 ingredients to group 1 foods". Salt, sugar and brine are
+# Same item-level condition for LEGUME rows (kind legume, class-bulk-1): FAO Group 3 covers "vegetables or pulses canned or bottled in brine" (p. 7 prose;
+# Table 1 continuation p. 12, Group 3 "vegetables and pulses canned or bottled in brine") and its definition (paraphrase) is group 1 foods with group 2 ingredients (salt, oil, sugar) added. Salt, sugar and brine are
 # read from the item's OWN name and bracket, never from the rest of the product. Roasting and boiling are NOT part of this guard (minimal processing, separate source treatment).
-_BRINE_KINDS = ("legume", "vegetable", "fruit")      # FAO Group 3: "Canned or bottled vegetables and legumes in brine" and "whole fruit preserved in syrup" / "fruit in syrup" (class-bulk-2 adds vegetable, class-bulk-3 fruit)
+_BRINE_KINDS = ("legume", "vegetable", "fruit")      # FAO Group 3: "vegetables and pulses canned or bottled in brine" and "whole fruit kept in syrup" / "fruit in syrup" (class-bulk-2 adds vegetable, class-bulk-3 fruit)
 _LEGUME_ADDED = _NUT_ADDED | frozenset({"brine", "brined"})
 
 
@@ -276,7 +276,7 @@ def powder_composition_stated(ing) -> bool:
     return "whole" in toks and "milk" not in own_toks and not (row and row["term"] in _MILK_TERMS)
 
 
-# Powdered MILK is placed by the source BY NAME (owner post-merge refinement): FAO Table 1 Group 1 lists "frozen eggs; fresh, powdered or pasteurized milk" (p. 11), so unlike vegetable powders
+# Powdered MILK is placed by the source BY NAME (owner post-merge refinement): FAO Table 1 Group 1 lists frozen eggs and fresh, powdered or pasteurized milk (p. 11, paraphrase), so unlike vegetable powders
 # (clause names only 'dried') the composition of a milk powder IS source-established. An item whose whole text is "<optional fat-grade word> milk powder" (milk, toned milk, double toned milk,
 # buffalo milk; grade words whole/skimmed/skim are fat grades, not composition statements) keeps its plain Group 1 placement. 'milk solids powder' / 'milk solids' (a solids fraction is not the
 # named powdered-milk form) and any item with extra words (a bracket naming an additive, a blend) stay under the powder standard.
@@ -306,7 +306,7 @@ def fat_powder(ing, kind: str) -> bool:
 
 
 # animal-guard-1 (owner Priority 3): rows of ANIMAL foods (a whole_food row whose source records the class-instance placement under the FAO Group 1 example below) get bounded rules. (1) DRIED, scoped: 'dried' or 'dehydrated' is
-# Group 3 ONLY for a row whose source records 'DRIED-G3-SCOPE: meat' or 'DRIED-G3-SCOPE: finfish', because the FAO Group 3 example names "salted, dried, cured, or smoked meats and fish" (meats and fish, not seafood). A dried form of
+# Group 3 ONLY for a row whose source records 'DRIED-G3-SCOPE: meat' or 'DRIED-G3-SCOPE: finfish', because the FAO Group 3 example names "meats and fish that are salted, dried, cured or smoked" (meats and fish, not seafood). A dried form of
 # any other animal row (scope none: crab, lobster, mussel, oyster, octopus, scallop) ABSTAINS and never falls back to Group 1; see animal_dried / animal_dried_unscoped below. (2) The powder of an animal food abstains whatever else the
 # item states (a 100% in the text cannot establish form or composition: powdered meat or fish is named by no source read). Every other form is untouched: ground, roasted, boiled and steamed X stay under the existing whole-food rules
 # (grinding, steaming, boiling and roasting are named minimal processes WITH their no-added-substance condition, which the observed-condition guard keeps); salted, smoked, cured, canned, breaded, fried and generic cooked forms
@@ -348,7 +348,7 @@ def animal_dried_unscoped(ing, kind: str) -> bool:
     return kind == "whole_food" and is_animal_row(row) and not any(m in row["source"] for m in _DRIED_SCOPES) and _added(ing, _ANIMAL_DRIED)
 
 
-# cheese-g3-1: a row whose source records 'CHEESE-G3' is a cheese. Brazil Dietary Guidelines Group 3 names "cheeses" and FAO Table 1 Group 3 names "simple cheeses to which salt is added". A sole, plain cheese item is Group 3;
+# cheese-g3-1: a row whose source records 'CHEESE-G3' is a cheese. Brazil Dietary Guidelines Group 3 names "cheeses" and FAO Table 1 Group 3 names "simple cheeses with salt added". A sole, plain cheese item is Group 3;
 # a cheese inside a longer list, with a bracket, or with a powder, processed, smoked, spread, sauce, flavoured or analogue word abstains (no rule or source here places those forms).
 _CHEESE_MARK = "CHEESE-G3"
 _CHEESE_ABSTAIN = frozenset({"powder", "powdered", "processed", "smoked", "spread", "sauce", "flavour", "flavor", "flavoured", "flavored", "analogue", "analog", "substitute", "dip", "grated", "shredded", "dried", "dehydrated", "canned", "tinned", "pickled", "breaded", "fried", "baked", "melted", "sliced", "blend"})
@@ -358,7 +358,7 @@ def is_cheese_row(row) -> bool:
     return bool(row) and row["kind"] == "whole_food" and _CHEESE_MARK in row["source"]
 
 
-# cured-meat-g3-1: a row whose source records 'CURED-MEAT-G3' is a named cured pork or beef item (bacon, ham, pastrami). FAO Table 1 Group 3 prose (p.7): "some types of processed animal foods such as ham, bacon, pastrami, and smoked fish";
+# cured-meat-g3-1: a row whose source records 'CURED-MEAT-G3' is a named cured pork or beef item (bacon, ham, pastrami). FAO Table 1 Group 3 prose (p.7): "some types of processed animal foods like ham, bacon, pastrami and smoked fish";
 # identity is USDA FDC SR Legacy ('Pork, cured, bacon', 'Pork, cured, ham', 'Beef, cured, pastrami'). A sole, plain item is Group 3; any list, bracket, form word or plant/other-species word abstains.
 _CURED_MARK = "CURED-MEAT-G3"
 _CURED_ABSTAIN = _CHEESE_ABSTAIN | frozenset({"raw", "uncooked", "bits", "bit", "meatless", "vegan", "vegetarian", "plant", "turkey", "chicken", "beef", "pork", "style", "salad", "loaf", "sausage", "stick", "sticks", "cured", "brined", "honey", "water", "added"})
@@ -368,7 +368,7 @@ def is_cured_meat_row(row) -> bool:
     return bool(row) and row["kind"] == "whole_food" and _CURED_MARK in row["source"]
 
 
-# yoghurt-g1-1: a row whose source records 'YOGHURT-G1' is plain yoghurt. FAO Table 1 Group 1 prose: "fresh or pasteurized plain yoghurt"; identity FSSAI Chapter 2.1 item 1(f)(xvii) 'yoghurt' and USDA FDC SR Legacy 'Yogurt, plain'.
+# yoghurt-g1-1: a row whose source records 'YOGHURT-G1' is plain yoghurt. FAO Table 1 Group 1 prose: "plain yoghurt, fresh or pasteurized"; identity FSSAI Chapter 2.1 item 1(f)(xvii) 'yoghurt' and USDA FDC SR Legacy 'Yogurt, plain'.
 # A sole, plain item is Group 1; any list, bracket, sweetened, flavoured, fruit, frozen, drinking, powder or other stated form abstains (the clause names only plain yoghurt).
 _YOGHURT_MARK = "YOGHURT-G1"
 _YOGHURT_ABSTAIN = _CHEESE_ABSTAIN | frozenset({"sweetened", "sugar", "sugared", "fruit", "fruity", "low", "fat", "drinking", "drink", "frozen", "probiotic", "greek", "strawberry", "mango", "vanilla", "honey", "dried", "freeze"})
@@ -389,7 +389,7 @@ def is_smoked_fish_row(row) -> bool:
     return bool(row) and row["kind"] == "whole_food" and _SMOKED_FISH_MARK in row["source"]
 
 
-# tomato-g3-1: a row whose source records 'TOMATO-CONC-G3' is a tomato concentrate. Brazil Dietary Guidelines Group 3: "tomato extract or concentrates (with salt and/or sugar)". Group 3 ONLY when salt or sugar is stated
+# tomato-g3-1: a row whose source records 'TOMATO-CONC-G3' is a tomato concentrate. Brazil Dietary Guidelines Group 3: "tomato extracts or concentrates, with salt or sugar". Group 3 ONLY when salt or sugar is stated
 # (a sibling salt or sugar item, or salt/sugar in the item's own bracket) and nothing else is in the list or bracket; unstated, other additives or other foods abstain (a concentrate with no salt or sugar stated is not placed by the clause).
 _TOMATO_MARK = "TOMATO-CONC-G3"
 _TOMATO_OK_TERMS = frozenset({"salt", "sugar", "iodised salt"})
@@ -417,10 +417,10 @@ def tomato_conc_verdict(ings):
     stated = bool(others) or any(p in ("salt", "sugar") for p in parts)
     if not stated:
         return (None, "salt or sugar is not stated, and the Brazil Group 3 clause covers tomato concentrates only 'with salt and/or sugar'")
-    return (3, "tomato concentrate with stated salt or sugar (Brazil Dietary Guidelines Group 3: 'tomato extract or concentrates (with salt and/or sugar)')")
+    return (3, "tomato concentrate with stated salt or sugar (Brazil Dietary Guidelines Group 3: tomato extracts or concentrates, with salt or sugar)")
 
 
-# canned-fish-g3-1: Brazil Dietary Guidelines Group 3 "canned sardine and tuna" and PAHO NP Model Panel A "canned sardine and tuna" name the CANNED form exactly. Rows carry 'CANNED-FISH-G3' and exist only for the canned/tinned names;
+# canned-fish-g3-1: Brazil Dietary Guidelines Group 3 "canned sardine and tuna (paraphrase)" and PAHO NP Model Panel A "canned sardine and tuna (paraphrase)" name the CANNED form exactly. Rows carry 'CANNED-FISH-G3' and exist only for the canned/tinned names;
 # bare tuna and sardine stay unrecognised (a bare word would be read as raw). Group 3 when the item stands alone, with only water, salt or a plain oil as siblings, and no other bracket content or form word; anything else abstains.
 _CANNED_MARK = "CANNED-FISH-G3"
 _CANNED_SIBLINGS = frozenset({"water", "salt", "olive oil", "sunflower oil", "vegetable oil", "soybean oil", "refined oil", "edible vegetable oil"})
@@ -445,7 +445,7 @@ def canned_fish_verdict(ings):
     parts = [p.strip().lower() for p in re.split(r"\s*(?:,|;|&|\band\b)\s*", re.sub(r"^\s*(?:in|packed in)\s+", "", t.inner or "", flags=re.I)) if p.strip()]
     if any(p not in _CANNED_INNER_OK for p in parts) or _added(t, _CANNED_ABSTAIN):
         return (None, "the item's bracket or wording holds something besides oil, salt, water or brine, or a stated form, so no source read here places it")
-    return (3, "canned fish (Brazil Dietary Guidelines Group 3 and PAHO NP Model Panel A: 'canned sardine and tuna')")
+    return (3, "canned fish (Brazil Dietary Guidelines Group 3 and PAHO NP Model Panel A: canned sardine and tuna (paraphrase))")
 
 
 def animal_powder(ing, kind: str) -> bool:
@@ -636,7 +636,7 @@ def bracket_residual(ing) -> list:
 # whole-food-guard-1 (owner proposal; abstention only, no new group): a recognised whole_food item is no longer answered Group 1 when (a) its OWN name or bracket names an added or preserving condition (salt, sugar, honey,
 # syrup, brine, a recognised culinary substance such as an oil, or a canned/bottled/preserved form), or (b) its own bracket names a different food that is not explicitly known to be the same food. The one exemption inside (a) is the
 # positively supported case: for the 23 grain/flour terms of the per-form-2a guard, SALT alone keeps its Group 3 answer; any other observed condition on such an item still abstains. No source read or rule states the final group
-# for salted or sugared milk or eggs (an open owner decision), so none is asserted. The general Group 3 definition ("adding salt, oil, sugar or other group 2 ingredients to group 1 foods") is not denied: what is not established is
+# for salted or sugared milk or eggs (an open owner decision), so none is asserted. The general Group 3 definition (group 1 foods with group 2 ingredients added, paraphrase) is not denied: what is not established is
 # this item's form and composition from the label evidence.
 # Same-food equivalences (explicit, not a taxonomy): the identical row; egg and eggs; a plain milk row with milk, cow milk, buffalo milk or goat milk (the species-milk brackets of per-form-1 and per-form-2b); and the class-phrase row
 # 'dehydrated vegetable' with a vegetable row (its source names dried vegetables as a class). Everything else, including two different plants, a milk fraction IN milk, or a species milk not listed, stays distinct.
@@ -682,8 +682,7 @@ def whole_food_nested(ing, kind: str) -> list:
 
 
 # Salted grain guard (per-form-2a): the 23 Batch-4 grain/flour terms (the _SCOPED_TERMS set) with salt added in the item's OWN name or bracket take Group 3, never Group 1 through the global 'salted' descriptor.
-# Source (FAO 2019 ca5644en, quoted in evaluation/per_form_2a/README.md): "They are made by adding salt, oil, sugar or other substances from group 2 to group 1 foods." (p.7 prose); "Some of what are now
-# ultra-processed foods were originally manufactured only with group 1 foods and salt or sugar or other substances from group 2, and thus would be classed in NOVA group 3 as processed foods." (p.9). INFERENCE
+# Source (FAO 2019 ca5644en, paraphrased): group 3 foods are group 1 foods with group 2 substances added (p.7 prose); foods once made only from group 1 foods plus salt, sugar or other group 2 substances would be group 3 (p.9). INFERENCE
 # LEVEL: class-instance of that stated rule; no clause names a salted grain (the named analogues are salted nuts and seeds, and bread of wheat flour, water, salt and yeast). Salt only (not sugar, oil): the
 # batch scope. Negated forms ("unsalted", "no added salt", "salt free") are not matched.
 _GRAIN_SALT_WORDS = frozenset({"salt", "salted"})
@@ -700,7 +699,7 @@ def nut_added_salt_or_sugar(ing) -> bool:
     return _added(ing, _NUT_ADDED)
 
 
-# nut-guard-1 (owner review): the Group 3 driver for a nut or seed names the OBSERVED added substance. Salt or sugar only: the example "salted or sugared nuts and seeds" fits and is quoted. Brine, honey, syrup or a recognised
+# nut-guard-1 (owner review): the Group 3 driver for a nut or seed names the OBSERVED added substance. Salt or sugar only: the example "nuts and seeds with salt or sugar added" fits and is quoted. Brine, honey, syrup or a recognised
 # culinary substance such as an oil in the item's own bracket: the general Group 3 definition is quoted (class-instance; no FAO example names that form).
 _NUT_OBSERVED_ORDER = ("salt", "salted", "sugar", "sugared", "sweetened", "candied", "caramelised", "caramelized", "honey", "glazed", "jaggery", "syrup", "brine", "brined")
 
@@ -714,8 +713,8 @@ def nut_added_observed(ing) -> list:
 def nut_group3_driver(ing) -> str:
     obs = nut_added_observed(ing)
     if not obs or set(obs) <= {"salt", "salted", "sugar", "sugared"}:
-        return "nut or seed with added salt or sugar (FAO Table 1 Group 3: 'salted or sugared nuts and seeds')"
-    return ("nut or seed with added " + ", ".join(obs) + " (FAO Table 1 Group 3 definition: 'Products made by adding salt, oil, sugar or other group 2 ingredients to group 1 foods'; "
+        return "nut or seed with added salt or sugar (FAO Table 1 Group 3: nuts and seeds with salt or sugar added)"
+    return ("nut or seed with added " + ", ".join(obs) + " (FAO Table 1 Group 3 definition: group 1 foods with group 2 ingredients (salt, oil, sugar) added; "
             "class-instance of that rule, no FAO example names this form)")
 
 
@@ -986,22 +985,22 @@ def classify_ingredients(ings: list[Ingredient], declarations: list[str] | None 
     cheese_names = [i.raw for i, k in zip(ings, kinds) if k == "whole_food" and is_cheese_row(lookup(i.name))]
     if cheese_names:
         if len(ings) == 1 and not ings[0].inner and not _added(ings[0], _CHEESE_ABSTAIN):
-            return Classification(3, drivers=[Driver(ings[0].raw, "cheese (Brazil Dietary Guidelines Group 3: 'cheeses'; FAO Table 1 Group 3: 'simple cheeses to which salt is added'); a sole plain cheese item", lookup(ings[0].name)["source"], ings[0].section)])
+            return Classification(3, drivers=[Driver(ings[0].raw, "cheese (Brazil Dietary Guidelines Group 3: 'cheeses'; FAO Table 1 Group 3: simple cheeses with salt added); a sole plain cheese item", lookup(ings[0].name)["source"], ings[0].section)])
         return Classification(None, reason="a cheese is named (" + "; ".join(cheese_names) + ") inside a longer list, with a bracket, or with a stated form (powder, processed, smoked, spread, sauce, flavoured, grated, sliced): no source read here places that form or combination, so no group is asserted")
     yoghurt_names = [i.raw for i, k in zip(ings, kinds) if k == "whole_food" and is_yoghurt_row(lookup(i.name))]
     if yoghurt_names:
         if len(ings) == 1 and not ings[0].inner and not _added(ings[0], _YOGHURT_ABSTAIN):
-            return Classification(1, drivers=[Driver(ings[0].raw, "plain yoghurt (FAO Table 1 Group 1: 'fresh or pasteurized plain yoghurt'); a sole plain item, identity FSSAI Chapter 2.1 and USDA FDC SR Legacy", lookup(ings[0].name)["source"], ings[0].section)])
+            return Classification(1, drivers=[Driver(ings[0].raw, "plain yoghurt (FAO Table 1 Group 1: plain yoghurt, fresh or pasteurized); a sole plain item, identity FSSAI Chapter 2.1 and USDA FDC SR Legacy", lookup(ings[0].name)["source"], ings[0].section)])
         return Classification(None, reason="yoghurt is named (" + "; ".join(yoghurt_names) + ") inside a longer list, with a bracket, or with a stated form (sweetened, flavoured, fruit, frozen, drinking, powder): the FAO clause names only plain yoghurt, so no group is asserted")
     smoked_fish_names = [i.raw for i, k in zip(ings, kinds) if k == "whole_food" and is_smoked_fish_row(lookup(i.name))]
     if smoked_fish_names:
         if len(ings) == 1 and not ings[0].inner and not _added(ings[0], _SMOKED_FISH_ABSTAIN - {"kippered"}):
-            return Classification(3, drivers=[Driver(ings[0].raw, "smoked fish (FAO Table 1 Group 3 prose: 'processed animal foods such as ham, bacon, pastrami, and smoked fish'); a sole plain item, identity USDA FDC SR Legacy", lookup(ings[0].name)["source"], ings[0].section)])
+            return Classification(3, drivers=[Driver(ings[0].raw, "smoked fish (FAO Table 1 Group 3 prose: processed animal foods like ham, bacon, pastrami and smoked fish); a sole plain item, identity USDA FDC SR Legacy", lookup(ings[0].name)["source"], ings[0].section)])
         return Classification(None, reason="a smoked fish is named (" + "; ".join(smoked_fish_names) + ") inside a longer list, with a bracket, or with a stated form (canned, salted, pate, spread, powder, flavoured): no source read here places that form or combination, so no group is asserted")
     cured_names = [i.raw for i, k in zip(ings, kinds) if k == "whole_food" and is_cured_meat_row(lookup(i.name))]
     if cured_names:
         if len(ings) == 1 and not ings[0].inner and not _added(ings[0], _CURED_ABSTAIN):
-            return Classification(3, drivers=[Driver(ings[0].raw, "cured meat (FAO Table 1 Group 3 prose: 'processed animal foods such as ham, bacon, pastrami'); a sole plain item, identity USDA FDC SR Legacy", lookup(ings[0].name)["source"], ings[0].section)])
+            return Classification(3, drivers=[Driver(ings[0].raw, "cured meat (FAO Table 1 Group 3 prose: processed animal foods like ham, bacon and pastrami); a sole plain item, identity USDA FDC SR Legacy", lookup(ings[0].name)["source"], ings[0].section)])
         return Classification(None, reason="a cured meat is named (" + "; ".join(cured_names) + ") inside a longer list, with a bracket, or with a stated form or other-species word: no source read here places that form or combination, so no group is asserted")
     nut_salted = animal_dry + [i.raw for i, k in zip(ings, kinds) if (k == "nut_seed" and nut_added_salt_or_sugar(i)) or (k in _GUARDED_KINDS and legume_added_salt_sugar_or_brine(i)) or grain_added_salt(i, k)]
     legume_preserved = [i.raw for i, k in zip(ings, kinds) if k in _GUARDED_KINDS and legume_preserved_form(i) and not legume_added_salt_sugar_or_brine(i)]
@@ -1014,16 +1013,16 @@ def classify_ingredients(ings: list[Ingredient], declarations: list[str] | None 
     if len(ings) == 1 and kinds[0] in ("nut_seed", "legume", "vegetable", "fruit"):
         if nut_salted:
             what = (nut_group3_driver(ings[0]) if kinds[0] == "nut_seed"
-                    else ("fruit with added sugar, syrup or salt (FAO Group 3: 'whole fruit preserved in syrup'; definition: adding salt or sugar to group 1 foods)" if kinds[0] == "fruit"
-                          else f"{kinds[0]} with added salt, sugar or brine (FAO Group 3: 'canned or bottled vegetables or legumes (pulses) preserved in brine'; definition: adding salt or sugar to group 1 foods)"))
+                    else ("fruit with added sugar, syrup or salt (FAO Group 3: whole fruit kept in syrup; definition: adding salt or sugar to group 1 foods)" if kinds[0] == "fruit"
+                          else f"{kinds[0]} with added salt, sugar or brine (FAO Group 3: vegetables or pulses canned or bottled in brine; definition: adding salt or sugar to group 1 foods)"))
             return Classification(3, drivers=[Driver(ings[0].raw, what, lookup(ings[0].name)["source"], ings[0].section)])
         return Classification(1, drivers=[Driver(ings[0].raw, "single recognised unprocessed food", lookup(ings[0].name)["source"], ings[0].section)])
     if len(ings) == 1 and animal_dry:
-        return Classification(3, drivers=[Driver(ings[0].raw, animal_dry_phrase(ings[0]) + " meat, poultry or fish (FAO Table 1 Group 3 example: 'salted, dried, cured, or smoked meats and fish'); class-instance of that example", lookup(ings[0].name)["source"], ings[0].section)])
+        return Classification(3, drivers=[Driver(ings[0].raw, animal_dry_phrase(ings[0]) + " meat, poultry or fish (FAO Table 1 Group 3 example: meats and fish that are salted, dried, cured or smoked); class-instance of that example", lookup(ings[0].name)["source"], ings[0].section)])
     if len(ings) == 1 and kinds[0] in ("whole_food", "flour") and nut_salted:            # only the salted-grain guard can fill nut_salted for these kinds
         return Classification(3, drivers=[Driver(ings[0].raw, "grain or grain flour with added salt (FAO: group 1 foods with salt added are classed in NOVA group 3 as processed foods; inference: no clause names a salted grain)", lookup(ings[0].name)["source"], ings[0].section)])
     if len(ings) == 1 and kinds[0] in ("whole_food", "flour"):
-        what = "powdered milk (FAO Table 1 Group 1: 'fresh, powdered or pasteurized milk')" if milk_powder_named(ings[0]) else "single recognised unprocessed food"
+        what = "powdered milk (FAO Table 1 Group 1: milk that is fresh, powdered or pasteurized)" if milk_powder_named(ings[0]) else "single recognised unprocessed food"
         return Classification(1, drivers=[Driver(ings[0].raw, what, lookup(ings[0].name)["source"], ings[0].section)])
     if len(ings) == 1 and kinds[0] == "food_powder" and powder_composition_stated(ings[0]):
         # owner ruling (class-bulk-2): a powder of one food is Group 1 ONLY when the item's own text states whole-food composition ("100%", "whole"); the bare term "X powder" abstains
@@ -1048,12 +1047,12 @@ def classify_ingredients(ings: list[Ingredient], declarations: list[str] | None 
     if has_food and has_culinary:
         drv = [Driver(i.raw, f"recognised {'whole food' if k in ('nut_seed', 'legume', 'vegetable', 'fruit') else k.replace('_', ' ')}", lookup(i.name)["source"], i.section) for i, k in substantive]
         return Classification(3, drivers=drv)
-    # multi-g1-29b: FAO Table 1 Group 1 "Also includes foods made up from two or more items in this group, such as dried mixed fruits, granola made from cereals, nuts and dried fruit with no added sugar, honey or oil". Every substantive item is itself a Group 1 kind, none carries a bracket, and nothing was added: Group 1.
+    # multi-g1-29b: FAO Table 1 Group 1 (paraphrase): also covers foods combining two or more Group 1 items with nothing added, e.g. dried mixed fruit. Every substantive item is itself a Group 1 kind, none carries a bracket, and nothing was added: Group 1.
     if len(substantive) >= 2 and len(substantive) == len(ings) - sum(1 for k in kinds if k in ("neutral", "culture")) \
             and all(k in ("whole_food", "nut_seed", "legume", "vegetable", "fruit", "herb_spice") for _, k in substantive) \
             and any(k != "herb_spice" for _, k in substantive) and not any(is_animal_row(lookup(i.name)) or re.search(r"\b(egg|eggs|milk|whey|casein|curd|yoghurt|yogurt|dahi|cheese|cream|paneer|khoa|khoya)\b", i.name) for i, _ in substantive) \
             and not any(i.inner or i.ins for i, _ in substantive) and not nut_salted:
-        return Classification(1, drivers=[Driver(i.raw, "recognised Group 1 food in a list made only of Group 1 foods (FAO Table 1 Group 1: 'foods made up from two or more items in this group')", lookup(i.name)["source"], i.section) for i, _ in substantive])
+        return Classification(1, drivers=[Driver(i.raw, "recognised Group 1 food in a list made only of Group 1 foods (FAO Table 1 Group 1: foods combining two or more Group 1 items)", lookup(i.name)["source"], i.section) for i, _ in substantive])
     return Classification(None, reason="recognised ingredients, but the combination does not match a group 1, 2 or 3 pattern")
 
 
