@@ -5,7 +5,7 @@ Branch claude/tea-coffee-rows-1 (off main cf06f63; main 0810267, with the whole-
 ## 1. Rows (text in the lexicon `source` column; `staged_rows.csv`)
 | term | clause (FAO 2019 ca5644en Table 1 Group 1 example, p.11, verified verbatim; the table cell breaks the line after "coffee,") | FDC records (names only; brewed drinks, not the label ingredient) | inference level |
 |---|---|---|---|
-| tea | "tea, coffee, and drinking water" | sr_legacy 171917, 173227, 174120, 174155 (brewed green, black, oolong, black with distilled water) | exact-named (the ingredient term is named by the clause) |
+| tea | tea, coffee and drinking water (paraphrase) | sr_legacy 171917, 173227, 174120, 174155 (brewed green, black, oolong, black with distilled water) | exact-named (the ingredient term is named by the clause) |
 | coffee | same | sr_legacy 171881, 171890, 171891 (brewed breakfast blend, brewed with tap water, brewed espresso) | exact-named |
 Used only the verified example. Not used: the junior's spliced 'Group 1 definition', any 'pure' or purity claim, brand records. Not staged and not changed: `water` (existing `neutral` row), ready-to-drink and brand records (held), instant, decaf, extract, leaves/beans, black and oolong tea, espresso, other aliases, herbal infusions, coffee substitutes, juices, alcoholic drinks. Kind `whole_food` (existing), not `neutral`: see the review (neutral would drop tea and coffee from classification and from combinations).
 
