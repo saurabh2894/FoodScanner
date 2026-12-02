@@ -151,7 +151,8 @@ def test_new_rows_follow_the_citation_rule():
         assert "PROVISIONAL" in lex[t] and "NOVA method only" in lex[t], t     # the NOVA step stays provisional
     assert "milled" not in lex["toned milk"] and "standardised to 3.0% fat" in lex["toned milk"]
     assert "standardised to 1.5% fat" in lex["double toned milk"] and "plain dahi" in lex["dahi"].lower()
-    assert lex["besan"].startswith("PROVISIONAL, source missing") and "NUPENS" in lex["besan"] and "FSSAI" in lex["besan"]
+    # 2026-12-02 open-sources-only rule: the FSSAI/NUPENS "source missing" note was replaced by an FDC (CC0) identity; placement reasoning is unchanged
+    assert lex["besan"].startswith("Treated as a flour") and "174288" in lex["besan"] and "OPEN-IDENTITY" in lex["besan"] and "FSSAI" not in lex["besan"]
     for t in ("active lactic culture", "lactic culture", "live culture", "active culture", "yoghurt culture"):
         assert lex[t].startswith("PROVISIONAL, exact term not in a source") and "not the phrase" in lex[t], t
     assert "curd culture" not in lex                                         # unreachable (curd is rewritten to dahi) and unsourced
