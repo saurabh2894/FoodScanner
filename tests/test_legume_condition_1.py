@@ -1,5 +1,5 @@
 """class-bulk-1 legume guard (SYNTHETIC cases; both directions). Kind `legume` = whole-food behaviour plus an item-level condition read from the item's OWN name and bracket.
-Sources: FAO 2019 Group 3 'canned or bottled vegetables or legumes (pulses) preserved in brine' (p.7 prose; Table 1 Group 3, p.12) and the Group 3 definition 'Products made by adding salt, oil,
+Sources: FAO 2019 Group 3 vegetables or pulses canned or bottled in brine (p.7 prose; Table 1 Group 3, p.12) and the Group 3 definition 'Products made by adding salt, oil,
 sugar or other group 2 ingredients to group 1 foods'. A salt/sugar/brine-conditioned item is Group 3 (definition or brine example), never Group 1 via the legume clause; a canned/bottled/
 preserved item that does not say salt, sugar or brine ABSTAINS (not established either way). Roasted and boiled plain forms are NOT in scope (FAO Group 1 definition p.6 names roasting and boiling)."""
 from __future__ import annotations
@@ -72,5 +72,5 @@ def test_synthetic_the_condition_is_read_from_the_items_own_text_never_from_a_ne
     assert legume_preserved_form(normalise_ingredient("Kidney Beans (canned)")) and not legume_preserved_form(normalise_ingredient("Kidney Beans"))
     group, a = g("Rice, Salt, Pinto Beans")
     assert group == 3 and any(d.ingredient == "Pinto Beans" and d.detail == "recognised whole food" for d in a.drivers)
-    # multi-g1-29b: FAO Table 1 Group 1 'foods made up from two or more items in this group'; the earlier abstention was the absence of a rule, not a stated reason
+    # multi-g1-29b: FAO Table 1 Group 1 foods combining two or more Group 1 items; the earlier abstention was the absence of a rule, not a stated reason
     assert g("Rice, Pinto Beans")[0] == 1

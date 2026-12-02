@@ -1,4 +1,4 @@
-"""fssai-names-26h: five generic Group 1 heads named verbatim by the sources (wheat grits, cassava grits, oat grits: FAO Table 1 Group 1 "grits, flakes or flour made from corn, wheat, oats, or cassava"; dried fruit: FAO "dried fruit"; herbal infusion: Brazilian Guidelines and Martinez Steele 2023 "tea, herbal infusions, coffee") plus three aliases. The old synthetic hold on "Herbal Tea" is reversed here with the evidence stated in the row; named herbs (chamomile, hibiscus) stay unrecognised."""
+"""fssai-names-26h: five generic Group 1 heads named verbatim by the sources (wheat grits, cassava grits, oat grits: FAO Table 1 Group 1 "grits, flakes or flour from corn, wheat or oats, or cassava"; dried fruit: FAO "dried fruit"; herbal infusion: Brazilian Guidelines and Martinez Steele 2023 "tea, herbal infusions, coffee") plus three aliases. The old synthetic hold on "Herbal Tea" is reversed here with the evidence stated in the row; named herbs (chamomile, hibiscus) stay unrecognised."""
 import pytest
 from foodscan.pipeline import analyse_text
 
