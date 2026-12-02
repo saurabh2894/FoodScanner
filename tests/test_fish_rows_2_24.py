@@ -32,7 +32,7 @@ def test_synthetic_all_rows_are_group_1():
 
 
 def test_smoked_trout_is_group_3_on_the_scoped_finfish_row():
-    # smoked-cured-27d: FAO Table 1 Group 3 "salted, dried, cured, or smoked meats and fish"
+    # smoked-cured-27d: FAO Table 1 Group 3 "meats and fish that are salted, dried, cured or smoked"
     assert g("Smoked Trout")[0] == 3
 
 

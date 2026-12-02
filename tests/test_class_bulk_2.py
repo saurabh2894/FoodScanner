@@ -100,5 +100,5 @@ def test_synthetic_negative_forms_outside_the_vocabulary_never_get_group_1(t):
 def test_synthetic_plain_vegetable_inside_a_salted_list_keeps_its_item_placement():
     group, a = g("Rice, Salt, Carrots")
     assert group == 3 and any(d.ingredient == "Carrots" and d.detail == "recognised whole food" for d in a.drivers)
-    # multi-g1-29b: FAO Table 1 Group 1 'foods made up from two or more items in this group'; the earlier abstention was the absence of a rule, not a stated reason
+    # multi-g1-29b: FAO Table 1 Group 1 foods combining two or more Group 1 items; the earlier abstention was the absence of a rule, not a stated reason
     assert g("Rice, Carrots")[0] == 1

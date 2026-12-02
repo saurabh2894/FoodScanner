@@ -76,7 +76,7 @@ def driver(text):
     return a.drivers[0].detail
 
 
-GENERAL = "FAO Table 1 Group 3 definition: 'Products made by adding salt, oil, sugar or other group 2 ingredients to group 1 foods'; class-instance of that rule, no FAO example names this form)"
+GENERAL = "FAO Table 1 Group 3 definition: group 1 foods with group 2 ingredients (salt, oil, sugar) added; class-instance of that rule, no FAO example names this form)"
 
 
 def test_synthetic_group_3_drivers_name_the_observed_added_substance():
@@ -84,6 +84,6 @@ def test_synthetic_group_3_drivers_name_the_observed_added_substance():
     assert driver("Walnuts (sunflower oil)") == "nut or seed with added sunflower oil (" + GENERAL
     assert driver("Walnuts (honey)") == "nut or seed with added honey (" + GENERAL
     assert driver("Almonds (salt, sunflower oil)") == "nut or seed with added salt, sunflower oil (" + GENERAL
-    # salt or sugar only: the FAO example 'salted or sugared nuts and seeds' fits and stays quoted
+    # salt or sugar only: the FAO example nuts and seeds with salt or sugar added fits and stays quoted
     for t in ("Walnuts (salted)", "Walnuts (sugar)", "Salted Walnuts", "Walnuts, Salt".replace(", Salt", " (salt)")):
-        assert driver(t) == "nut or seed with added salt or sugar (FAO Table 1 Group 3: 'salted or sugared nuts and seeds')", t
+        assert driver(t) == "nut or seed with added salt or sugar (FAO Table 1 Group 3: nuts and seeds with salt or sugar added)", t

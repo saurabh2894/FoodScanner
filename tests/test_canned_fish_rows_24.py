@@ -1,4 +1,4 @@
-"""canned-fish-g3-1: the canned or tinned names of tuna and sardine are Group 3 (Brazil and PAHO 'canned sardine and tuna'); bare names stay unrecognised; other content abstains."""
+"""canned-fish-g3-1: the canned or tinned names of tuna and sardine are Group 3 (Brazil and PAHO canned sardine and tuna (paraphrase)); bare names stay unrecognised; other content abstains."""
 import csv
 from pathlib import Path
 import pytest

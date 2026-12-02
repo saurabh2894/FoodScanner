@@ -1,5 +1,5 @@
 """class-bulk-5 (SYNTHETIC): twenty nut_seed rows staged from the senior-reviewed FDC 'Nut and Seed Products' accepts (evaluation/junior_reviews_2/05_nuts_review.md).
-Placement rests on the FAO Group 1 clause 'tree and ground nuts and other oily seeds (with no added salt or sugar)'; the item-level salt/sugar guard of the nut_seed kind applies.
+Placement rests on the FAO Group 1 clause 'tree nuts, groundnuts and other oil-bearing seeds (with no salt or sugar added)'; the item-level salt/sugar guard of the nut_seed kind applies.
 Held (not rows): lotus, breadfruit, breadnut and sisymbrium seeds (oily-seed membership unsupported). Forms the vocabulary lacks (butters, flours, oil roasted, singular/plural label variants) stay unrecognised."""
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ def test_synthetic_row_provenance_states_clause_inference_condition_and_fdc_ids(
     rows = {r["term"]: r["source"] for r in csv.DictReader((root / "src" / "foodscan" / "resources" / "lexicon.csv").open(encoding="utf-8-sig", newline=""))}
     for t in ROWS:
         s = rows[t]
-        assert s.startswith("PROVISIONAL (class-bulk-5)") and "tree and ground nuts and other oily seeds (with no added salt or sugar)" in s, t
+        assert s.startswith("PROVISIONAL (class-bulk-5)") and "tree nuts, groundnuts and other oil-bearing seeds (with no salt or sugar added)" in s, t
         assert "class-instance" in s and "CONDITION KEPT" in s and "FDC id" in s and "NAMED" not in s, t
     assert s.count("FDC id") >= 1 and rows["chestnuts"].count("FDC id") == 8 and "starchy low-fat nut" in rows["chestnuts"] and "starchy low-fat nut" in rows["ginkgo nuts"]
     assert "169408" in rows["chestnuts"] and "169413" in rows["chestnuts"]

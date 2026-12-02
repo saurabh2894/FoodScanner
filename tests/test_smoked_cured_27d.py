@@ -1,5 +1,5 @@
 """smoked-cured-27d: "smoked" and "cured" on a meat, poultry or finfish row (the rows that carry DRIED-G3-SCOPE meat or finfish) is Group 3,
-following FAO Table 1 Group 3 example "salted, dried, cured, or smoked meats and fish" (https://www.fao.org/3/ca5644en/ca5644en.pdf p.7).
+following FAO Table 1 Group 3 example "meats and fish that are salted, dried, cured or smoked" (https://www.fao.org/3/ca5644en/ca5644en.pdf p.7).
 On any other food the words stay unrecognised and the item abstains."""
 from __future__ import annotations
 

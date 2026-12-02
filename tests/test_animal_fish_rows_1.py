@@ -1,4 +1,4 @@
-"""animal-fish-rows-1 (SYNTHETIC): 68 fish and seafood rows as source-stated food labels, class-instance of the FAO Group 1 example 'meat, poultry, fish and seafood, whole or in the form of steaks, fillets and other cuts' (never NAMED, no
+"""animal-fish-rows-1 (SYNTHETIC): 68 fish and seafood rows as source-stated food labels, class-instance of the FAO Group 1 example 'meat, poultry, fish and seafood, whole or cut into steaks, fillets and similar pieces' (never NAMED, no
 aliases, no taxonomy). They sit on the animal guard of animal-guard-1: dried -> Group 3, any powder abstains, salted/smoked/cured/canned/breaded/battered/fried/minced/formed forms abstain. Labels follow the source spelling (queen crab,
 spot, pumpkin seed sunfish); generic names (salmon, tuna, fish, shrimp, crab, lobster) and aliases (snow crab, spot croaker, pumpkinseed sunfish) stay unrecognised."""
 from __future__ import annotations
@@ -41,7 +41,7 @@ def test_synthetic_plain_and_minimal_process_forms_are_group_1(t):
 @pytest.mark.parametrize("t", [x for x in ROWS if x not in NOT_FISH])
 def test_synthetic_dried_fish_is_group_3_with_the_fao_example(t):
     group, a = g(f"dried {t}")
-    assert group == 3 and "salted, dried, cured, or smoked meats and fish" in a.drivers[0].detail and "DRIED-G3-SCOPE: finfish" in LEX[t], t
+    assert group == 3 and "meats and fish that are salted, dried, cured or smoked" in a.drivers[0].detail and "DRIED-G3-SCOPE: finfish" in LEX[t], t
 
 
 @pytest.mark.parametrize("t", sorted(NOT_FISH))
@@ -68,7 +68,7 @@ def test_synthetic_powders_and_conditioned_forms_abstain(t):
     for f in ("{x} powder", "100% {x} powder", "whole {x} powder", "smoked {x}", "cured {x}", "canned {x}", "breaded {x}", "battered {x}", "fried {x}", "formed {x}", "cooked {x}", "chilled {x}",
               "{x} (XQ9)", "{x} (rice)", "{x} (milk)", "{x} (brine)", "{x} (sunflower oil)", "{x}, water"):
         if f in ("smoked {x}", "cured {x}"):
-            # smoked-cured-27d: reversed with the FAO Table 1 Group 3 clause "salted, dried, cured, or smoked meats and fish" (https://www.fao.org/3/ca5644en/ca5644en.pdf p.7); scoped rows are Group 3, unscoped shellfish and others still abstain
+            # smoked-cured-27d: reversed with the FAO Table 1 Group 3 clause "meats and fish that are salted, dried, cured or smoked" (https://www.fao.org/3/ca5644en/ca5644en.pdf p.7); scoped rows are Group 3, unscoped shellfish and others still abstain
             from foodscan.classify import _scoped_animal_terms
             assert g(f.format(x=t))[0] == (3 if t in _scoped_animal_terms() else None), f.format(x=t)
             continue
@@ -76,7 +76,7 @@ def test_synthetic_powders_and_conditioned_forms_abstain(t):
             assert g(f.format(x=t))[0] == 3, f.format(x=t)
             continue
         assert g(f.format(x=t))[0] is None, f.format(x=t)
-    # salted-animal-27a: "salted {x}" follows the dried scope (FAO Group 3 example "salted, dried, cured, or smoked meats and fish"): Group 3 for a finfish row, abstain for an unscoped seafood row
+    # salted-animal-27a: "salted {x}" follows the dried scope (FAO Group 3 example "meats and fish that are salted, dried, cured or smoked"): Group 3 for a finfish row, abstain for an unscoped seafood row
     assert g(f"salted {t}")[0] == (3 if "DRIED-G3-SCOPE: finfish" in LEX[t] else None), t
     assert g(f"{t}, salt")[0] == 3 and g(f"hydrogenated {t}")[0] == 4
 
@@ -91,4 +91,4 @@ def test_synthetic_generic_names_and_aliases_stay_unrecognised(t):
 def test_synthetic_row_provenance_is_class_instance_with_the_verified_example_only():
     for t in ROWS:
         s = LEX[t]
-        assert '"meat, poultry, fish and seafood, whole or in the form of steaks, fillets and other cuts"' in s and "never NAMED" in s and "no taxonomic resolution" in s and "no alias" in s and "FDC id" in s and "Unprocessed (or natural)" not in s, t
+        assert '"meat, poultry, fish and seafood, whole or cut into steaks, fillets and similar pieces"' in s and "never NAMED" in s and "no taxonomic resolution" in s and "no alias" in s and "FDC id" in s and "Unprocessed (or natural)" not in s, t

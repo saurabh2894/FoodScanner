@@ -56,7 +56,7 @@ def test_synthetic_row_provenance_has_clause_and_condition_notes():
     for t in ROWS:
         s = rows[t]
         assert s.startswith("PROVISIONAL (pool-a-24)") and "pressing, centrifuging, refining, extracting or mining" in s, t
-        assert "PMC10127522" in s and "footnote 5" in s and "class-instance" in s and "NAMED" not in s, t
+        assert "PMC10127522" not in s and "class-instance" in s and "NAMED" not in s, t  # PR2a dropped the non-open PMC corroboration
         assert "plain_culinary_residual" in s and "NOT covered" in s and "not a strong marker" in s, t
     assert "centrifuging" in rows["milk cream"] and "research/09" in rows["milk cream"]
-    assert 'WITH the "unsweetened" condition' in rows["unsweetened baking chocolate"]
+    assert 'the condition word "unsweetened" is part of the row term' in rows["unsweetened baking chocolate"]  # PR1d: wording of the row text after the PMC clause was dropped

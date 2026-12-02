@@ -1,5 +1,5 @@
 """animal-guard-1 (SYNTHETIC): eight meat/poultry rows (beef, lamb, pork, chicken, veal, turkey, duck, goose) as source-stated food labels, class-instance of the FAO Group 1 example 'meat, poultry, fish and seafood, whole or in the
-form of steaks, fillets and other cuts' (never NAMED, no aliases). Bounded guard: dried animal food is Group 3 (FAO Group 3 example 'salted, dried, cured, or smoked meats and fish'); the powder of an animal food abstains even with
+form of steaks, fillets and other cuts' (never NAMED, no aliases). Bounded guard: dried animal food is Group 3 (FAO Group 3 example meats and fish that are salted, dried, cured or smoked); the powder of an animal food abstains even with
 100% in the text. Ground, roasted, boiled and steamed X stay Group 1 under the existing whole-food rules (named minimal processes; the no-added-substance condition is kept by the observed-condition guard); salted, smoked, cured,
 canned, breaded, battered, fried, minced and formed forms abstain; plant, dairy, egg and fat controls are untouched."""
 from __future__ import annotations
@@ -30,7 +30,7 @@ def test_synthetic_plain_and_minimal_process_forms_are_group_1(t):
 @pytest.mark.parametrize("t", ROWS)
 def test_synthetic_dried_animal_food_is_group_3_with_the_fao_example(t):
     group, a = g(f"dried {t}")
-    assert group == 3 and "salted, dried, cured, or smoked meats and fish" in a.drivers[0].detail, t
+    assert group == 3 and "meats and fish that are salted, dried, cured or smoked" in a.drivers[0].detail, t
     assert g(f"dried {t}, salt")[0] == 3
 
 
@@ -47,7 +47,7 @@ def test_synthetic_conditioned_forms_abstain_or_follow_the_existing_guards(t):
     for f in ("smoked {x}", "cured {x}", "canned {x}", "breaded {x}", "battered {x}", "fried {x}", "pan fried {x}", "formed {x}", "cooked {x}", "chilled {x}",
               "{x} (XQ9)", "{x} (rice)", "{x} (milk)", "{x} (egg)", "{x} (brine)", "{x} (canned)", "{x} (preserved)", "{x} (sunflower oil)", "{x}, water", "{x}, rice"):
         if f in ("smoked {x}", "cured {x}"):
-            # smoked-cured-27d: FAO Table 1 Group 3 "salted, dried, cured, or smoked meats and fish" (https://www.fao.org/3/ca5644en/ca5644en.pdf p.7) places scoped meat and finfish rows in Group 3
+            # smoked-cured-27d: FAO Table 1 Group 3 "meats and fish that are salted, dried, cured or smoked" (https://www.fao.org/3/ca5644en/ca5644en.pdf p.7) places scoped meat and finfish rows in Group 3
             assert g(f.format(x=t))[0] == (3 if t in _scoped_animal_terms() else None), f.format(x=t)
             continue
         assert g(f.format(x=t))[0] is None, f.format(x=t)
@@ -72,7 +72,7 @@ def test_synthetic_row_provenance_is_class_instance_with_the_verified_example_an
     rows = {r["term"]: r["source"] for r in csv.DictReader((root / "src" / "foodscan" / "resources" / "lexicon.csv").open(encoding="utf-8-sig", newline=""))}
     for t in ROWS:
         s = rows[t]
-        assert s.startswith("PROVISIONAL (animal-guard-1)") and '"meat, poultry, fish and seafood, whole or in the form of steaks, fillets and other cuts"' in s, t
+        assert s.startswith("PROVISIONAL (animal-guard-1)") and '"meat, poultry, fish and seafood, whole or cut into steaks, fillets and similar pieces"' in s, t
         assert "DRIED-G3-SCOPE: meat" in s and "class-instance" in s and "never NAMED" in s and "no taxonomic resolution" in s and "no alias" in s and "FDC id" in s and "Unprocessed (or natural)" not in s, t
 
 
@@ -87,7 +87,7 @@ def test_synthetic_dried_scope_is_meat_and_finfish_only_other_seafood_abstains_a
     src = tmp_path / "src"
     shutil.copytree(root / "src", src, ignore=shutil.ignore_patterns("__pycache__", "*.egg-info"))
     lex = src / "foodscan" / "resources" / "lexicon.csv"
-    base = 'PROVISIONAL (test overlay): ""meat, poultry, fish and seafood, whole or in the form of steaks, fillets and other cuts"" '
+    base = 'PROVISIONAL (test overlay): ""meat, poultry, fish and seafood, whole or cut into steaks, fillets and similar pieces"" '
     lex.write_text(lex.read_text(encoding="utf-8").rstrip("\n") + "\n" + f'testfish,whole_food,"{base}DRIED-G3-SCOPE: finfish."\ntestcrab,whole_food,"{base}DRIED-G3-SCOPE: none."\ntestmeat,whole_food,"{base}DRIED-G3-SCOPE: meat."\n', encoding="utf-8")
     texts = ["testfish", "dried testfish", "dried testcrab", "dehydrated testcrab", "testcrab", "testcrab powder", "dried testcrab, salt", "dried testmeat", "dried testfish powder", "dried rice"]
     code = ("import json,sys; from foodscan.pipeline import analyse_text; "

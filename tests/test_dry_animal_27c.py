@@ -1,4 +1,4 @@
-"""dry-animal-27c: "dry" is a descriptor that keeps a plant food in Group 1 (research/02), but on a meat, poultry or fish row it can mean dried (FAO Table 1 Group 3 example "salted, dried, cured, or smoked meats and fish",
+"""dry-animal-27c: "dry" is a descriptor that keeps a plant food in Group 1 (research/02), but on a meat, poultry or fish row it can mean dried (FAO Table 1 Group 3 example "meats and fish that are salted, dried, cured or smoked",
 https://www.fao.org/3/ca5644en/ca5644en.pdf p.7) or dry-aged fresh meat. The label does not say which, so the item abstains. Before this change "dry pork" silently returned Group 1. Dried, dehydrated and salted keep their Group 3 route."""
 from __future__ import annotations
 

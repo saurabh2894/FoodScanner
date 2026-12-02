@@ -1,4 +1,4 @@
-"""tomato-g3-1: a tomato concentrate is Group 3 only with salt or sugar stated and nothing else listed (Brazil Group 3 'tomato extract or concentrates (with salt and/or sugar)'); every other form abstains."""
+"""tomato-g3-1: a tomato concentrate is Group 3 only with salt or sugar stated and nothing else listed (Brazil Group 3 tomato extracts or concentrates, with salt or sugar); every other form abstains."""
 import csv
 from pathlib import Path
 import pytest

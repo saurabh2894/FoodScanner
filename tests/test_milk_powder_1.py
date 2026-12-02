@@ -1,5 +1,5 @@
 """Milk powder exception to the powder standard (owner post-merge refinement 2026-11-21; SYNTHETIC, both directions).
-FAO Table 1 Group 1 (p.11) names the powdered form by name: 'frozen eggs; fresh, powdered or pasteurized milk'. Only '<optional fat-grade word> milk powder' (milk, toned milk, buffalo milk; grade words
+FAO Table 1 Group 1 (p.11) names the powdered form by name: frozen eggs and fresh, powdered or pasteurized milk (paraphrase). Only '<optional fat-grade word> milk powder' (milk, toned milk, buffalo milk; grade words
 whole/skimmed/skim) takes that exact-named clause. Everything else stays under the powder standard (tests/test_powder_standard_1.py): non-milk powders, 'milk solids powder' (a solids fraction is not the
 named form), fortified/instant/blend/vitamin-added forms and any milk powder with extra words."""
 from __future__ import annotations
@@ -17,7 +17,7 @@ def g(text):
 @pytest.mark.parametrize("t", ["Milk Powder", "Whole Milk Powder", "Skimmed Milk Powder", "Toned Milk Powder", "Buffalo Milk Powder", "Whole Buffalo Milk Powder", "Milk Powder (45%)", "Skimmed Milk Powder (Milk)"])
 def test_synthetic_the_enumerated_fat_grade_milk_powder_forms_take_group_1_via_the_exact_named_clause(t):
     group, a = g(t)
-    assert group == 1 and "fresh, powdered or pasteurized milk" in a.drivers[0].detail, (t, group)
+    assert group == 1 and "milk that is fresh, powdered or pasteurized" in a.drivers[0].detail, (t, group)
 
 
 @pytest.mark.parametrize("t", ["Fortified Milk Powder", "Instant Milk Powder", "Milk Powder Blend", "Milk Powder (Vitamins Added)", "Skimmed Milk Powder (Soy Lecithin)", "Milk Powder (Vitamin D)", "Whole Milk Powder (Fortified)"])

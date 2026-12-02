@@ -20,9 +20,9 @@ def g(text):
     return (a.group if a.answered else None), a
 
 
-def test_synthetic_coconut_fat_is_a_plain_culinary_row_with_the_fao_clause_and_licence_unverified_pmc_corroboration():
+def test_synthetic_coconut_fat_is_a_plain_culinary_row_with_the_fao_clause():
     r = LEX["coconut fat"]
-    assert r["kind"] == "culinary" and "Table 1 Group 2 p.11" in r["source"] and "(paraphrase)" in r["source"] and "PMC10127522" in r["source"] and "licence unverified" in r["source"] and "not solely supported" in r["source"]
+    assert r["kind"] == "culinary" and "Table 1 Group 2 p.11" in r["source"] and "(paraphrase)" in r["source"] and "PMC10127522" not in r["source"]  # PR2a: the non-open Martinez Steele corroboration was dropped; the FAO clause (cite-only paraphrase) is the basis
     assert g("Coconut fat")[0] == 2 and g("Rice, coconut fat")[0] == 3
 
 

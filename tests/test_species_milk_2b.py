@@ -37,7 +37,7 @@ def test_synthetic_the_row_provenance_quotes_the_sources_and_states_the_inferenc
 @pytest.mark.parametrize("t", ["Cow Milk Powder", "Skimmed Cow Milk Powder", "Goat Milk Powder", "Whole Cow Milk Powder"])
 def test_synthetic_species_milk_powder_follows_the_milk_powder_outcome(t):
     group, a = g(t)
-    assert group == 1 and "fresh, powdered or pasteurized milk" in a.drivers[0].detail, t
+    assert group == 1 and "milk that is fresh, powdered or pasteurized" in a.drivers[0].detail, t
 
 
 @pytest.mark.parametrize("t", ["Fortified Cow Milk Powder", "Cow Milk Solids Powder", "Cow Milk Powder (Vitamins Added)"])

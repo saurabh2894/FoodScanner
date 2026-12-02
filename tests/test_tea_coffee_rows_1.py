@@ -64,5 +64,5 @@ def test_synthetic_row_provenance_has_the_verified_clause_and_no_spliced_definit
 
 @pytest.mark.parametrize("t", ["Tea, Coffee", "Rice, Tea"])
 def test_two_group1_plant_items_are_group1(t):
-    # multi-g1-29b: FAO Table 1 Group 1 'foods made up from two or more items in this group'; the earlier abstention was the absence of a rule, not a stated reason
+    # multi-g1-29b: FAO Table 1 Group 1 foods combining two or more Group 1 items; the earlier abstention was the absence of a rule, not a stated reason
     assert g(t)[0] == 1, t
