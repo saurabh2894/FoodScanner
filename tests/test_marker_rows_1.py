@@ -23,7 +23,8 @@ def g(text: str):
 def test_synthetic_each_marker_row_is_strong_provisional_and_quotes_both_clauses_verbatim(r):
     m = MARKERS[r["term"]]
     assert m["marker_class"] == "derived_substance" and m["strength"] == "strong" and m["source"].startswith("PROVISIONAL: FAO 2019")
-    assert SPEC["clause"]["text"] in m["source"] and SPEC["basis"]["text"] in m["source"] and r["coverage"] in m["source"]
+    # PR1b: FAO text is cite-only, so the row keeps the citation plus an own-words paraphrase, not the verbatim clause
+    assert "ca5644en.pdf, p. 9" in m["source"] and "ca5644en.pdf, p. 10" in m["source"] and m["source"].count("(paraphrase") >= 2 and r["coverage"] in m["source"]
     group, a = g(f"Ingredients: Rice, {r['term']}, salt.")
     assert group == 4 and any(r["term"] in d.detail for d in a.drivers)
 

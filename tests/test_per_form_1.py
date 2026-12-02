@@ -24,10 +24,9 @@ def test_synthetic_the_toasted_descriptor_is_kind_scoped_and_cites_the_fao_metho
     wf = frozenset({"whole_food"})
     assert _scoped_descriptors() == {"toasted": frozenset({"whole_food", "flour"}), "smoked": wf, "cured": wf, **{w: wf for w in ("steak", "steaks", "fillet", "fillets", "cut", "cuts", "mince", "breast", "breasts", "thigh", "thighs", "wing", "wings", "drumstick", "drumsticks", "loin", "loins", "shoulder", "shoulders", "tenderloin", "tenderloins", "brisket", "briskets", "gizzard", "gizzards", "heart", "hearts", "kidney", "kidneys", "liver", "livers", "tongue", "tongues")}}
     row = next(r for r in csv.DictReader((ROOT / "src" / "foodscan" / "resources" / "descriptors.csv").open(encoding="utf-8-sig", newline="")) if r["word"] == "toasted")
-    assert "drying, crushing, grinding, powdering, fractioning, filtering, roasting, boiling, non-alcoholic fermentation, pasteurization, chilling, freezing, placing in containers, and vacuum packaging" in row["source"]
+    assert "p.6 (printed)" in row["source"] and "minimal-processing methods" in row["source"] and "(paraphrase)" in row["source"]
     assert "INFERENCE" in row["source"] and row["kinds"] == "whole_food;flour"
-    fao = " ".join((ROOT / "evaluation" / "per_form_1" / "fao_p6_quote.txt").read_text(encoding="utf-8").split())
-    assert fao in row["source"]
+    # PR1b: the row no longer carries the verbatim FAO p.6 sentence (cite-only); it keeps the page citation plus a paraphrase, asserted above
 
 
 @pytest.mark.parametrize("t", ["Roasted Buckwheat", "Roasted Oat Flour", "Toasted Oat Flour", "Toasted Buckwheat", "Toasted Rice", "Toasted Unsalted Oat Flour"])

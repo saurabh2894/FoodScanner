@@ -23,7 +23,7 @@ def g(text):
 @pytest.mark.parametrize("t", ["almonds", "pumpkin seeds", "flax seeds"])
 def test_synthetic_nut_seed_rows_keep_the_placement_and_record_the_condition_in_provenance(t):
     r = LEX[t]
-    assert r["kind"] == "nut_seed" and "(with no added salt or sugar)" in r["source"] and "CONDITION KEPT" in r["source"] and "AT ITEM LEVEL" in r["source"] and "exact term not named by the clause" in r["source"] and "provenance_audit_1" in r["source"]
+    assert r["kind"] == "nut_seed" and "with no salt" in r["source"] and "(paraphrase)" in r["source"] and "CONDITION KEPT" in r["source"] and "AT ITEM LEVEL" in r["source"] and "exact term not named by the clause" in r["source"] and "provenance_audit_1" in r["source"]
     assert g(t.title())[0] == 1                                                    # the placement is kept
 
 

@@ -22,7 +22,7 @@ def g(text):
 
 def test_synthetic_coconut_fat_is_a_plain_culinary_row_with_the_fao_clause_and_licence_unverified_pmc_corroboration():
     r = LEX["coconut fat"]
-    assert r["kind"] == "culinary" and "Vegetable oils crushed from seeds, nuts or fruit" in r["source"] and "PMC10127522" in r["source"] and "licence unverified" in r["source"] and "not solely supported" in r["source"]
+    assert r["kind"] == "culinary" and "Table 1 Group 2 p.11" in r["source"] and "(paraphrase)" in r["source"] and "PMC10127522" in r["source"] and "licence unverified" in r["source"] and "not solely supported" in r["source"]
     assert g("Coconut fat")[0] == 2 and g("Rice, coconut fat")[0] == 3
 
 
