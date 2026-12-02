@@ -1,4 +1,4 @@
-"""cheese-g3-1: sole plain cheese rows are Group 3 (Brazil 'cheeses', FAO 'simple cheeses to which salt is added'); every other form abstains."""
+"""cheese-g3-1: sole plain cheese rows are Group 3 (Brazil 'cheeses', FAO simple cheeses with salt added); every other form abstains."""
 import csv
 from pathlib import Path
 import pytest
