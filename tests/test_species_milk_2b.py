@@ -29,7 +29,7 @@ def test_synthetic_the_row_provenance_quotes_the_sources_and_states_the_inferenc
     from pathlib import Path
     rows = {r["term"]: r["source"] for r in csv.DictReader((Path(__file__).resolve().parent.parent / "src" / "foodscan" / "resources" / "lexicon.csv").open(encoding="utf-8-sig", newline=""))}
     for t in ("cow milk", "goat milk"):
-        assert rows[t].startswith("PROVISIONAL") and "or of or from animals (muscle, fat, offal, eggs, milk)" in rows[t] and "fresh, powdered or pasteurized milk" in rows[t] and "Inference level" in rows[t]
+        assert rows[t].startswith("PROVISIONAL") and "Table 1 Group 1" in rows[t] and "(paraphrase)" in rows[t] and "Inference level" in rows[t]
     # per-form-2c: both rows carry the SAME inference level (class-instance of the FAO animal milk); the Lancet 2025 sentence was not verifiable and is not relied on
     assert "class-instance" in rows["cow milk"] and "class-instance" in rows["goat milk"] and "NAMED" not in rows["cow milk"] and "minimally processed cow" not in rows["cow milk"]
 

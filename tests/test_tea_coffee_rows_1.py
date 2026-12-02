@@ -56,7 +56,7 @@ def test_synthetic_row_provenance_has_the_verified_clause_and_no_spliced_definit
     rows = {r["term"]: r["source"] for r in csv.DictReader((root / "src" / "foodscan" / "resources" / "lexicon.csv").open(encoding="utf-8-sig", newline=""))}
     for t in ROWS:
         s = rows[t]
-        assert s.startswith("PROVISIONAL (tea-coffee-rows-1)") and 'example "tea, coffee, and drinking water"' in s and "exact-named" in s and "FDC id" in s, t
+        assert s.startswith("PROVISIONAL (tea-coffee-rows-1)") and "Table 1 Group 1 p.11 example tea, coffee and drinking water" in s and "exact-named" in s and "FDC id" in s, t
         assert "nothing is claimed about purity" in s and "Unprocessed (or natural)" not in s and "algae and water" not in s and "pure" not in s.replace("purity", ""), t
         assert "instant or decaffeinated" in s and "never placement" in s
     assert rows["water"] and "neutral" in {r["kind"] for r in csv.DictReader((root / "src" / "foodscan" / "resources" / "lexicon.csv").open(encoding="utf-8-sig", newline="")) if r["term"] == "water"}

@@ -118,7 +118,8 @@ def test_a_code_with_a_different_declared_class_stays_uncertain():
 # ============================ 4. vocabulary: buffalo milk; probiotic culture is NOT mapped =====================================
 def test_buffalo_milk_is_a_milk_with_a_section_citation_and_a_provisional_nova_step():
     row = {r["term"]: r["source"] for r in load_table("lexicon.csv")}["buffalo milk"]
-    assert "2.1.2" in row and "5.0% milk fat" in row and "PROVISIONAL" in row and "NOVA method only" in row
+    # 2026-12-02 open-sources-only rule: the FSSAI 2.1.2 composition clause was dropped; identity is now NALT (CC BY 4.0)
+    assert "NALT concept" in row and "20300" in row and "FSSAI" not in row and "PROVISIONAL" in row and "NOVA method only" in row
     r = t("Ingredients: Pasteurized Buffalo Milk.")
     assert r.answered and r.group == 1
     assert t("Ingredients: Buffalo milk, active lactic culture.").group == 1             # still milk plus starter culture

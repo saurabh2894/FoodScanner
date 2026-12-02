@@ -311,7 +311,7 @@ def fat_powder(ing, kind: str) -> bool:
 # item states (a 100% in the text cannot establish form or composition: powdered meat or fish is named by no source read). Every other form is untouched: ground, roasted, boiled and steamed X stay under the existing whole-food rules
 # (grinding, steaming, boiling and roasting are named minimal processes WITH their no-added-substance condition, which the observed-condition guard keeps); salted, smoked, cured, canned, breaded, fried and generic cooked forms
 # abstain as before; plant, dairy and fat rows are not animal rows.
-_ANIMAL_MARK = "meat, poultry, fish and seafood, whole or in the form of steaks, fillets and other cuts"
+_ANIMAL_MARK = "meat, poultry, fish and seafood sold whole or cut into steaks, fillets and similar pieces (paraphrase)"
 _ANIMAL_DRIED = frozenset({"dried", "dehydrated", "salted", "smoked", "cured"})   # salted-animal-1: the same FAO Group 3 example names "salted ... meats and fish"; scoped rows only (DRIED-G3-SCOPE meat or finfish), see animal_dried; smoked and cured (smoked-cured-27d) follow the same FAO example on the same scoped rows
 
 
