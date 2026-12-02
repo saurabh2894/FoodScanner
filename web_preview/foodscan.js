@@ -422,7 +422,7 @@
     let scopedAnimalTerms = null;
     const scopedTermsFor = (w) => {
       if (["smoked", "cured", "steak", "steaks", "fillet", "fillets", "cut", "cuts", "mince"].includes(w)) {
-        if (!scopedAnimalTerms) scopedAnimalTerms = new Set(T.lexicon.filter((r) => r.kind === "whole_food" && r.source.includes("meat, poultry, fish and seafood, whole or in the form of steaks, fillets and other cuts") && (r.source.includes("DRIED-G3-SCOPE: meat") || r.source.includes("DRIED-G3-SCOPE: finfish"))).map((r) => r.term));
+        if (!scopedAnimalTerms) scopedAnimalTerms = new Set(T.lexicon.filter((r) => r.kind === "whole_food" && r.source.includes("meat, poultry, fish and seafood sold whole or cut into steaks, fillets and similar pieces (paraphrase)") && (r.source.includes("DRIED-G3-SCOPE: meat") || r.source.includes("DRIED-G3-SCOPE: finfish"))).map((r) => r.term));
         return scopedAnimalTerms;
       }
       return CUT_PAIRS[w] || SCOPED_TERMS[w];
@@ -729,7 +729,7 @@
     const FAT_ROWS = new Set(["refined oil", "edible vegetable oil", "vegetable oil"]);
     const isFatRow = (row) => !!row && row.kind === "culinary" && (FAT_LAST_WORDS.has(row.term.split(" ").slice(-1)[0]) || FAT_ROWS.has(row.term));
     // animal-guard-1 (mirrors classify.is_animal_row / animal_dried / animal_powder)
-    const ANIMAL_MARK = "meat, poultry, fish and seafood, whole or in the form of steaks, fillets and other cuts";
+    const ANIMAL_MARK = "meat, poultry, fish and seafood sold whole or cut into steaks, fillets and similar pieces (paraphrase)";
     const ANIMAL_DRIED = new Set(["dried", "dehydrated", "salted", "smoked", "cured"]);
     const isAnimalRow = (row) => !!row && row.kind === "whole_food" && row.source.includes(ANIMAL_MARK);
     const DRIED_SCOPES = ["DRIED-G3-SCOPE: meat", "DRIED-G3-SCOPE: finfish"];
