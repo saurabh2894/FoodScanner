@@ -6,7 +6,7 @@ Branch claude/per-form-2b off main 79e3f19. Scope: `cow milk` and `goat milk` as
 
 | # | source | quote (verbatim) |
 |---|---|---|
-| S1 | FAO 2019 (ca5644en), Table 1 Group 1 definition | "Edible parts of plants (fruit, seeds, leaves, stems, roots, tubers) or of or from animals (muscle, fat, offal, eggs, milk), and also fungi, algae, all after separation from nature." |
+| S1 | FAO 2019 (ca5644en), Table 1 Group 1 definition | edible parts of plants and animals, plus fungi and algae, once separated from nature (paraphrase) |
 | S2 | FAO 2019, Table 1 Group 1 examples | "fresh, powdered or pasteurized milk" |
 | S3 | Monteiro et al., Lancet 2025 | not accessible for verbatim verification; NOT relied on (correction per-form-2c) |
 
