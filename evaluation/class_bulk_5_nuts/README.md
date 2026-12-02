@@ -3,7 +3,7 @@
 Branch claude/class-bulk-5-nuts off main c0ece2b. Input: junior branch antigravity/class-bulk-5-nuts (0fcdcd5), senior-reviewed in `evaluation/junior_reviews_2/05_nuts_review.md` (branch claude/junior-reviews-2). Decision reference: owner instruction 2026-11-21 (stage the accepted nut rows; no merge).
 
 ## 1. Source and rule
-FAO 2019 (ca5644en) Table 1 Group 1 example, verified verbatim: "tree and ground nuts and other oily seeds (with no added salt or sugar)". Group 3 example: "salted or sugared nuts and seeds". The existing kind `nut_seed` guard applies the salt/sugar condition at item level (the item's own name or bracket); no classifier, parser, normaliser, synonym, marker or descriptor change.
+FAO 2019 (ca5644en) Table 1 Group 1 example, verified verbatim: tree nuts, groundnuts and other oil-rich seeds with no salt or sugar added (paraphrase). Group 3 example: "salted or sugared nuts and seeds". The existing kind `nut_seed` guard applies the salt/sugar condition at item level (the item's own name or bracket); no classifier, parser, normaliser, synonym, marker or descriptor change.
 Inference level per row: class-instance (tree nuts or oily seeds); nothing is NAMED. Chestnuts and ginkgo nuts carry a caveat in the row (starchy, low-fat; the clause names tree nuts without the 'oily' qualifier). FDC (CC0) is naming and form evidence only.
 
 ## 2. Rows staged (20 new `nut_seed` rows; `staged_rows.csv` has the full source text and FDC IDs)
