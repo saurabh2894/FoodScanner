@@ -17,7 +17,7 @@
     "vegetable_clause": "Natural, packaged, cut, chilled or frozen vegetables, fruits, potatoes, cassava, and other roots and tubers",
     "group3_clause": "These are relatively simple products manufactured essentially with the addition of salt or sugar or other substances of common culinary use, such as oil or vinegar, to unprocessed or minimally processed foods.",
     "fao_url": "https://www.fao.org/4/ca5644en/ca5644en.pdf",
-    "fao_minimal_process_clause": "Unprocessed foods altered by industrial processes such as removal of inedible or unwanted parts, drying, powdering, squeezing, crushing, grinding, fractioning, steaming, poaching, boiling, roasting, and pasteurization, chilling, freezing, placing in containers, vacuum packaging, non-alcoholic fermentation, and other methods that do not add salt, sugar, oils or fats or other food substances to the original food.",
+    "fao_minimal_process_clause": "unprocessed foods changed only by industrial steps that remove inedible parts or dry, powder, squeeze, crush, grind, fractionate, steam, poach, boil or roast them (paraphrase; clause continues in the source)",
     "all_exact_names_absent_from_nova": true,
     "fao_names_boiling_and_roasting": true
   },
