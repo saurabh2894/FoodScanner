@@ -71,8 +71,8 @@
       "paste": {
         "group": null, "completeness": "COMPLETE",
         "driversInclude": ["PAST STABILIZER (INS 509)"],
-        "resultIncludes": ["INS 509", "MICROBIAL CULTU", "Not in the table yet"],
-        "resultExcludes": ["NOVA group 4", "DECLARED ON A CONTAINS LINE"]
+        "resultIncludes": ["INS 509", "MICROBIAL CULTU", "Not recognised yet"],
+        "resultExcludes": ["NOVA group 4", "LISTED ON A CONTAINS LINE"]
       },
       "why": "The negated 'contains no added flavour' span declares nothing; the abstention comes from an unlisted stabiliser code and a cut-off item."
     },
@@ -84,7 +84,7 @@
         "group": null, "completeness": "COMPLETE",
         "driversInclude": [],
         "resultIncludes": ["not in the local vocabulary", "Refined Palmolien Oil", "Spices & Condiments"],
-        "resultExcludes": ["NOVA group 4", "DECLARED ON A CONTAINS LINE", "DRIVEN BY"]
+        "resultExcludes": ["NOVA group 4", "LISTED ON A CONTAINS LINE", "DRIVEN BY"]
       },
       "why": "The absence statement declares nothing; the abstention is a vocabulary gap (named), not a negation effect."
     },
@@ -95,7 +95,7 @@
       "paste": {
         "group": 4, "completeness": "COMPLETE",
         "driversInclude": ["CONTAINS ADDED FLAVOUR(S)"],
-        "resultIncludes": ["DECLARED ON A CONTAINS LINE", "ROSE FLAVOUR"],
+        "resultIncludes": ["LISTED ON A CONTAINS LINE", "ROSE FLAVOUR"],
         "resultExcludes": ["NOVA group 3"]
       },
       "why": "Positive added-flavour span drives Group 4; the 'no preservatives' span does not suppress it."
