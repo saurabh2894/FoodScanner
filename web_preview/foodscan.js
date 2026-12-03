@@ -62,7 +62,8 @@
       }
       return null;
     }
-    const STOP = /\b(?:may\s+contain|(?:does|do)\s+not\s+contain|contains|allergen(?:s)?(?:\s+information)?|nutrition(?:al)?|manufactured|manufacturer|mfd|marketed|packed\s+by|best\s+before|use\s+by|net\s+(?:wt|weight|qty|quantity)|storage|store\s+in|fssai|customer\s+care)\b/i;
+    const STOP = /\b(?:may\s+contain|(?:does|do)\s+not\s+contain|contains|allergen(?:s)?(?:\s+information)?|nutrition(?:al)?|manufactured|manufacturer|mfd|marketed|packed\s+by|best\s+before|use\s+by|net\s+(?:wt|weight|qty|quantity)|storage|store\s+in|fssai|customer\s+care|no\s+other\s+ingredients?|nothing\s+else)\b/i;
+    const OPEN_END = /[\s,;]*(?:\.{2,}|\u2026|\betc\b\.?)\s*$/i;
     const OPEN = "([{", CLOSE = ")]}";
     const LEAD_IN = /(?:^|[.\n])\s*((?:this\s+|the\s+|our\s+)?product|allerg(?:en|y)\s+advice|[A-Za-z][A-Za-z &'\u2019\/\-]{0,40}:)\s*$/id;
     const LABEL = /^\s*([A-Za-z][A-Za-z&'’\/\-]*(?: [A-Za-z&'’\/\-]+){0,3})(\s*\([A-Za-z][A-Za-z ]{0,18}\))?(?:\s+(\d+(?:\.\d+)?\s*%)|\s*\(\s*(\d+(?:\.\d+)?\s*%)\s*\))?\s*:\s*(?=\S)/;
@@ -322,6 +323,8 @@
         terminated = true;
         declarations.push(...containsSentences(bodyWithTail));
       }
+      const openEnded = OPEN_END.test(body);
+      if (openEnded) body = body.replace(OPEN_END, "");
       const composition = [];
       const cm = MILK_COMPOSITION.exec(body);
       if (cm) { composition.push(collapse(cm[2])); terminated = terminated || body.trimEnd().endsWith("."); body = cm[1]; }
@@ -344,7 +347,7 @@
         if (cur.length) { sections.push({ label: curLabel, items: cur }); items.push(...cur); }
       }
       if (!items.length) return { found: false };
-      return { found: true, items, terminated, unbalanced, declarations, sections, composition, ignored: read.unread ? [collapse(read.unread)] : [], headingKind, headingText, regionWords, keptWords, tailWords: regionWords - keptWords };
+      return { found: true, items, terminated, unbalanced, openEnded, declarations, sections, composition, ignored: read.unread ? [collapse(read.unread)] : [], headingKind, headingText, regionWords, keptWords, tailWords: regionWords - keptWords };
     }
 
     function* bracketGroups(raw) {
@@ -907,9 +910,11 @@
         hits = hits.filter((h) => !(h.strength === "strong" && h.marker_class === "cosmetic_additive"));
       return hits;
     }
+    const SOLE_PLAIN_WATERS = ["carbonated water", "plain carbonated water", "plain water", "drinking water", "packaged drinking water", "spring water", "mineral water", "natural mineral water", "plain mineral water"];
+    const PLAIN_WATER_SOURCE = "Khandpur et al. 2021, Journal of Nutritional Science 10:e77, Table 3, https://pmc.ncbi.nlm.nih.gov/articles/PMC8453454/ , CC BY 4.0: row Plain or carbonated water, NOVA 1. Adaptation (class-instance): the label name drinking, spring or mineral water is read as plain water when it is the sole item; no inference for flavoured, sweetened, vitamin-added or mixed waters.";
     function namedWaterUnresolved(ing, sole=false) {
       const out=[], row=lookup(ing.name), raw=ing.raw.toLowerCase().replace(/^[ ,;:.]+|[ ,;:.]+$/g, "");
-      if (row && row.kind === "named_water" && !(sole && ["carbonated water", "plain carbonated water"].includes(raw))) out.push(ing.raw);
+      if (row && row.kind === "named_water" && !(sole && SOLE_PLAIN_WATERS.includes(raw))) out.push(ing.raw);
       for (const part of rawBracketParts(ing.raw)) out.push(...namedWaterUnresolved(normaliseIngredient(part)));
       return out;
     }
@@ -972,7 +977,7 @@
       }
       const waters = ings.flatMap(i => namedWaterUnresolved(i, ings.length === 1));
       if (waters.length) return {group:null,drivers:[],reason:"a named water's plain form or standalone scope is not established: " + waters.join("; ") + "; the source names plain or carbonated water as a dietary item, not treated forms or mixtures, so no group is asserted"};
-      if (ings.length === 1 && kinds[0] === "named_water") return {group:1,drivers:[{ingredient:ings[0].raw,detail:"single plain carbonated water; exact-named Group 1 dietary-water example (Khandpur et al. 2021 Table 3)",source:lookup(ings[0].name).source,section:ings[0].section ?? null}],reason:null};
+      if (ings.length === 1 && (kinds[0] === "named_water" || SOLE_PLAIN_WATERS.includes(ings[0].raw.toLowerCase().replace(/^[ ,;:.]+|[ ,;:.]+$/g, "")))) return {group:1,drivers:[{ingredient:ings[0].raw,detail:(/carbonated/i.test(ings[0].raw) ? "single plain carbonated water; exact-named Group 1 dietary-water example (Khandpur et al. 2021 Table 3)" : "single plain water (drinking, spring or mineral water); read as the Group 1 row \"Plain or carbonated water\" (Khandpur et al. 2021 Table 3)"),source:(kinds[0] === "named_water" ? lookup(ings[0].name).source : PLAIN_WATER_SOURCE),section:ings[0].section ?? null}],reason:null};
       const substantive = ings.map((i, n) => [i, kinds[n]]).filter(([, k]) => k !== "neutral" && k !== "culture");
       const kinds0 = ings.map((i) => lookup(i.name).kind);
       const cv = cannedFishVerdict(ings);
@@ -1370,6 +1375,7 @@
       const common = { ingredients: items, ins: ings.flatMap((i) => i.ins).concat(declarationEvidence.flatMap((i) => i.ins.map((u) => ({...u,declaration_only:true})))), warnings: [...sectionWarnings], unassessed, unplaced, ignored: [...parsed.ignored], declared, heading: { kind: parsed.headingKind, text: parsed.headingText }, sections: sections.map((sec) => [sec.label, sec.items]) };
       let truncation = null, vocabLast = false;      // vocabLast: the last item is not in the vocabulary but does not look cut off (a vocabulary gap, not a truncation)
       if (parsed.unbalanced) truncation = "ingredient list looks truncated (unclosed bracket)";
+      else if (parsed.openEnded) truncation = 'ingredient list looks truncated (the list ends with "..." or "etc": send the rest of the ingredient panel)';
       else if (!parsed.terminated && !recognisableIng(ings[ings.length - 1])) {
         if (looksCutOff(ings[ings.length - 1])) truncation = `ingredient list looks truncated (ends mid-word: "${items[items.length - 1]}")`;
         else vocabLast = true;
