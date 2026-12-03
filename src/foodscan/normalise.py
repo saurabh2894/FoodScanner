@@ -45,7 +45,7 @@ class InsUse:
     strength: str | None = None        # decision strength from the table: strong / weak / weak_specific / unlisted
     ingredient: str | None = None      # the raw ingredient text the code was found in
     section: str | None = None         # list section that ingredient belongs to, if any
-    # Display only (ins_reference.csv, Codex CXG 36 2026): for a code absent from ins_map.csv. It never feeds a decision;
+    # Display only (ins_names.csv): for a code absent from ins_map.csv. It never feeds a decision;
     # the code still counts as "not in local mapping" and cannot decide a group.
     ref_name: str | None = None
     ref_classes: tuple[str, ...] = ()
