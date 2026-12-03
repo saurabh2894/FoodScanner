@@ -14,12 +14,13 @@ class FakeOcr:
 def test_python_page_cites_jecfa_not_codex_for_bare_code_rows():
     from test_web import post
     html = post(create_app(FakeOcr("Ingredients: Water, Sugar, Potassium chloride (INS 508).")).test_client()).get_data(as_text=True)
-    assert "No decision rule (the JECFA page read names it" in html
-    assert "apps.who.int/food-additives-contaminants-jecfa-database" in html
+    # UPDATED (pr5): 508 now cites a Wikidata item (CC0) instead of a JECFA page; wording says "source page".
+    assert "No decision rule (the source page read names it" in html
+    assert "wikidata.org/wiki/Q184630" in html
     assert "Codex list" not in html and "Codex CXG" not in html
 
 
 def test_browser_template_footer_and_help_cite_jecfa():
     t = (ROOT / "web_preview" / "template.html").read_text()
     assert "Codex CXG 36-1989" not in t and "The Codex list names this code" not in t
-    assert "A JECFA database page that was read names this code" in t and "JECFA database page" in t
+    assert "A source page that was read names this code" in t and "JECFA database page" in t and "Wikidata item" in t   # UPDATED (pr5)

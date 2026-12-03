@@ -186,7 +186,7 @@ def test_only_the_name_tie_hint_remains_for_misread_codes():
     m = misreads(r)
     # the function-class check was REMOVED (INS 508 under "Thickeners" was flagged on a legitimate pack): 236 under "Acidity Regulators" raises nothing
     assert not any("INS 236" in w for w in m)
-    assert any(w.startswith("Read as INS 382. The label text says Rosemary Extract - Antioxidant") and "INS 392" in w and "apps.who.int" in w for w in m)   # a read page ties the NAME to 392
+    assert any(w.startswith("Read as INS 382. The label text says Rosemary Extract - Antioxidant") and "INS 392" in w and "wikidata.org" in w for w in m)   # UPDATED (pr5): 392 now cites Wikidata   # a read page ties the NAME to 392
     assert len(m) == 1
 
 
@@ -217,15 +217,16 @@ def test_display_names_say_recognised_code_no_rule_and_stay_unknown_for_classifi
     assert by["382"].ref_name is None                                           # identity not sourced: no metadata
     rows = {x["ins"]: x["source"] for x in load_table("ins_names.csv")}
     assert set(rows) == {"202", "260", "296", "330", "334", "339(ii)", "392", "412", "415", "466", "476", "500(i)", "501(i)", "508", "551", "1422"}      # 407 withheld (see BACKLOG.md: narrow sourced fix for the 407/407a name-tie hint)
-    assert all(v.startswith("Checked 2026-11-20: JECFA database page read in full by me") for v in rows.values())
+    # UPDATED (pr5): 15 rows cite a Wikidata item (CC0) that lists the E-number; 339(ii) has no Wikidata E-number and stays cite-only to its JECFA page.
+    assert all(v.startswith("Checked 2026-12-03: Wikidata item Q") or (c == "339(ii)" and v.startswith("Checked 2026-11-20: JECFA database page read in full by me")) for c, v in rows.items())
     for c in {"296", "330", "334", "392", "508"}:
-        assert "apps.who.int" in rows[c]
+        assert "wikidata.org/wiki/Q" in rows[c]
 
 
 def test_no_function_table_remains_and_name_rows_cite_only_pages_read():
     assert not (ROOT / "src/foodscan/resources/ins_functions.csv").exists()
     rows = {x["ins"]: x["source"] for x in load_table("ins_names.csv")}
-    assert "Codex" not in " ".join(rows.values()) and all("JECFA database page read in full by me" in v for v in rows.values())
+    assert "Codex" not in " ".join(rows.values()) and all(("JECFA database page read in full by me" in v or "Wikidata item Q" in v) for v in rows.values())   # UPDATED (pr5)
 
 
 def test_provisional_role_phrase_mapping_stays_visible_and_other_phrases_are_not_added():

@@ -130,7 +130,7 @@
     {% macro effect(u) -%}
       {%- if u.class_conflict -%}Class/code mismatch (entry unresolved; no marker evidence used)
       {%- elif u.declaration_only -%}Declaration only (outside the ingredient list; code mapping alone does not decide a group)
-      {%- elif u.name is none and u.ref_name -%}No decision rule (the JECFA page read names it, but it cannot decide a group; unknown stays unknown)
+      {%- elif u.name is none and u.ref_name -%}No decision rule (the source page read names it, but it cannot decide a group; unknown stays unknown)
       {%- elif u.name is none -%}Code not in the table (cannot count as a marker; if nothing else decides, the result stays uncertain)
       {%- elif u.strength == 'strong' -%}Ultra-processing marker
       {%- elif u.strength in ('weak', 'weak_specific') -%}Weak marker (not enough on its own)
