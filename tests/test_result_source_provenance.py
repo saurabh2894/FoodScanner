@@ -14,7 +14,7 @@ def test_results_belong_to_the_active_input(tmp_path):
         result=subprocess.run(['node',str(ROOT/'tests/js/result_source_provenance.js'),'http://127.0.0.1:'+str(server.server_address[1])+'/index.html',str(ROOT/'evaluation/browser_acceptance_18_senior/inputs/original_multigrain_label.jpg'),str(tmp_path)],capture_output=True,text=True,timeout=80,env=os.environ)
         assert result.returncode==0,result.stdout+'\n'+result.stderr
         x=json.loads((tmp_path/'result-source-controls.json').read_text())
-        assert len(x['checks'])==22
+        assert len(x['checks'])==23  # UPDATED (ux): +1 check that the page starts empty
         assert all(r['passed'] for r in x['checks'])
         print(result.stdout)
     finally:
