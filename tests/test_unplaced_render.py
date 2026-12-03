@@ -29,8 +29,9 @@ def test_unplaced_items_render_distinctly_and_no_level_is_assigned():
         assert r.returncode == 0, r.stderr
         out = json.loads(r.stdout)
         secs = out["secs"]
-        assert [x.lower() for x in secs["Recognised by name, not placed"]] == ["vitamins", "minerals", "sprouted ragi"]
-        assert secs["Not assessed"] == ["Zorbium"]                                      # unknown word stays in its own section
+        # UPDATED (ux): section headings renamed to plain words.
+        assert [x.lower() for x in secs["Names we know but could not place"]] == ["vitamins", "minerals", "sprouted ragi"]
+        assert secs["Items we could not judge"] == ["Zorbium"]                                      # unknown word stays in its own section
         assert "No level assigned" in (out["scale"] or "")                              # never presented as a classification
     finally:
         srv.terminate()
