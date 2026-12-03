@@ -12,7 +12,7 @@ def a(t):
 @pytest.mark.parametrize("text", [
     "Pasteurized Toned Milk & Active Lactic Culture",
     "Ingredients: Milk, live cultures.",
-    "Ingredients: Double toned milk, active culture.",
+    # UPDATED (pr3): double toned milk row removed (no open source), so this text now abstains.
     "Ingredients: Milk, yoghurt culture, lactic culture.",
 ])
 def test_plain_milk_plus_cultures_is_group_1_and_cites_the_nova_source(text):
