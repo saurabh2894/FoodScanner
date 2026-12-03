@@ -213,7 +213,7 @@
   function shortSource(src) {
     if (!src) return "";
     if (/^research\//.test(src)) return "Project research notes";
-    if (/Codex/i.test(src)) return /Project-maintained/.test(src) ? "Project-maintained mapping (Codex names are reference only; not an endorsement by Codex, FAO or WHO)" : "Codex INS list";
+    if (/Wikidata/i.test(src)) return "Project-maintained mapping (names and numbers from Wikidata)";
     return src.slice(0, 48);
   }
   function insBlock(uses) {
