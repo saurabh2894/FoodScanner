@@ -25,6 +25,9 @@ def test_synthetic_approved_terms_are_shipped_and_parked_or_conflicted_terms_are
     lex, mk, syn = _col("lexicon.csv"), _col("markers.csv"), _col("synonyms.csv", "from")
     for d in DEC:
         t, k = d["term"], d["disposition"]
+        if t in ("natural vinegar", "yeast", "baking powder", "baking soda"):
+            assert t not in lex      # UPDATED (pr3, user decision 2026-12-03): removed, no open source
+            continue
         if t == "carbonated water":
             # named-water-23 exact primary support supersedes no-source finding only.
             from foodscan.pipeline import analyse_text
