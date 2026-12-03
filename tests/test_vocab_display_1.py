@@ -33,7 +33,8 @@ def test_package_2_ins_display_names():
         assert name and name.strip() == name, f"name for {code} is empty or unstripped"
         assert "  " not in name, f"name for {code} has double spaces: {name!r}"
         # Assert source note contains JECFA URL
-        assert "https://www.fao.org/food/food-safety-quality/scientific-advice/jecfa/jecfa-additives/detail/en/c/" in source, f"source for {code} missing JECFA URL"
+        # UPDATED (pr5): rows cite a Wikidata item, except 339(ii) which keeps its JECFA page
+        assert ("https://www.wikidata.org/wiki/Q" in source or "https://www.fao.org/food/food-safety-quality/scientific-advice/jecfa/jecfa-additives/detail/en/c/" in source), f"source for {code} missing source URL"
         assert "Display name only: no rule, no group effect" in source
 
     # Test that display names appear on unmapped codes without altering group
