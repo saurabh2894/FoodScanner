@@ -85,9 +85,13 @@ _NEG_CLAIM = re.compile(r"(?:^|[.\n])\s*((?:no|nil|without|free\s+from)\s+(?:add
 _STOP = re.compile(
     r"\b(?:may\s+contain|(?:does|do)\s+not\s+contain|contains|allergen(?:s)?(?:\s+information)?|nutrition(?:al)?|"
     r"manufactured|manufacturer|mfd|marketed|packed\s+by|best\s+before|use\s+by|"
-    r"net\s+(?:wt|weight|qty|quantity)|storage|store\s+in|fssai|customer\s+care)\b",
+    r"net\s+(?:wt|weight|qty|quantity)|storage|store\s+in|fssai|customer\s+care|"
+    r"no\s+other\s+ingredients?|nothing\s+else)\b",
     re.IGNORECASE,
 )
+
+# A list that ends on "...", an ellipsis or "etc" says more follows that was not shown.
+_OPEN_END = re.compile(r"[\s,;]*(?:\.{2,}|\u2026|\betc\b\.?)\s*$", re.IGNORECASE)
 
 _OPEN, _CLOSE = "([{", ")]}"
 
@@ -121,6 +125,7 @@ class ParsedList:
     list_text: str = ""
     terminated: bool = False          # closed by full stop or stop-phrase
     unbalanced_brackets: bool = False
+    open_ended: bool = False          # the list region ends on "...", an ellipsis or "etc": the rest of the panel was not shown
     declarations: list[str] = field(default_factory=list)  # "Contains ..." sentences after the list
     sections: list[Section] = field(default_factory=list)
     # Text after the list that was NOT read as ingredients (unlabelled text after a full stop). Never dropped
@@ -629,6 +634,9 @@ def parse_ingredient_list(text: str, *, assume_list: bool = False) -> ParsedList
         # (allergen cross-contact) is never a declaration.
         declarations = _contains_sentences(body_with_tail)
 
+    open_ended = bool(_OPEN_END.search(body))
+    if open_ended:
+        body = _OPEN_END.sub("", body)
     composition = []
     cm = _MILK_COMPOSITION.fullmatch(body)
     if cm:
@@ -668,6 +676,7 @@ def parse_ingredient_list(text: str, *, assume_list: bool = False) -> ParsedList
         list_text=_collapse(body),
         terminated=terminated,
         unbalanced_brackets=unbalanced,
+        open_ended=open_ended,
         declarations=declarations,
         sections=sections,
         ignored=ignored,

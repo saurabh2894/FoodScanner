@@ -159,13 +159,24 @@ def lookup(name: str) -> dict[str, str] | None:
     return None
 
 
+# Sole-item names read as the Khandpur et al. 2021 Table 3 row "Plain or carbonated water" (Group 1).
+SOLE_PLAIN_WATERS = ("carbonated water", "plain carbonated water", "plain water", "drinking water", "packaged drinking water", "spring water", "mineral water", "natural mineral water", "plain mineral water")
+
+
+PLAIN_WATER_SOURCE = "Khandpur et al. 2021, Journal of Nutritional Science 10:e77, Table 3, https://pmc.ncbi.nlm.nih.gov/articles/PMC8453454/ , CC BY 4.0: row Plain or carbonated water, NOVA 1. Adaptation (class-instance): the label name drinking, spring or mineral water is read as plain water when it is the sole item; no inference for flavoured, sweetened, vitamin-added or mixed waters."
+
+
+def _sole_plain_water_raw(ing) -> bool:
+    return ing.raw.lower().strip(" ,;:.") in SOLE_PLAIN_WATERS
+
+
 def named_water_unresolved(ing, sole=False) -> list[str]:
     """Exact dietary-water scope only; descriptor stripping is not form evidence."""
     out = []
     row = lookup(ing.name)
     if row and row["kind"] == "named_water":
         raw = ing.raw.lower().strip(" ,;:.")
-        if not (sole and raw in ("carbonated water", "plain carbonated water")):
+        if not (sole and raw in SOLE_PLAIN_WATERS):
             out.append(ing.raw)
     for part in raw_bracket_parts(ing.raw):
         out.extend(named_water_unresolved(normalise_ingredient(part)))
@@ -938,8 +949,8 @@ def classify_ingredients(ings: list[Ingredient], declarations: list[str] | None 
     waters = [p for i in ings for p in named_water_unresolved(i, len(ings) == 1)]
     if waters:
         return Classification(None, reason="a named water's plain form or standalone scope is not established: " + "; ".join(waters) + "; the source names plain or carbonated water as a dietary item, not treated forms or mixtures, so no group is asserted")
-    if len(ings) == 1 and kinds[0] == "named_water":
-        return Classification(1, drivers=[Driver(ings[0].raw, "single plain carbonated water; exact-named Group 1 dietary-water example (Khandpur et al. 2021 Table 3)", lookup(ings[0].name)["source"], ings[0].section)])
+    if len(ings) == 1 and (kinds[0] == "named_water" or _sole_plain_water_raw(ings[0])):
+        return Classification(1, drivers=[Driver(ings[0].raw, ("single plain carbonated water; exact-named Group 1 dietary-water example (Khandpur et al. 2021 Table 3)" if "carbonated" in ings[0].raw.lower() else "single plain water (drinking, spring or mineral water); read as the Group 1 row \"Plain or carbonated water\" (Khandpur et al. 2021 Table 3)"), (lookup(ings[0].name)["source"] if kinds[0] == "named_water" else PLAIN_WATER_SOURCE), ings[0].section)])
     substantive = [(i, k) for i, k in zip(ings, kinds) if k not in ("neutral", "culture")]
     if bracket_unknown:
         # nut-guard-1: the item kind is named accurately. Only non-nut items: the original text, unchanged. Only nut/seed items: a nut-specific text. A mix: kind-neutral text.
