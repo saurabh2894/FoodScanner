@@ -21,7 +21,7 @@ async function resultOf(pg) {
   return pg.evaluate(() => {
     const res = document.getElementById('result'), h2 = res.querySelector('h2'), headline = h2 ? h2.textContent.trim() : '';
     const m = headline.match(/NOVA\s+group\s+(\d)/i), drivers = [];
-    res.querySelectorAll('h3').forEach(h3 => { if (/Driven by|Weak evidence seen/i.test(h3.textContent)) { const ul = h3.nextElementSibling; if (ul && ul.tagName === 'UL') ul.querySelectorAll('li').forEach(li => drivers.push(li.textContent.trim())); } });
+    res.querySelectorAll('h3').forEach(h3 => { if (/Driven by|What drove this group|Weak evidence seen|Hints seen/i.test(h3.textContent)) { const ul = h3.nextElementSibling; if (ul && ul.tagName === 'UL') ul.querySelectorAll('li').forEach(li => drivers.push(li.textContent.trim())); } });
     const text = res.textContent;
     const c = res.querySelector('.text-completeness')?.textContent.match(/^Text completeness:\s*(complete|uncertain)$/i);
     const reason = res.querySelector('p.classification-reason')?.textContent.trim() || '';

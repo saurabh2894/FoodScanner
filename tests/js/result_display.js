@@ -23,7 +23,7 @@ async function main() {
         result.querySelector(".coverage-caption")?.textContent ?? null,
       ]);
       if (expectedDriver) {
-        const drivers = page.locator("#result h3").filter({ hasText: /^Driven by$/ }).locator("..");
+        const drivers = page.locator("#result h3").filter({ hasText: /^What drove this group$/ }).locator("..");
         const driver = drivers.locator("li").first();
         assert.deepEqual(
           [await driver.locator(".driver-name").textContent(),
