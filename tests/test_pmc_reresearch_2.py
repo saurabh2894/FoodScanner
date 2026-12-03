@@ -34,6 +34,8 @@ def test_synthetic_negative_hydrogenated_or_fractionated_forms_are_never_read_as
 
 def test_synthetic_every_other_re_researched_term_stays_out_with_a_recorded_reason():
     for d in DEC:
+        if d["term"] in ("natural vinegar", "yeast", "baking powder", "baking soda"):
+            continue      # UPDATED (pr3, user decision 2026-12-03): removed, no open source
         if d["disposition"] == "ACCEPT_ROW":
             assert d["term"] in LEX
         elif d["term"] in APPROVED_4:

@@ -42,5 +42,6 @@ def test_milk_solids_abstains_outside_fermented_milk():
     a = lambda x: analyse_text("Ingredients: " + x, source="text").group
     for x in ["Milk solids", "Skim milk solids", "Skimmed milk solids", "Milk solids, sugar", "Milk solids and Sugar", "Milk solids, palm oil, sugar", "Milk, milk solids", "Milk solids, Vitamin A", "Milk solids (Toned Milk)"]:
         assert a(x) is None, x
-    assert a("Milk solids, Active Culture") == 1 and a("Pasteurised double toned milk, Milk solids, Active lactic cultures") == 1
+    # UPDATED (pr3, user decision 2026-12-03): rows with no open source (double toned milk, milk solids, yeast, baking powder, baking soda, natural vinegar) were removed from the vocabulary, so they are no longer recognised.
+    assert a("Milk solids, Active Culture") is None and a("Pasteurised double toned milk, Milk solids, Active lactic cultures") is None
     assert a("Whey protein concentrate, milk solids") == 4
