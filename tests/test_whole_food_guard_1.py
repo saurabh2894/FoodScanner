@@ -15,7 +15,8 @@ def g(text):
     return (a.group if a.answered else None), a
 
 
-WHOLE_FOODS = ["Milk", "Toned Milk", "Buffalo Milk", "Cow Milk", "Eggs", "Egg", "Dahi", "Ragi", "Oat", "Wheat", "Yeast", "Milk Solids", "Rice"]
+# UPDATED (pr3, user decision 2026-12-03): rows with no open source (double toned milk, milk solids, yeast, baking powder, baking soda, natural vinegar) were removed from the vocabulary, so they are no longer recognised. Yeast and Milk Solids left these lists.
+WHOLE_FOODS = ["Milk", "Toned Milk", "Buffalo Milk", "Cow Milk", "Eggs", "Egg", "Dahi", "Ragi", "Oat", "Wheat", "Rice"]
 
 
 @pytest.mark.parametrize("t", WHOLE_FOODS)
@@ -25,7 +26,7 @@ def test_synthetic_added_salt_sugar_oil_brine_or_preserved_forms_abstain(t):
         assert group is None and "names an added or preserving condition" in a.reason and "not denied" not in a.reason, f.format(x=t)
 
 
-@pytest.mark.parametrize("t", ["Milk", "Eggs", "Dahi", "Ragi", "Oat", "Wheat", "Yeast"])
+@pytest.mark.parametrize("t", ["Milk", "Eggs", "Dahi", "Ragi", "Oat", "Wheat"])
 def test_synthetic_salted_forms_abstain_and_assert_no_group_3(t):
     for f in ("Salted {x}", "{x} (salted)"):
         group, a = g(f.format(x=t))
@@ -38,7 +39,7 @@ def test_synthetic_the_23_grain_terms_keep_their_group_3_and_negations_keep_grou
         assert g(t)[0] == 1, t
 
 
-@pytest.mark.parametrize("t", ["Rice (Egg)", "Eggs (Rice)", "Milk (Rice)", "Milk (Egg)", "Dahi (Rice)", "Wheat (Egg)", "Rice (Wheat)", "Rice (Walnuts)", "Milk (Milk Solids)", "Milk (Toned Milk)", "Dehydrated Vegetable (Peas)", "Milk Solids (Eggs)", "Milk Solids (Toned Milk)", "Milk Solids (Milk)"])
+@pytest.mark.parametrize("t", ["Rice (Egg)", "Eggs (Rice)", "Milk (Rice)", "Milk (Egg)", "Dahi (Rice)", "Wheat (Egg)", "Rice (Wheat)", "Rice (Walnuts)", "Milk (Toned Milk)", "Dehydrated Vegetable (Peas)"])
 def test_synthetic_a_distinct_nested_food_abstains_with_an_accurate_reason(t):
     group, a = g(t)
     assert group is None and a.reason.startswith("a bracket names a different food inside the item (") and "not recognise" not in a.reason, t
