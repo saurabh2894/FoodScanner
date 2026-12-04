@@ -182,9 +182,16 @@
   function whatMeans(a) {
     if (!String(a.text || "").trim()) return "There is no text to read yet. Paste an ingredient list, or pick an example, then press Analyse.";
     if (a.retake) return "We could not read an ingredient list from this photo. Retake it, or paste the text instead.";
+    if (classLevel(a)) return "Every ingredient was recognised by name, but the name alone does not show how it was made, so we do not assign a group. Details below say why.";
     if (!a.answered) return "We cannot place this in a group from the text we have. Check that the whole ingredient list is there.";
     return (GROUP_MEANS[String(a.group)] || "") + " This is about how the food is made, not whether it is healthy or safe.";
   }
+  // Class-level match: a hold where every item was recognised by name (so the reason is a recognition reason, not a missing-vocabulary,
+  // cut-off or retake reason) but the name alone does not establish how it was processed. Display only: the engine result is unchanged.
+  function classLevel(a) {
+    return !!a && !a.answered && a.group === null && !a.retake && String(a.text || "").trim() !== "" && /^recognised /.test(String(a.reason || "")) && ((a.ingredients || []).length === 1 || (a.unplaced || []).length > 0);
+  }
+  function holdHeadline(a) { return classLevel(a) ? "Class-level match: no NOVA group assigned" : "Not enough information to assign a NOVA group"; }
   function driverNames(a) {
     var seen = [];
     (a.drivers || []).forEach(function (d) { var n = String(d.ingredient || "").replace(/\s+/g, " ").trim(); if (n && seen.indexOf(n) < 0) seen.push(n); });
@@ -328,8 +335,9 @@
       }));
     card.appendChild(el("p", { "class": "hint result-source", text: which === "photo" ? "Result from this photo's extracted text." : "Result from the last analysed text." }));
     var det = el("details", { "class": "more" }, [el("summary", { text: "Show details" })]);
-    card.appendChild(el("h2", { text: a.answered ? a.headline : "Not enough information to assign a NOVA group" }));
+    card.appendChild(el("h2", { text: a.answered ? a.headline : holdHeadline(a) }));
     card.appendChild(scale);
+    if (classLevel(a)) card.appendChild(el("p", { "class": "class-level-status", text: "Status: class-level match" }));
     card.appendChild(el("p", { "class": "what-means", text: "What this means: " + whatMeans(a) }));
     var sum = shopperSummary(a);
     if (sum) card.appendChild(el("p", { "class": "shopper-summary", text: sum }));
@@ -445,7 +453,7 @@
     var actionStatus = el("span", { "class": "action-status", role: "status" });
     function resultText() {
       var n = driverNames(a);
-      return [(a.answered ? a.headline : "Not enough information to assign a NOVA group"), whatMeans(a), n.length ? (a.answered ? "What decided this: " : "Hints seen: ") + n.slice(0, 4).join("; ") + "." : ""].filter(Boolean).join("\n");
+      return [(a.answered ? a.headline : holdHeadline(a)), whatMeans(a), n.length ? (a.answered ? "What decided this: " : "Hints seen: ") + n.slice(0, 4).join("; ") + "." : ""].filter(Boolean).join("\n");
     }
     function copyText(t, done) {
       function fallback() { var ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} document.body.removeChild(ta); actionStatus.textContent = ok ? done : "Could not copy. Select the text and copy it by hand."; }
