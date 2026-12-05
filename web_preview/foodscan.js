@@ -969,16 +969,6 @@
       const wfNested = ings.map((i) => [i.raw, wholeFoodNested(i, lookup(i.name).kind)]).filter(([, r]) => r.length);
       const kinds = ings.map((i) => (powderRouted(i, lookup(i.name).kind) ? "food_powder" : lookup(i.name).kind));
       const unplacedNames = ings.filter((i, n) => kinds[n] === "unplaced").map((i) => i.raw).concat(ings.flatMap(nestedUnplaced));
-      if (unplacedNames.length) return { group: null, drivers: [], reason: "recognised by name only, and no source read places " + unplacedNames.join("; ") + ", so the processing level cannot be judged (recognition is vocabulary, not classification)" + otherOpenItems(ings, new Set(unplacedNames)) };
-      const juices = ings.filter((i,n) => kinds[n] === "fruit_juice").map(i => i.raw), nestedJuices = ings.flatMap(nestedJuiceUnresolved);
-      if (juices.length || nestedJuices.length) {
-        if (ings.length === 1 && !nestedJuices.length && plainJuiceStated(ings[0])) return {group:1,drivers:[{ingredient:ings[0].raw,detail:"single explicitly 100% fresh or pasteurized fruit juice; FAO Table 1 Group 1 conditioned juice example",source:lookup(ings[0].name).source,section:ings[0].section ?? null}],reason:null};
-        return {group:null,drivers:[],reason:"a named fruit juice (" + juices.concat(nestedJuices).join("; ") + "): FAO Group 1 covers fresh or pasteurized juice with no added sugar, sweeteners or flavours; the item's processing and composition are not established by this list, so no group is asserted"};
-      }
-      const waters = ings.flatMap(i => namedWaterUnresolved(i, ings.length === 1));
-      if (waters.length) return {group:null,drivers:[],reason:"a named water's plain form or standalone scope is not established: " + waters.join("; ") + "; the source names plain or carbonated water as a dietary item, not treated forms or mixtures, so no group is asserted"};
-      if (ings.length === 1 && (kinds[0] === "named_water" || SOLE_PLAIN_WATERS.includes(ings[0].raw.toLowerCase().replace(/^[ ,;:.]+|[ ,;:.]+$/g, "")))) return {group:1,drivers:[{ingredient:ings[0].raw,detail:(/carbonated/i.test(ings[0].raw) ? "single plain carbonated water; exact-named Group 1 dietary-water example (Khandpur et al. 2021 Table 3)" : "single plain water (drinking, spring or mineral water); read as the Group 1 row \"Plain or carbonated water\" (Khandpur et al. 2021 Table 3)"),source:(kinds[0] === "named_water" ? lookup(ings[0].name).source : PLAIN_WATER_SOURCE),section:ings[0].section ?? null}],reason:null};
-      const substantive = ings.map((i, n) => [i, kinds[n]]).filter(([, k]) => k !== "neutral" && k !== "culture");
       const kinds0 = ings.map((i) => lookup(i.name).kind);
       const cv = cannedFishVerdict(ings);
       if (cv) {
@@ -990,6 +980,16 @@
         if (tv[0] === 3) { const t0 = ings.find((i) => isTomatoConcRow(lookup(i.name))); return { group: 3, drivers: [{ ingredient: t0.raw, detail: tv[1], source: lookup(t0.name).source, section: t0.section ?? null }], reason: null }; }
         return { group: null, drivers: [], reason: "a tomato concentrate is named: " + tv[1] + ", so no group is asserted" };
       }
+      if (unplacedNames.length) return { group: null, drivers: [], reason: "recognised by name only, and no source read places " + unplacedNames.join("; ") + ", so the processing level cannot be judged (recognition is vocabulary, not classification)" + otherOpenItems(ings, new Set(unplacedNames)) };
+      const juices = ings.filter((i,n) => kinds[n] === "fruit_juice").map(i => i.raw), nestedJuices = ings.flatMap(nestedJuiceUnresolved);
+      if (juices.length || nestedJuices.length) {
+        if (ings.length === 1 && !nestedJuices.length && plainJuiceStated(ings[0])) return {group:1,drivers:[{ingredient:ings[0].raw,detail:"single explicitly 100% fresh or pasteurized fruit juice; FAO Table 1 Group 1 conditioned juice example",source:lookup(ings[0].name).source,section:ings[0].section ?? null}],reason:null};
+        return {group:null,drivers:[],reason:"a named fruit juice (" + juices.concat(nestedJuices).join("; ") + "): FAO Group 1 covers fresh or pasteurized juice with no added sugar, sweeteners or flavours; the item's processing and composition are not established by this list, so no group is asserted"};
+      }
+      const waters = ings.flatMap(i => namedWaterUnresolved(i, ings.length === 1));
+      if (waters.length) return {group:null,drivers:[],reason:"a named water's plain form or standalone scope is not established: " + waters.join("; ") + "; the source names plain or carbonated water as a dietary item, not treated forms or mixtures, so no group is asserted"};
+      if (ings.length === 1 && (kinds[0] === "named_water" || SOLE_PLAIN_WATERS.includes(ings[0].raw.toLowerCase().replace(/^[ ,;:.]+|[ ,;:.]+$/g, "")))) return {group:1,drivers:[{ingredient:ings[0].raw,detail:(/carbonated/i.test(ings[0].raw) ? "single plain carbonated water; exact-named Group 1 dietary-water example (Khandpur et al. 2021 Table 3)" : "single plain water (drinking, spring or mineral water); read as the Group 1 row \"Plain or carbonated water\" (Khandpur et al. 2021 Table 3)"),source:(kinds[0] === "named_water" ? lookup(ings[0].name).source : PLAIN_WATER_SOURCE),section:ings[0].section ?? null}],reason:null};
+      const substantive = ings.map((i, n) => [i, kinds[n]]).filter(([, k]) => k !== "neutral" && k !== "culture");
       const animalPowders = ings.filter((i, n) => animalPowder(i, kinds0[n])).map((i) => i.raw);
       const animalDry = ings.filter((i, n) => animalDried(i, kinds0[n])).map((i) => i.raw);
       const animalDryAmbiguous = ings.filter((i, n) => animalDryWord(i, kinds0[n])).map((i) => i.raw);

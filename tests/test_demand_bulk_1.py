@@ -141,6 +141,12 @@ def test_synthetic_negative_no_parked_label_bound_or_marker_proposal_term_is_rec
         from foodscan.classify import lookup
         assert lookup(normalise_ingredient(d["term"]).name)["kind"] == "unplaced", d["term"]
         return
+    if rec(d["term"]):
+        # UPDATED (label-terms-g1, owner/main 2026-12-05: name the top unrecognised label terms): recognised ONLY as the unplaced kind from the label-terms-g1 batch (open Wikidata identity, no group effect)
+        from foodscan.classify import lookup
+        row = lookup(normalise_ingredient(d["term"]).name)
+        assert row["kind"] == "unplaced" and "label sample" in row["source"], d["term"]
+        return
     assert not rec(d["term"]), f"{d['term']!r} ({d['disposition']}) must stay unrecognised until the owner decides"
 
 

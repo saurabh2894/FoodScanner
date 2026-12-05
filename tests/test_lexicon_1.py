@@ -78,7 +78,8 @@ def test_explicit_exclusions_and_blocked_items_did_not_get_rows():
 
     # Milk and derivative terms held for decision
     for milk in ["whey", "whey powder"]:
-        assert milk not in rows, f"milk/mineral term {milk} should not be in lexicon.csv"
+        # UPDATED (label-terms-g1): whey may exist ONLY as an unplaced-kind row (recognised by name, never placed)
+        assert milk not in rows or rows[milk]["kind"] == "unplaced", f"milk/mineral term {milk} should not be in lexicon.csv"
     # owner decision (held-sources gate, 2026-11-21): the vitamins/minerals terms may exist ONLY as kind "unplaced" (recognised by name, never placed, any list holding one abstains)
     for vit in ["vitamins & minerals", "vitamins and minerals"]:
         assert vit not in rows or rows[vit]["kind"] == "unplaced", f"{vit} may only be an unplaced-kind row"

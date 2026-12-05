@@ -57,13 +57,13 @@ def test_ins_452i_is_named_but_never_decides_a_group():
 @pytest.mark.parametrize("ingredient", ["yeast extract", "pea protein"])
 def test_yeast_extract_and_pea_protein_are_not_markers_and_stay_visible(ingredient):
     a = analyse_text(f"Ingredients: Rice, {ingredient}, salt.")
-    assert not a.answered and ingredient in a.unassessed
+    assert not a.answered and ingredient in a.unplaced   # UPDATED (label-terms-g1): recognised by name only (unplaced kind), still visible, still never placed
     assert "vocabulary" in a.reason
 
 
 def test_a_real_marker_still_decides_even_with_these_present():
     a = analyse_text("Ingredients: Rice, yeast extract, pea protein, natural flavour.")
-    assert a.group == 4 and "yeast extract" in a.unassessed and "pea protein" in a.unassessed
+    assert a.group == 4 and "yeast extract" in a.unplaced and "pea protein" in a.unplaced   # UPDATED (label-terms-g1): unplaced, not unassessed
 
 
 def test_weak_single_additive_rule_is_unchanged():

@@ -126,7 +126,7 @@ def test_current_marker_route_closes_historical_vocabulary_gap(term):
 
 @pytest.mark.parametrize("term", [
     "cocoa solids",  # liquid glucose left this list in fardet-markers-24 (now a marker)
-     "guar gum", "Synthetic Vinegar",
+     "Synthetic Vinegar",  # UPDATED (label-terms-g1): guar gum is now recognised by name only (unplaced kind)
     "wheat gluten, zorbium", "whey powder, zorbium",
     "lemon juice concentrate (zorbium)",
 ])
