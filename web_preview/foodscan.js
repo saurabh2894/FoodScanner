@@ -1438,16 +1438,16 @@
         const key = item + "||" + reason;
         if (!seen.has(key)) { seen.add(key); out.push({ item, reason, need }); }
       }
-      (a.unplaced || []).forEach((item) => add(item, "Recognised by name, but the available evidence does not establish this form in this list.", "A source that covers this exact form or a class that genuinely includes it."));
+      (a.unplaced || []).forEach((item) => add(item, "We know the name. But the evidence does not show this form in this list.", "A source that covers this exact form, or a class that includes it."));
       const secs = (a.sections || []).map(([label, items]) => ({ label, items }));
       const ings = expand(secs.flatMap((sec) => sec.items.map((raw) => [raw, sec.label])), 0, [], []);
       for (const ing of ings) {
         const row = lookup(ing.name);
         if (row && (fatPowder(ing, row.kind) || ((row.kind === "food_powder" || powderRouted(ing, row.kind)) && !(ings.length === 1 && powderCompositionStated(ing)))))
-          add(ing.raw, "The powder's composition is not established for classification.", "Item-specific composition, including any carriers or anti-caking agents. Its percentage of this product does not establish what the powder contains.");
+          add(ing.raw, "The evidence does not show what is in the powder.", "What is in this powder, including carriers or anti-caking agents. The percentage of the powder in the product does not show this.");
       }
-      (a.unassessed || []).filter((item) => !item.includes("(group name; its contents were assessed separately)")).forEach((item) => add(item, "Not fully assessed by the available vocabulary and rules.", "Check the extracted name against the pack; if accurate, the ingredient needs a supported decision rule."));
-      if (!a.answered) (a.drivers || []).forEach((d) => add(d.ingredient, "Weak or unlisted evidence, not enough on its own to decide a group.", "A supported processing rule or other decisive label evidence. This is not proof of ultra-processing."));
+      (a.unassessed || []).filter((item) => !item.includes("(group name; its contents were assessed separately)")).forEach((item) => add(item, "The vocabulary and rules do not fully assess this item.", "Check the name we read against the pack. If the name is correct, the ingredient needs a decision rule with a source."));
+      if (!a.answered) (a.drivers || []).forEach((d) => add(d.ingredient, "The evidence is weak or not listed. It cannot decide a group alone.", "A processing rule with a source, or other label evidence that decides. This is not proof of ultra-processing."));
       return out;
     }
     return { analyseText, explanationItems, NOT_ENOUGH, GROUP_NAMES };
