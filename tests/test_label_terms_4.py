@@ -34,7 +34,8 @@ def test_notice_and_readme_carry_the_odbl_attribution():
     assert "ODbL" in (root / "README.md").read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("text", ["cow's milk", "peanut butter", "coconut milk", "chili powder", "rennet", "soy protein", "carom seeds", "corn flakes", "quinoa flakes"])
+@pytest.mark.parametrize("text", ["peanut butter", "corn flakes", "quinoa flakes"])
+# UPDATED (owner yes 10:46 PM, groups B and C): cow's milk, coconut milk, chili powder, rennet, soy protein and carom seeds left this list. They are recognition-only now (see test_owner_bc_2026_12_05.py).
 def test_synthetic_terms_left_out_of_j1_stay_unlisted(text):
     # left out: naming them changed pinned compound phrases or pinned probes of unrecognised terms
     odbl = {r["term"] for r in load_table("lexicon.csv") if "ODbL" in r["source"]}

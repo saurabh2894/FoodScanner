@@ -21,4 +21,4 @@ def test_synthetic_a_listed_term_is_recognised_by_name_and_abstains(term):
 def test_every_m3_row_is_unplaced_and_names_its_open_source():
     odbl = {r["term"]: r for r in csv.DictReader((RES / "lexicon_odbl.csv").open(encoding="utf-8", newline=""))}
     assert all(odbl[t]["kind"] == "unplaced" and "ODbL 1.0" in odbl[t]["source"] for t in OFF)
-    assert len(odbl) == 200
+    assert len(odbl) == 215  # UPDATED (owner yes 10:46 PM, m4 adds 15 rows)

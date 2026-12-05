@@ -166,8 +166,9 @@ def test_new_rows_follow_the_citation_rule():
 
 
 def test_no_broad_batch_unknown_terms_still_abstain():
+    # UPDATED (owner yes 10:46 PM, group B): "carom seeds" is now recognised (unplaced row, abstains).
     for t in ("ajwain", "compounded asafoetida", "bishop's seed", "carom seeds"):
-        if t in ("ajwain", "bishop's seed"):
+        if t in ("ajwain", "bishop's seed", "carom seeds"):
             # Attributed exceptions (lexicon-1): the herb_spice rows "ajwain" and "bishop's seed" (lexicon.csv) rest on FAO 2019 Table 1 Group 1 p.11, "herbs and spices used
             # in culinary preparations ... whole or powdered, fresh or dried" (PROVISIONAL: exact term not named). These two terms are recognised now.
             # "compounded asafoetida" and "carom seeds" get no row and stay pinned as unrecognised.
