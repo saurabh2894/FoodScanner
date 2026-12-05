@@ -15,7 +15,7 @@ def result(t):
 @pytest.mark.parametrize('name',JUICES)
 @pytest.mark.parametrize('form',FORMS)
 def test_juice_source_conditions_are_not_satisfied_by_name_or_other_items(name,form):
- expected=1 if form in ['100% Fresh {t}','Fresh 100% {t}','100% Pasteurized {t}','100% Pasteurised {t}'] else 4 if form in ['{t}, Flavour','{t}, Maltodextrin'] or (name=='apple juice' and form=='{t} concentrate') else None
+ expected=1 if form in ['100% Fresh {t}','Fresh 100% {t}','100% Pasteurized {t}','100% Pasteurised {t}'] else 4 if form in ['{t}, Flavour','{t}, Maltodextrin'] or (name in ('apple juice','grape juice','orange juice','pineapple juice') and form=='{t} concentrate') else None  # UPDATED (owner yes 2026-12-05 11:50 PM): named juice concentrates are Group 4 markers
  assert result(form.format(t=name))==expected
 
 @pytest.mark.parametrize('name',JUICES)
