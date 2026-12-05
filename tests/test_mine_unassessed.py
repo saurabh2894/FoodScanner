@@ -104,7 +104,7 @@ def test_read_only_and_refuses_to_overwrite(tmp_path, monkeypatch):
 def test_real_evidence_has_known_open_and_closed_terms():
     analyse, recognised = mu.default_analysers()
     rows = {r["term"]: r for r in mu.finish(mu.mine(REPO_ROOT / "evaluation", analyse), recognised)}
-    assert rows["cocoa solids"]["rank_open"] is not None and rows["cocoa solids"]["distinct_paste_inputs"] >= 5      # an open gap the evidence repeats
+    assert rows["milk solids"]["rank_open"] is not None and rows["milk solids"]["distinct_paste_inputs"] >= 5      # an open gap the evidence repeats
     assert rows["fenugreek"]["recognised_now"] and rows["fenugreek"]["distinct_paste_inputs"] >= 5                    # a gap closed by lexicon-1
     assert not any(i.startswith("?") for r in rows.values() if r["distinct_paste_inputs"] for i in r["input_ids"][: r["distinct_paste_inputs"]])
     assert all(r["rank_open"] is None for r in rows.values() if r["photo_only"] or r["noise"] or r["recognised_now"])
@@ -125,7 +125,7 @@ def test_current_marker_route_closes_historical_vocabulary_gap(term):
 
 
 @pytest.mark.parametrize("term", [
-    "cocoa solids",  # liquid glucose left this list in fardet-markers-24 (now a marker)
+    "milk solids",  # UPDATED (label-terms-h1): probe moved from cocoa solids (now recognised by name, NALT) to milk solids; liquid glucose left this list in fardet-markers-24 (now a marker)
      "Synthetic Vinegar",  # UPDATED (label-terms-g1): guar gum is now recognised by name only (unplaced kind)
     "wheat gluten, zorbium", "whey powder, zorbium",
     "lemon juice concentrate (zorbium)",
