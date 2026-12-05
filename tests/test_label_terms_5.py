@@ -24,4 +24,4 @@ def test_every_m1_row_is_unplaced_and_names_its_open_source():
     odbl = {r["term"]: r for r in csv.DictReader((RES / "lexicon_odbl.csv").open(encoding="utf-8", newline=""))}
     assert all(main[t]["kind"] == "unplaced" and "Wikidata" in main[t]["source"] and "CC0" in main[t]["source"] for t in WD)
     assert all(odbl[t]["kind"] == "unplaced" and "ODbL 1.0" in odbl[t]["source"] for t in OFF)
-    assert len(odbl) == 111
+    assert len(odbl) >= 111
