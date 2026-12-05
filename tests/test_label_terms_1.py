@@ -15,7 +15,8 @@ ROWS = [r for r in csv.DictReader((ROOT / "src" / "foodscan" / "resources" / "le
 
 
 def test_synthetic_the_batch_has_105_wikidata_rows_each_cites_wikidata_and_is_unplaced():
-    assert len(ROWS) == 105
+    # UPDATED (label-terms-i1): batch i1 adds 30 Wikidata rows with the same source shape, so the count is 135
+    assert len(ROWS) == 135
     for r in ROWS:
         assert r["source"].startswith("PROVISIONAL") and "UNPLACED (recognition only, no group effect)" in r["source"] and "abstention reason: no source places" in r["source"]
         assert re.search(r"Wikidata Q\d+ ", r["source"])
