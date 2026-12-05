@@ -45,7 +45,8 @@ def test_synthetic_negative_modified_species_milk_powders_still_abstain(t):
     assert g(t)[0] is None, t
 
 
-@pytest.mark.parametrize("t", ["Cow", "Goat", "Human Milk", "Cow Cheese", "Cow Milk Solids", "Cow's Milk"])
+@pytest.mark.parametrize("t", ["Cow", "Goat", "Human Milk", "Cow Cheese", "Cow Milk Solids"])
+# UPDATED (owner yes 10:46 PM, group B): "Cow's Milk" is now a synonym of "cow milk" (test_owner_bc_2026_12_05.py).
 # dairy-rows-1: "Sheep Milk" is now a lexicon row (class-instance of the FAO animal milk, same level as goat milk), so it leaves this list; it is asserted Group 1 below.
 def test_synthetic_negative_the_species_words_alone_and_other_forms_stay_unrecognised(t):
     group, a = g(t)
