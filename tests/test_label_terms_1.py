@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parent.parent
 ROWS = [r for r in csv.DictReader((ROOT / "src" / "foodscan" / "resources" / "lexicon.csv").open(encoding="utf-8-sig", newline="")) if "label-terms-g1" not in r["source"] and r["source"].count("Wikidata Q") == 1 and r["kind"] == "unplaced" and "label sample" in r["source"]]
 
 
-def test_synthetic_the_batch_has_65_rows_each_cites_wikidata_and_is_unplaced():
-    assert len(ROWS) == 65
+def test_synthetic_the_batch_has_105_wikidata_rows_each_cites_wikidata_and_is_unplaced():
+    assert len(ROWS) == 105
     for r in ROWS:
         assert r["source"].startswith("PROVISIONAL") and "UNPLACED (recognition only, no group effect)" in r["source"] and "abstention reason: no source places" in r["source"]
         assert re.search(r"Wikidata Q\d+ ", r["source"])
