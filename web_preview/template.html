@@ -111,7 +111,7 @@
 <div class="wrap">
   <header>
     <h1>Foodscan</h1>
-    <p class="lede">Reads an ingredient list and reports how processed the product is on the NOVA scale (1 to 4). It reports processing level only, from the ingredient list. When the evidence is weak it says so and gives no group.</p>
+    <p class="lede">Foodscan reads an ingredient list. It shows how processed the food is, on the NOVA scale (1 to 4). It uses the ingredient list only. If the evidence is weak, it says so and gives no group.</p>
   </header>
 
   <section class="panel" aria-label="Input">
@@ -150,8 +150,8 @@
 
   <footer>
     <p hidden>/*PARITY*/ of /*PARITY*/ matched at build time (build stamp for the acceptance gate, not shown to users).</p>
-    <p>Everything is read in your browser: nothing you paste or photograph is uploaded.</p>
-    <p>Groups follow the NOVA classification (University of Sao Paulo). It describes how processed a food is, not whether it is healthy or safe. The sources behind each result are listed under Show details.</p>
+    <p>Foodscan reads everything in your browser. It does not upload your text or photo.</p>
+    <p>The groups come from the NOVA classification (University of Sao Paulo). NOVA shows how processed a food is. It does not show if the food is healthy or safe. Show details lists the sources for each result.</p>
   </footer>
 </div>
 
@@ -175,16 +175,16 @@
   function plainDetail(t) { return String(t).replace(/\((derived_substance|cosmetic_additive|unlisted_additive|ordinary_additive|name_collision|claim_wording)\)/g, function (m, k) { return "(" + KIND_WORDS[k] + ")"; }); }
   var GROUP_MEANS = {
     "1": "This looks like a whole or lightly processed food.",
-    "2": "This is a kitchen staple such as an oil, sugar, salt or flour that is used to cook with.",
-    "3": "This is a processed food: simple foods with salt, sugar, oil or similar added.",
-    "4": "This is ultra-processed: the ingredient list has industrial ingredients or additives."
+    "2": "This is a kitchen staple, for example oil, sugar, salt or flour. People use it to cook.",
+    "3": "This is a processed food. It is a simple food with salt, sugar, oil or a similar item added.",
+    "4": "This is ultra-processed. The ingredient list has industrial ingredients or additives."
   };
   function whatMeans(a) {
     if (!String(a.text || "").trim()) return "There is no text to read yet. Paste an ingredient list, or pick an example, then press Analyse.";
-    if (a.retake) return "We could not read an ingredient list from this photo. Retake it, or paste the text instead.";
-    if (classLevel(a)) return "Every ingredient was recognised by name, but the name alone does not show how it was made, so we do not assign a group. Details below say why.";
-    if (!a.answered) return "We cannot place this in a group from the text we have. Check that the whole ingredient list is there.";
-    return (GROUP_MEANS[String(a.group)] || "") + " This is about how the food is made, not whether it is healthy or safe.";
+    if (a.retake) return "We cannot read an ingredient list in this photo. Take the photo again, or paste the text.";
+    if (classLevel(a)) return "We know the name of each ingredient. But a name does not show how the ingredient was made. So we give no group. The details below tell why.";
+    if (!a.answered) return "We cannot put this in a group with this text. Make sure the whole ingredient list is there.";
+    return (GROUP_MEANS[String(a.group)] || "") + " This is about how the food is made. It is not about health or safety.";
   }
   // Class-level match: a hold where every item was recognised by name (so the reason is a recognition reason, not a missing-vocabulary,
   // cut-off or retake reason) but the name alone does not establish how it was processed. Display only: the engine result is unchanged.
@@ -242,14 +242,14 @@
   // ---- additive codes ------------------------------------------------------------------------------------
   // What a code does to the result, in plain words. No health wording: this is about processing evidence only.
   var EFFECTS = {
-    strong:   { tone: "marker",  label: "Points to ultra-processed", help: "This code counts as evidence of ultra-processing." },
-    weak:     { tone: "weak",    label: "Minor hint", help: "Not enough on its own to decide a group." },
-    unlisted: { tone: "neutral", label: "Does not decide on its own", help: "Named, but its role is not a marker class, so it cannot decide a group." },
-    unknown:  { tone: "unknown", label: "Not recognised yet", help: "Cannot count as a marker. If nothing else decides, the result stays uncertain." }
+    strong:   { tone: "marker",  label: "Points to ultra-processed", help: "This code is evidence of ultra-processing." },
+    weak:     { tone: "weak",    label: "Minor hint", help: "Alone, this cannot decide a group." },
+    unlisted: { tone: "neutral", label: "Does not decide on its own", help: "The label names it, but its role is not a marker class. So it cannot decide a group." },
+    unknown:  { tone: "unknown", label: "Not recognised yet", help: "It does not count as a marker. If nothing else decides, the result stays unclear." }
   };
   EFFECTS.weak_specific = EFFECTS.weak;
-  EFFECTS.reference = { tone: "unknown", label: "Not used for the group", help: "A source page that was read names this code, but this project has no rule for it, so it cannot decide a group. Unknown stays unknown: it does not mean the product is or is not ultra-processed." };
-  function effectOf(u) { if (u.declaration_only && !u.class_conflict) return {tone:"unknown",label:"Mentioned outside the ingredient list",help:"Stated outside the ingredient list. Its code mapping alone does not decide a group."}; if (u.class_conflict) return {tone:"unknown",label:"Label and code disagree",help:"No marker evidence from this entry is used until the mismatch is resolved."}; return u.name === null ? (u.ref_name ? EFFECTS.reference : EFFECTS.unknown) : (EFFECTS[u.strength] || EFFECTS.unlisted); }
+  EFFECTS.reference = { tone: "unknown", label: "Not used for the group", help: "A source page that was read names this code, but this project has no rule for it. So the code cannot decide a group. Unknown stays unknown. It does not show if the product is ultra-processed." };
+  function effectOf(u) { if (u.declaration_only && !u.class_conflict) return {tone:"unknown",label:"Mentioned outside the ingredient list",help:"The label states this outside the ingredient list. Its code mapping alone cannot decide a group."}; if (u.class_conflict) return {tone:"unknown",label:"Label and code disagree",help:"We use no marker evidence from this entry until the mismatch is fixed."}; return u.name === null ? (u.ref_name ? EFFECTS.reference : EFFECTS.unknown) : (EFFECTS[u.strength] || EFFECTS.unlisted); }
   function shortSource(src) {
     if (!src) return "";
     if (/^research\//.test(src)) return "Project research notes";
@@ -281,7 +281,7 @@
         var main = el("div", {}, [name]);
         if (refOnly) {      // display only: a recognised code with no processing rule; never a decision input
           var refUrl = /https?:\/\/\S+/.exec(u.ref_source || "");
-          main.appendChild(el("span", { "class": "src", text: "Recognised code, no processing rule yet. Classification treats it as unknown." +
+          main.appendChild(el("span", { "class": "src", text: "We know this code, but it has no processing rule yet. We treat it as unknown." +
             (u.ref_source ? (/PROVISIONAL/.test(u.ref_source) ? " Name is provisional" : " Name checked against its source page") + (refUrl ? " (" + refUrl[0] + ")" : "") + "." : "") +
             (u.ref_classes && u.ref_classes.length ? " Possible functions listed elsewhere: " + u.ref_classes.join(", ") + "." : "") }));
         }
@@ -321,7 +321,7 @@
     activeRun(); activeRun = null;
     resultBox("photo").textContent = "";
     $("photo-analyse").disabled = !photoFile;
-    $("photo-status").textContent = photoFile ? "Photo reading stopped because the text was edited or analysed. Press Read photo and analyse to read the selected photo again." : "";
+    $("photo-status").textContent = photoFile ? "Photo reading stopped because you changed or analysed the text. Press Read photo and analyse to read the photo again." : "";
   }
   function render(a, which) {
     which = which || "text";
@@ -333,7 +333,7 @@
         return el("div", { "class": "step", "data-n": s[0], "data-on": String(a.answered && String(a.group) === s[0]) },
           [el("b", { text: s[0] }), el("span", { text: s[1] })]);
       }));
-    card.appendChild(el("p", { "class": "hint result-source", text: which === "photo" ? "Result from this photo's extracted text." : "Result from the last analysed text." }));
+    card.appendChild(el("p", { "class": "hint result-source", text: which === "photo" ? "This is the result for the text we read from this photo." : "This is the result for the last text you analysed." }));
     var det = el("details", { "class": "more" }, [el("summary", { text: "Show details" })]);
     card.appendChild(el("h2", { text: a.answered ? a.headline : holdHeadline(a) }));
     card.appendChild(scale);
@@ -345,7 +345,7 @@
       "Classification: no NOVA group assigned." : "Classification: NOVA group assigned." }));
     if (a.group === null) card.appendChild(el("p", { "class": "classification-reason", text: "Reason: " + a.reason }));
     det.appendChild(el("p", { "class": "text-completeness", text: "Text completeness: " + a.completeness.status }));
-    if (a.answered) det.appendChild(el("p", { "class": "hint", text: "Label-based NOVA classification from the ingredient text. It is not a safety or health finding about any ingredient or product." }));
+    if (a.answered) det.appendChild(el("p", { "class": "hint", text: "This NOVA group comes from the ingredient text on the label. It does not show if an ingredient or product is safe or healthy." }));
     (a.warnings || []).forEach(function (w) { card.appendChild(el("p", { "class": "warn", text: "Warning: " + w })); });
     if (a.reading_conflict) {
       var conflict = a.reading_conflict;
@@ -374,7 +374,7 @@
       }));
       itemExplanation = el("div", { "class": "item-explanation" }, [
         el("h3", { text: a.answered ? "Still not fully assessed" : "Why no group is assigned" }),
-        el("p", { "class": "hint", text: a.answered ? "These items are not fully assessed. See the evidence that decides the assigned group above." : "These are evidence gaps, not findings that an ingredient is unsafe. A clearer photo alone may not settle them." }), issueList]);
+        el("p", { "class": "hint", text: a.answered ? "These items are not fully assessed. See the evidence that decides the assigned group above." : "These are gaps in the evidence. They do not mean an ingredient is unsafe. A clearer photo may not fix them." }), issueList]);
     }
     if (itemExplanation && !a.answered) det.appendChild(itemExplanation);
     if (a.drivers.length) {
@@ -409,7 +409,7 @@
     if (a.declared && a.declared.length) {
       det.appendChild(el("div", {}, [
         el("h3", { text: "Listed on a Contains line" }),
-        el("p", { "class": "hint", text: "Counts as evidence. Allergen statements are not shown and never become ingredients." }),
+        el("p", { "class": "hint", text: "This is evidence. We do not show allergen statements, and they never become ingredients." }),
         el("ul", { "class": "plain" }, a.declared.map(function (d) {
           var li = el("li", { "class": "mono", text: d.text + "  " });
           li.appendChild(el("span", { "class": "src", text: d.in_list ? "also in the ingredient list" : "NOT in the ingredient list" }));
@@ -419,32 +419,32 @@
     }
     if (a.completeness && a.completeness.words && a.completeness.words.in_list) {
       var c = a.completeness, w = c.words;
-      var assessmentCaption = a.group === null ? "This product could not be assigned a NOVA group."
+      var assessmentCaption = a.group === null ? "We could not give this product a NOVA group."
         : c.assessed.not_assessed + " of " + c.assessed.items + " items are not fully assessed.";
       det.appendChild(el("div", {}, [
         el("h3", { text: "How much of the text was read" }),
-        el("p", { "class": "hint coverage-caption", text: w.in_list + " words read as ingredients (" + Math.round(c.list_share * 100) + "% of the list region); " + w.not_read + " not read, " + w.unaccounted + " unaccounted, " + w.excluded + " set aside after the list, " + (w.composition ? w.composition + " identified as milk-composition metadata, " : "") + w.declared + " declared. " + assessmentCaption + " " + (c.status === "complete" ? "All recognised text spans accounted for. This is not a guarantee that characters, digits or the list are complete or correct." : "This is text coverage, not a guarantee that characters, digits or the list are complete or correct.") }),
+        el("p", { "class": "hint coverage-caption", text: w.in_list + " words read as ingredients (" + Math.round(c.list_share * 100) + "% of the list region); " + w.not_read + " not read, " + w.unaccounted + " unaccounted, " + w.excluded + " set aside after the list, " + (w.composition ? w.composition + " identified as milk-composition metadata, " : "") + w.declared + " declared. " + assessmentCaption + " " + (c.status === "complete" ? "We accounted for all the text we know. This does not prove that the characters, digits or list are complete or correct." : "This shows how much text we read. It does not prove that the characters, digits or list are complete or correct.") }),
         el("ul", { "class": "plain" }, c.reasons.map(function (r) { return el("li", { text: r }); }))
       ]));
     }
     if (a.ignored && a.ignored.length) {
       det.appendChild(el("div", {}, [
         el("h3", { text: "Text left out (after the list)" }),
-        el("p", { "class": "hint", text: "Text after the list, shown here so nothing is hidden." }),
+        el("p", { "class": "hint", text: "This is the text after the list. We show it so that nothing is hidden." }),
         el("ul", { "class": "plain" }, a.ignored.map(function (u) { return el("li", { "class": "mono", text: u }); }))
       ]));
     }
     if (a.unplaced && a.unplaced.length) {
       det.appendChild(el("div", { "class": "unplaced" }, [
         el("h3", { text: "Names we know but could not place" }),
-        el("p", { "class": "hint", text: "These names are recognised, but their form or composition is not placed by the available evidence. An independent strong marker may still decide the product group. Recognition alone does not assign a processing level." }),
+        el("p", { "class": "hint", text: "We know these names. But the evidence does not show their form or what they contain. A separate strong marker can still decide the group. A known name alone does not give a processing level." }),
         el("ul", { "class": "plain" }, a.unplaced.map(function (u) { return el("li", { "class": "mono", text: u }); }))
       ]));
     }
     if (a.unassessed && a.unassessed.length) {
       det.appendChild(el("div", {}, [
         el("h3", { text: "Items we could not judge" }),
-        el("p", { "class": "hint", text: "Not in the vocabulary or not assessed separately; group names may have assessed contents." }),
+        el("p", { "class": "hint", text: "Not in the vocabulary, or we did not assess them alone. We may have assessed the contents of a group name." }),
         el("ul", { "class": "plain" }, a.unassessed.map(function (u) { return el("li", { "class": "mono", text: u }); }))
       ]));
     }
@@ -616,14 +616,14 @@
     resultBox("photo").textContent = "";
     $("photo-analyse").disabled = !file;
     var pv = $("photo-preview"), token = previewToken;
-    pv.onerror = function () { if (token !== previewToken) return; pv.hidden = true; pv.removeAttribute("src"); if (photoFile) $("photo-status").textContent = "Photo ready (no preview could be shown). Press Read photo and analyse."; };
+    pv.onerror = function () { if (token !== previewToken) return; pv.hidden = true; pv.removeAttribute("src"); if (photoFile) $("photo-status").textContent = "Photo ready (we cannot show a preview). Press Read photo and analyse."; };
     pv.hidden = true; pv.removeAttribute("src");
     if (!file) { $("photo-status").textContent = ""; return; }
     $("photo-status").textContent = "Photo ready. Press Read photo and analyse.";
     makeThumb(file).then(function (dataUrl) {
       if (token !== previewToken) return;                       // a newer selection replaced or removed this one
       if (dataUrl) { pv.src = dataUrl; pv.hidden = false; }
-      else { pv.hidden = true; pv.removeAttribute("src"); $("photo-status").textContent = "Photo ready (no preview could be shown). Press Read photo and analyse."; }
+      else { pv.hidden = true; pv.removeAttribute("src"); $("photo-status").textContent = "Photo ready (we cannot show a preview). Press Read photo and analyse."; }
     });
   }
   $("photo").addEventListener("change", function (ev) { applySelection(ev.target.files && ev.target.files[0] || null); });
@@ -636,7 +636,7 @@
     if (!photoFile) { status.textContent = "Choose a photo first."; return; }
     var file = photoFile;   // this run reads only the photo it started with, even if the selection changes meanwhile
     var t0 = Date.now(), lastEvent = Date.now(), stage = "Preparing photo", over = false, worker = null, lastError = "";
-    function say(text) { status.textContent = text; showCard("Reading photo…", [text, "Nothing is uploaded: this runs in your browser."], false); }
+    function say(text) { status.textContent = text; showCard("Reading photo…", [text, "We upload nothing. This runs in your browser."], false); }
     function fail(msg) {
       if (over) return;
       over = true; clearInterval(tick); btn.disabled = false;
@@ -646,7 +646,7 @@
     }
     if (typeof Tesseract === "undefined") {
       status.textContent = "";
-      showCard("Photo could not be read", ["The text reader did not load in this viewer.", "Paste the label text into the Paste tab instead."], true);
+      showCard("Photo could not be read", ["The text reader did not load in this viewer.", "Paste the label text in the Paste tab."], true);
       return;
     }
     btn.disabled = true;
@@ -700,7 +700,7 @@
         if (yieldOf(a2) > yieldOf(a1)) { text = res2.data.text; note = " (the second reading, with lighting correction, gave more and was used)"; }
         // Two readings that disagree on additive codes: a review hint only. Neither is chosen for the codes; nothing is replaced.
         var c1 = codesOf(a1), c2 = codesOf(a2), only1 = c1.filter(function (c) { return c2.indexOf(c) < 0; }), only2 = c2.filter(function (c) { return c1.indexOf(c) < 0; });
-        if (only1.length || only2.length) ocrNotes.push("Two readings of the photo disagree on additive codes: " + (only1.length ? "INS " + only1.sort().join(", INS ") : "none") + " in the first reading, " + (only2.length ? "INS " + only2.sort().join(", INS ") : "none") + " in the second. Possible misread, check the pack.");
+        if (only1.length || only2.length) ocrNotes.push("Two readings of the photo disagree on additive codes: " + (only1.length ? "INS " + only1.sort().join(", INS ") : "none") + " in the first reading, " + (only2.length ? "INS " + only2.sort().join(", INS ") : "none") + " in the second. We may have read it wrong. Check the pack.");
         var sectionsOf = function (a) { return (a.sections || []).map(function (sec) { return sec[0] || "No section label"; }); };
         var itemsOf = function (a) { return a.ingredients.map(function (item) { return item.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }); };
         var itemsDiffer = JSON.stringify(itemsOf(a1)) !== JSON.stringify(itemsOf(a2));
@@ -727,8 +727,8 @@
           var aR = engine.analyseText(resR.data.text, { source: "ocr" });
           if (yieldOf(aR) > bestY) { bestY = yieldOf(aR); text = resR.data.text; rotUsed = rots[ri]; if (bestY >= 3) break; }
         }
-        if (rotUsed) { ocrNotes.push("The text was read after turning the photo " + rotUsed + " degrees clockwise (sideways or upside-down text). Check the extracted ingredients against the pack."); note = " (read after turning the photo " + rotUsed + " degrees)"; }
-        else retake = "No ingredient list could be read from this photo. Retake it: put the pack on a flat surface (or hold it still), use good even light with no glare or shadow across the text, shoot straight-on and close so the ingredients panel fills the frame with the text upright. Or paste the label text instead.";
+        if (rotUsed) { ocrNotes.push("The text was read after turning the photo " + rotUsed + " degrees clockwise (the text was sideways or upside down). Check the ingredients we read against the pack."); note = " (read after turning the photo " + rotUsed + " degrees)"; }
+        else retake = "We cannot read an ingredient list in this photo. Take the photo again. Put the pack on a flat surface, or hold it still. Use good, even light. Do not let glare or shadow cover the text. Hold the camera straight and close, so that the ingredient panel fills the picture. Keep the text upright. Or paste the label text.";
       }
       // Still cancellable while the reader is released: the run is only finished (over, activeRun cleared) after this await, and only if the selection did not change meanwhile.
       clearInterval(tick);
@@ -742,8 +742,8 @@
       finalA.reading_conflict = rotUsed ? null : readingConflict;
       ocrNotes.forEach(function (n) { finalA.warnings.push(n); });
       render(finalA, "photo");
-      if (retake) status.textContent = "Could not read an ingredient list from this photo. Retake it, or paste the text in the Paste tab. Your pasted text was not changed.";
-      else status.textContent = "Done" + note + ". The text that was read is in the Paste tab: check it, fix any mistakes and press Analyse again.";
+      if (retake) status.textContent = "We cannot read an ingredient list in this photo. Take the photo again, or paste the text in the Paste tab. We did not change your pasted text.";
+      else status.textContent = "Done" + note + ". The text we read is in the Paste tab. Check it, fix any mistakes and press Analyse again.";
     } catch (e) {
       fail("Photo reading failed: " + String((e && e.message) || e).slice(0, 160) + ".");
     }
