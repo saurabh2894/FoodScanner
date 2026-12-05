@@ -44,6 +44,9 @@ def test_synthetic_negative_other_starch_names_retain_holds_except_source_review
         assert normalise_ingredient(t).name == 'corn starch'
         assert g(t)[0] == 2
         assert 'starches extracted from corn and other plants' in LEX['corn starch']['source']
+    elif t == "modified corn starch":
+        # UPDATED (label-terms-g1): recognised by name only (unplaced kind, Wikidata Q57312638); never placed, any list holding it abstains
+        assert is_recognised(normalise_ingredient(t).name) and g(t)[0] is None
     else:
         assert not is_recognised(normalise_ingredient(t).name)
 
