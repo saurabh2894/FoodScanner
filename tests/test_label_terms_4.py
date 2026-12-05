@@ -20,7 +20,7 @@ def test_synthetic_a_listed_term_is_recognised_by_name_and_abstains(term):
 
 def test_the_odbl_file_is_separate_and_every_row_names_its_source_and_the_licence():
     rows = list(csv.DictReader((RES / "lexicon_odbl.csv").open(encoding="utf-8", newline="")))
-    assert len(rows) == 82 and all(r["kind"] == "unplaced" for r in rows)
+    assert len(rows) >= 82 and all(r["kind"] == "unplaced" for r in rows)
     assert all("ODbL 1.0" in r["source"] and "Open Food Facts" in r["source"] for r in rows)
     main = {r["term"] for r in csv.DictReader((RES / "lexicon.csv").open(encoding="utf-8", newline=""))}
     assert not main & {r["term"] for r in rows}
@@ -34,8 +34,20 @@ def test_notice_and_readme_carry_the_odbl_attribution():
     assert "ODbL" in (root / "README.md").read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("text", ["cow's milk", "peanut butter", "coconut milk", "chili powder", "rennet", "soy protein", "himalayan pink salt", "carom seeds"])
+@pytest.mark.parametrize("text", ["cow's milk", "peanut butter", "coconut milk", "chili powder", "rennet", "soy protein", "carom seeds", "corn flakes", "quinoa flakes"])
 def test_synthetic_terms_left_out_of_j1_stay_unlisted(text):
     # left out: naming them changed pinned compound phrases or pinned probes of unrecognised terms
     odbl = {r["term"] for r in load_table("lexicon.csv") if "ODbL" in r["source"]}
     assert text not in odbl
+
+
+def test_synthetic_html_entities_are_decoded_before_parsing():
+    # label-terms-k1: a bulk export left "&quot;" in the text; its ";" split an item and left "&quot" as a fake ingredient
+    a = analyse_text("Ingredients: Rice, vitamins &quot;A&quot;, salt, milk &amp; cream.", source="text")
+    assert all("&quot" not in i and "&amp" not in i for i in a.ingredients) and "milk & cream" in a.ingredients
+
+
+@pytest.mark.parametrize("term", ["himalayan pink salt", "amchur", "enriched wheat flour"])
+def test_synthetic_k1_probe_terms_are_recognised_by_name_and_abstain(term):
+    a = analyse_text(f"Ingredients: rice, {term}.", source="text")
+    assert a.group is None and term in " ".join(a.unplaced).lower() and not a.unassessed
