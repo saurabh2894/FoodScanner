@@ -23,7 +23,7 @@ def test_synthetic_negative_a_bare_x_powder_never_takes_group_1_from_the_powder_
     group, a = g(t)
     # UPDATED (pr3): milk solids row removed, so Milk Solids Powder abstains as unrecognised.
     # UPDATED (milk-24e): "Milk Solids Powder" now abstains earlier, on the generic milk solids guard (still no group); the powder-composition reason applies to every other item here.
-    assert group is None and ("named without its composition" in (a.reason or "") or (t == "Milk Solids Powder" and ("milk solids is named outside a fermented milk" in (a.reason or "") or "not in the local vocabulary" in (a.reason or "")))), (t, group)
+    assert group is None and ("named without its composition" in (a.reason or "") or (t == "Milk Solids Powder" and ("milk solids is named outside a fermented milk" in (a.reason or "") or "not in the local vocabulary" in (a.reason or "") or "recognised by name only" in (a.reason or "")))), (t, group)      # UPDATED (label-terms-j1): milk solids is recognised by name only now
 
 
 @pytest.mark.parametrize("t", ["100% Spinach Powder", "Spinach Powder (100%)", "Whole Spinach Powder", "100% Date Powder", "Whole Carrot Powder"])
