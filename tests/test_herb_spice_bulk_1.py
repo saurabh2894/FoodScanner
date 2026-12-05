@@ -56,7 +56,7 @@ def test_synthetic_different_parts_stay_distinct_and_bare_base_rows_are_not_wide
     assert rec("peppermint") and rec("spearmint") and rec("mint") and "peppermint" not in SYNONYMS
 
 
-@pytest.mark.parametrize("t", ["curry powder", "prepared mustard", "seasoning mix", "poultry seasoning", "pumpkin pie spice", "vanilla extract", "canned capers"])
+@pytest.mark.parametrize("t", ["curry powder", "prepared mustard", "seasoning mix", "poultry seasoning", "pumpkin pie spice", "canned capers"])  # UPDATED (label-terms-g1): vanilla extract is now recognised by name only (unplaced kind, Wikidata Q10749869), no group effect
 def test_synthetic_negative_parked_or_rejected_forms_are_not_recognised(t):
     assert not rec(t) and t not in lex()
 

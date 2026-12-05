@@ -1,0 +1,31 @@
+"""Label terms recognised BY NAME (batch g1): open-source identity only (Wikidata CC0), no group effect, never a placed head.
+All cases SYNTHETIC. Each row cites its Wikidata item; none is placed."""
+from __future__ import annotations
+
+import csv
+import re
+from pathlib import Path
+
+import pytest
+
+from foodscan.pipeline import analyse_text
+
+ROOT = Path(__file__).resolve().parent.parent
+ROWS = [r for r in csv.DictReader((ROOT / "src" / "foodscan" / "resources" / "lexicon.csv").open(encoding="utf-8-sig", newline="")) if "label-terms-g1" not in r["source"] and r["source"].count("Wikidata Q") == 1 and r["kind"] == "unplaced" and "label sample" in r["source"]]
+
+
+def test_synthetic_the_batch_has_65_rows_each_cites_wikidata_and_is_unplaced():
+    assert len(ROWS) == 65
+    for r in ROWS:
+        assert r["source"].startswith("PROVISIONAL") and "UNPLACED (recognition only, no group effect)" in r["source"] and "abstention reason: no source places" in r["source"]
+        assert re.search(r"Wikidata Q\d+ ", r["source"])
+
+
+@pytest.mark.parametrize("term", ["citric acid", "xanthan gum", "riboflavin", "niacin", "sodium bicarbonate"])
+def test_synthetic_a_listed_term_alone_is_recognised_by_name_and_abstains(term):
+    a = analyse_text(f"Ingredients: {term}.", source="text")
+    assert a.group is None and term in " ".join(a.unplaced).lower() and not a.unassessed
+
+
+def test_synthetic_a_strong_marker_still_decides_group_4():
+    assert analyse_text("Ingredients: Rice, maltodextrin, citric acid.", source="text").group == 4
