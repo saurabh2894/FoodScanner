@@ -108,7 +108,7 @@ def test_condition_handling_processed_forms_stay_unassessed():
         "pineapple juice concentrate",
     ]
     rows = {r["term"]: r for r in load_table("lexicon.csv")}
-    approved_markers = {"apple juice concentrate"}      # marker-rows-1 (owner-approved, FAO section 3 'fruit juice concentrates', class-level): still NO lexicon row, but no longer unassessed
+    approved_markers = {"apple juice concentrate", "orange juice concentrate", "grape juice concentrate", "pineapple juice concentrate"}      # UPDATED (owner yes 2026-12-05 11:50 PM): orange, grape and pineapple joined the approved markers; lime, strawberry, white grape and modified tapioca starch too (test_owner_juice_starch_2026_12_05.py)      # marker-rows-1 (owner-approved, FAO section 3 'fruit juice concentrates', class-level): still NO lexicon row, but no longer unassessed
     for item in processed_forms:
         assert item not in rows, f"{item} should not have a lexicon row"
         r = analyse_text(f"Ingredients: {item}.", source="text")
