@@ -388,6 +388,16 @@ def _expand(items: list[tuple[str, str | None]], depth: int = 0, heads: list[str
     return out
 
 
+_ENTITIES = (("&quot;", '"'), ("&#39;", "'"), ("&apos;", "'"), ("&lt;", "<"), ("&gt;", ">"), ("&nbsp;", " "), ("&amp;", "&"))
+
+
+def _decode_entities(text: str) -> str:
+    """Decode the few HTML entities that bulk label exports leave in the text ("&quot;" had split items at its ";")."""
+    for a, b in _ENTITIES:
+        text = text.replace(a, b)
+    return text
+
+
 def analyse_text(text: str, *, source: str = "ocr") -> Analysis:
     """Analyse label text.
 
@@ -400,6 +410,7 @@ def analyse_text(text: str, *, source: str = "ocr") -> Analysis:
     """
     if source not in ("ocr", "text"):
         raise ValueError(f"source must be 'ocr' or 'text', not {source!r}")
+    text = _decode_entities(text)
     compact = re.sub(r"\s+", "", text)
 
     if source == "text":
