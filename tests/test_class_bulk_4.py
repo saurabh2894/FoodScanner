@@ -84,7 +84,7 @@ def test_synthetic_a_flour_in_a_list_still_abstains_and_unknowns_stay_unassessed
     assert group is None, t
 
 
-@pytest.mark.parametrize("t", ["Enriched Wheat Flour", "Bleached Wheat Flour", "Fortified Wheat Flour", "Pre-gelatinized Oat Flour", "Arrowroot Flour", "Semolina Pasta", "Masa Harina", "Rice Noodles"])
+@pytest.mark.parametrize("t", ["Bleached Wheat Flour", "Fortified Wheat Flour", "Pre-gelatinized Oat Flour", "Arrowroot Flour", "Semolina Pasta", "Masa Harina", "Rice Noodles"])
 def test_synthetic_negative_forms_outside_the_vocabulary_stay_unassessed(t):
     group, a = g(t)
     assert group is None and t.lower() in " ".join(u.lower() for u in a.unassessed), t

@@ -12,8 +12,8 @@ from test_review_labels import MILLET_PUFF
 def test_group4_result_still_lists_what_was_not_assessed():
     a = analyse_text(MILLET_PUFF, source="text")
     assert a.group == 4
-    for leaf in ("Amchur",):                       # still outside the vocabulary (Tamarind left this list in tamarind-24: plain tamarind is now a recognised fruit row)
-        assert leaf in a.unassessed, leaf
+    # UPDATED (label-terms-k1): Amchur is recognised by name now (OFF taxonomy, unplaced), so it left unassessed; it stays out of the group decision
+    assert "Amchur" in a.unplaced and "Amchur" not in a.unassessed
     # ordinary staples the vocabulary layer now recognises (they used to be listed here): coverage grew, so they are assessed
     for leaf in ("Jowar", "Foxtail Millet", "Corn", "Raw Sugar", "Rice", "Salt", "Tamarind"):
         assert leaf not in a.unassessed, leaf

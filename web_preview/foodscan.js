@@ -1310,9 +1310,11 @@
       parsed.items = parsed.sections.flatMap((sec) => sec.items);
       return words;
     }
+    const ENTITIES = [["&quot;", '"'], ["&#39;", "'"], ["&apos;", "'"], ["&lt;", "<"], ["&gt;", ">"], ["&nbsp;", " "], ["&amp;", "&"]];
     function analyseText(text, opts) {
       const source = (opts && opts.source) || "ocr";
       if (source !== "ocr" && source !== "text") throw new Error("source must be 'ocr' or 'text'");
+      for (const [a, b] of ENTITIES) text = text.split(a).join(b);
       const compact = text.replace(/\s+/g, "");
       const chars = [...compact];
       const alphaShare = () => chars.filter((c) => /\p{L}/u.test(c)).length / chars.length;

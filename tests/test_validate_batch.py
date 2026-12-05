@@ -98,10 +98,10 @@ def run_flip(rows):
 
 
 def test_flip_harness_reports_a_harmless_row_with_attributed_unassessed_drops_only():
-    rows = [{"term": "himalayan pink salt", "kind": "herb_spice", "source": "PROVISIONAL: test"}]           # unassessed on 1 frozen input (UPDATED label-terms-h1: probe term moved from cocoa solids, now recognised by name, to himalayan pink salt), changes no group
+    rows = [{"term": "quinoa flakes", "kind": "herb_spice", "source": "PROVISIONAL: test"}]           # unassessed on 1 frozen input (UPDATED label-terms-h1 and label-terms-k1: probe term moved from cocoa solids to himalayan pink salt, then to quinoa flakes, which stays out of the vocabulary files), changes no group
     runs, a = run_flip(rows)
     assert len(runs["before"]) == 66 and a["changed_counts"]["unassessed"] == 1 and a["flips"] == [] and a["unexplained"] == []
-    assert all(v["attributed_to_rows"] == ["himalayan pink salt"] for v in a["unassessed_attribution"].values())
+    assert all(v["attributed_to_rows"] == ["quinoa flakes"] for v in a["unassessed_attribution"].values())
 
 
 def test_flip_harness_detects_and_blocks_a_group_flip(tmp_path):
@@ -119,20 +119,20 @@ def test_flip_harness_detects_and_blocks_a_group_flip(tmp_path):
 
 
 def test_flip_harness_proves_the_after_build_holds_the_change_and_refuses_otherwise(monkeypatch):
-    runs, _ = run_flip([{"term": "himalayan pink salt", "kind": "herb_spice", "source": "PROVISIONAL: test"}])
+    runs, _ = run_flip([{"term": "quinoa flakes", "kind": "herb_spice", "source": "PROVISIONAL: test"}])
     h = runs["harness"]
     assert h["lexicon_rows_after"] == h["lexicon_rows_before"] + 1 and h["terms_recognised_before"] == [] and h["terms_recognised_after"] == 1
     # an 'after' that silently lacks the row (the failure that invalidated a past flip check) must raise, not report 0 changes
     monkeypatch.setattr(vb, "append_rows", lambda f, rows: None)
     with pytest.raises(RuntimeError, match="harness invalid"):
         with tempfile.TemporaryDirectory() as td:
-            vb.flip_check([{"term": "himalayan pink salt", "kind": "herb_spice", "source": "PROVISIONAL: test"}], SRC, EVAL, Path(td))
+            vb.flip_check([{"term": "quinoa flakes", "kind": "herb_spice", "source": "PROVISIONAL: test"}], SRC, EVAL, Path(td))
 
 
 def test_flip_harness_never_touches_the_repo_resources():
     res = SRC / "foodscan" / "resources" / "lexicon.csv"
     before = hashlib.sha256(res.read_bytes()).hexdigest()
-    run_flip([{"term": "himalayan pink salt", "kind": "herb_spice", "source": "PROVISIONAL: test"}])
+    run_flip([{"term": "quinoa flakes", "kind": "herb_spice", "source": "PROVISIONAL: test"}])
     assert hashlib.sha256(res.read_bytes()).hexdigest() == before
 
 
