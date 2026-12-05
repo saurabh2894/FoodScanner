@@ -199,7 +199,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="emit JSON instead of plain text")
     args = parser.parse_args()
-    heads = read_csv(RESOURCES / "lexicon.csv")
+    heads = read_csv(RESOURCES / "lexicon.csv") + read_csv(RESOURCES / "lexicon_odbl.csv")
     aliases = read_csv(RESOURCES / "synonyms.csv")
     browser, error = browser_tables()
     report = audit(heads, aliases, browser, error)
