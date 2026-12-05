@@ -37,7 +37,8 @@ def test_synthetic_class_level_rows_say_so_and_the_exact_named_one_says_so():
 
 @pytest.mark.parametrize("text", [
     "Ingredients: Oats, gluten free.", "Ingredients: Wheat flour (gluten free), salt.", "Ingredients: Rice, salt. Contains gluten.",
-    "Ingredients: Rice, fructooligosaccharide.", "Ingredients: Water, orange juice concentrate."])
+    "Ingredients: Rice, fructooligosaccharide."])
+# UPDATED (owner yes 2026-12-05 11:50 PM): "orange juice concentrate" is a marker now. See tests/test_owner_juice_starch_2026_12_05.py.
 def test_synthetic_negative_claims_allergen_lines_lookalikes_and_unapproved_juice_concentrates_are_not_markers(text):
     group, a = g(text)
     assert not any(d.detail.startswith('"') and "derived_substance" in d.detail for d in a.drivers)
