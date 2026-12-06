@@ -16,8 +16,8 @@ CASES = [("Potato starch", "Tapioca starch"), ("Rice starch", "Tapioca starch"),
 @pytest.mark.parametrize("name,ref", CASES)
 def test_matches_nearest_row(form, name, ref):
     if form == "Modified {}" and ref == "Tapioca starch":
-        # UPDATED (owner yes 2026-12-05 11:50 PM): "modified tapioca starch" is a Group 4 marker now; the other modified starches keep their old result
-        assert res(form.format(ref)) == 4 and res(form.format(name)) is None
+        # UPDATED (owner yes 2026-12-05 11:50 PM, and 2026-12-06 11:01 AM): "modified tapioca/potato/rice/wheat starch" are Group 4 markers now
+        assert res(form.format(ref)) == 4 and res(form.format(name)) == 4
         return
     assert res(form.format(name)) == res(form.format(ref))
 
