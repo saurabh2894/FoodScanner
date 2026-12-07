@@ -29,7 +29,9 @@ def test_synthetic_sugar_salt_and_flavour_lists_follow_the_existing_rules(t):
     assert g(f"{t}, Flavour")[0] == 4 and g(f"{t}, Natural Flavour")[0] == 4 and g(f"{t}, Maltodextrin")[0] == 4 and g(f"{t}, Colour (INS 150d)")[0] == 4
 
 
-@pytest.mark.parametrize("t", ["Coffee, Milk", "Coffee (Chicory)", "Tea (XQ9)", "Tea (Arabica)", "Coffee (Camellia Sinensis)", "Tea Powder", "Coffee Powder", "Water, Tea"])
+# UPDATED (owner decision 2026-12-07, label-terms-m8): a neutral companion (water) no longer blocks a single
+# substantive Group 1 item, so 'Water, Tea' answers Group 1 and leaves this list.
+@pytest.mark.parametrize("t", ["Coffee, Milk", "Coffee (Chicory)", "Tea (XQ9)", "Tea (Arabica)", "Coffee (Camellia Sinensis)", "Tea Powder", "Coffee Powder"])
 def test_synthetic_milk_unknown_brackets_and_bare_powders_abstain(t):
     assert g(t)[0] is None, t
 
