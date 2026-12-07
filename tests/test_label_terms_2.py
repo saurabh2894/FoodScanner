@@ -14,7 +14,8 @@ NALT = [r for r in csv.DictReader((ROOT / "src" / "foodscan" / "resources" / "le
 
 def test_synthetic_nine_nalt_rows_each_cites_its_concept_page_and_is_unplaced():
     # UPDATED (label-terms-i1): batch i1 adds one NALT row (iron) with the same source shape, so the count is 10
-    assert len(NALT) == 10
+    # UPDATED (label-terms-m7, owner-approved placement batch 2026-12-07): potato flakes left this set (now a conditioned flour-kind row), so the count is 9
+    assert len(NALT) == 9
     for r in NALT:
         assert r["source"].startswith("PROVISIONAL") and "UNPLACED (recognition only, no group effect)" in r["source"] and "abstention reason: no source places" in r["source"]
         assert "https://lod.nal.usda.gov/nalt/en/page/" in r["source"]

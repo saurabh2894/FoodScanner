@@ -47,6 +47,9 @@ def test_existing_protein_isolate_marker_remains_a_separate_marker(name):
 
 @pytest.mark.parametrize('name',[n for n in M['held'] if n not in ['dried vegetables','dehydrated vegetables']])
 def test_no_other_prior_hold_is_lifted(name):
+ if name=='coconut':
+  assert result(name)==1  # UPDATED (label-terms-m7, owner-approved placement batch 2026-12-07): bare coconut lifted to a nut_seed row (FAO Group 1 tree nuts and oil-rich seeds clause, class-instance, FDC 170169); coconut oil, milk, flour, powder and water forms stay held.
+  return
  if name=='arrowroot':
   assert result(name)==2  # general-25f: FSSAI 2.4.14(1) defines arrowroot as the purified starch; FAO Group 2 starches. The old hold covered the raw-root/vegetable reading, which stays unaliased.
   return

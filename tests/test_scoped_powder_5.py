@@ -21,11 +21,19 @@ def test_no_borrowed_composition(term,form):
 @pytest.mark.parametrize('term',NUTS)
 @pytest.mark.parametrize('form',['100% {t} powder','Whole {t} powder','{t} (100% powder)','{t} (Milk Powder)','{t} (100% Banana Powder)','{t} (Banana Powder (100%))','{t} (Rice)','{t} (Vitamins, Minerals)'])
 def test_existing_positive_forms_and_child_own_evidence(term,form):
+    if term=='coconut' and form in ('100% {t} powder','Whole {t} powder'):
+        # UPDATED (label-terms-m7, owner-approved placement batch 2026-12-07): bare coconut is now a placed nut_seed row, but coconut powder keeps its owner-approved recognition-only ODbL row, so coconut powder forms abstain like any held form.
+        assert g(form.format(t=term)) is None
+        return
     assert g(form.format(t=term))==1
 
 @pytest.mark.parametrize('term',NUTS)
 @pytest.mark.parametrize('form',['Salted {t} powder','{t} powder (Salt)','{t} powder (Sugar)'])
 def test_supported_salted_sugared_forms_keep_priority(term,form):
+    if term=='coconut':
+        # UPDATED (label-terms-m7, owner-approved placement batch 2026-12-07): bare coconut is now a placed nut_seed row, but coconut powder keeps its owner-approved recognition-only ODbL row, so coconut powder forms abstain like any held form.
+        assert g(form.format(t=term)) is None
+        return
     assert g(form.format(t=term))==3
 
 @pytest.mark.parametrize('head',HEADS)
@@ -106,6 +114,10 @@ def test_named_child_is_not_mistaken_for_the_parents_form(head,child):
 @pytest.mark.parametrize('term',NUTS)
 @pytest.mark.parametrize('child',['Milk','Milk Powder'])
 def test_explicit_whole_nut_powder_does_not_misread_a_milk_child_as_a_fat_grade(term,child):
+    if term=='coconut':
+        # UPDATED (label-terms-m7, owner-approved placement batch 2026-12-07): bare coconut is now a placed nut_seed row, but coconut powder keeps its owner-approved recognition-only ODbL row, so coconut powder forms abstain like any held form.
+        assert g(f'Whole {term} Powder ({child})') is None
+        return
     assert g(f'Whole {term} Powder ({child})')==1
 
 @pytest.mark.parametrize('text',[
@@ -118,6 +130,10 @@ def test_supported_own_claims_are_retained(text):
 @pytest.mark.parametrize('term',NUTS+['Banana','Spinach','Chickpea'])
 @pytest.mark.parametrize('form',['{t} Powder (100% {t})','{t} Powder (Whole {t})','{t} Powder ({t} 100%)'])
 def test_explicit_same_food_composition_is_not_misread_as_a_different_child(term,form):
+    if term=='coconut':
+        # UPDATED (label-terms-m7, owner-approved placement batch 2026-12-07): bare coconut is now a placed nut_seed row, but coconut powder keeps its owner-approved recognition-only ODbL row, so coconut powder forms abstain like any held form.
+        assert g(form.format(t=term)) is None
+        return
     assert g(form.format(t=term))==1
 
 @pytest.mark.parametrize('term',['Banana Powder','Date Powder','Strawberry Powder','Beetroot Powder'])
