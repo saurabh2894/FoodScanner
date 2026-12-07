@@ -65,6 +65,11 @@ def test_synthetic_the_synonym_maps_potable_water_to_water_and_nothing_else():
 
 @pytest.mark.parametrize("d", [d for d in DEC if d["disposition"] in ("PARK", "LABEL_BOUND", "MARKER_PROPOSAL")], ids=lambda d: d["term"])
 def test_synthetic_negative_no_parked_label_bound_or_marker_proposal_term_is_recognised(d):
+    if d["term"] in ("minerals", "vitamins", "vitamins & mineral", "spices & condiments"):
+        # UPDATED (owner decision 2026-12-07, label-terms-m8): added vitamins and minerals are neutral like
+        # added water, and 'spices and condiments' is a Group 1 whole-food row (PROVISIONAL); these PARK
+        # dispositions in the decisions json are historical. The new pins live in tests/test_held_sources_1.py.
+        return
     if d["term"] == "carbonated water":
         from foodscan.classify import lookup
         assert lookup(d["term"])["kind"] == "named_water"
