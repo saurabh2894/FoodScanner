@@ -36,12 +36,20 @@ def test_skim_milk_spelling_matches_skimmed_milk():
     assert g("Skim milk") == 1
 
 
-def test_milk_solids_abstains_outside_fermented_milk():
-    # milk-24e: identity-to-placement gap. FSSAI 2.1 uses milk solids only as a composition measure; 2.7 defines it for chocolate only; 2.1.13 2(a)(ii) lists dried and concentrated milk as fermented-milk raw materials (the milk plus culture rule).
+def test_milk_solids_forms_answer_now_but_the_kept_guards_still_abstain():
+    # UPDATED (owner decision 2026-12-07, label-terms-m8): the owner places generic milk solids in Group 1
+    # (PROVISIONAL - FAO Group 1 names powdered milk; no open identity source names the term, Wikidata and
+    # NALT searches return nothing, FAO cited reference-only). The milk-24e abstention is superseded.
     from foodscan.pipeline import analyse_text
     a = lambda x: analyse_text("Ingredients: " + x, source="text").group
-    for x in ["Milk solids", "Skim milk solids", "Skimmed milk solids", "Milk solids, sugar", "Milk solids and Sugar", "Milk solids, palm oil, sugar", "Milk, milk solids", "Milk solids, Vitamin A", "Milk solids (Toned Milk)"]:
+    for x in ["Milk solids", "Skim milk solids", "Skimmed milk solids"]:
+        assert a(x) == 1, x
+    for x in ["Milk solids, sugar", "Milk solids and Sugar", "Milk solids, palm oil, sugar"]:
+        assert a(x) == 3, x
+    # the kept guards: the milk-combination exclusion, an unplaced additive companion, and a bracket naming
+    # another milk (whole-food guard) still abstain.
+    for x in ["Milk, milk solids", "Milk solids, Vitamin A", "Milk solids (Toned Milk)"]:
         assert a(x) is None, x
-    # UPDATED (pr3, user decision 2026-12-03): rows with no open source (double toned milk, milk solids, yeast, baking powder, baking soda, natural vinegar) were removed from the vocabulary, so they are no longer recognised.
-    assert a("Milk solids, Active Culture") is None and a("Pasteurised double toned milk, Milk solids, Active lactic cultures") is None
+    # the culture rule treats milk solids as milk (milk plus culture is Group 1).
+    assert a("Milk solids, Active Culture") == 1 and a("Pasteurised double toned milk, Milk solids, Active lactic cultures") is None
     assert a("Whey protein concentrate, milk solids") == 4
