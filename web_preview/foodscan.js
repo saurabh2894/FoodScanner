@@ -1015,11 +1015,8 @@
       if (wfCondition.length) return { group: null, drivers: [], reason: "an item whose own text names an added or preserving condition (" + wfCondition.map(([raw, o]) => raw + ": " + o.join(", ")).join("; ") + "): the general Group 3 definition covers group 1 foods with salt, oil, sugar or other group 2 ingredients added, but this food's form and composition are not established by the label evidence and the rules available, so neither Group 1 nor Group 3 is asserted" };
       const nestedPowders = ings.flatMap(nestedPowderUnresolved);
       if (nestedPowders.length) return { group: null, drivers: [], reason: "a nested powder's form or composition is not established (" + nestedPowders.join("; ") + "), so it cannot inherit the outer food's plain placement and no group is asserted" };
-      // milk-24e: mirrors classify.py (generic milk solids abstains outside the fermented-milk context)
-      const msRows = ings.map((i) => lookup(i.name));
-      const msCultureRule = msRows.some((r) => r.kind === "culture") && msRows.every((r) => r.kind === "culture" || MILK_TERMS.includes(r.term));
-      if (msRows.some((r) => r.term === "milk solids") && !msCultureRule)
-        return { group: null, drivers: [], reason: "milk solids is named outside a fermented milk (" + ings.filter((i, n) => msRows[n].term === "milk solids").map((i) => i.raw).join("; ") + "): no source read defines generic milk solids as milk or as dried milk, and the term can name a fraction or concentrate, so no group is asserted" };
+      // UPDATED (owner decision 2026-12-07, label-terms-m8): milk solids is a PROVISIONAL Group 1 whole-food row now;
+      // the milk-24e abstention is removed here as in classify.py.
       const cheeseNames = ings.filter((i, n) => kinds[n] === "whole_food" && isCheeseRow(lookup(i.name))).map((i) => i.raw);
       if (cheeseNames.length) {
         if (ings.length === 1 && !ings[0].inner && !addedIn(ings[0], CHEESE_ABSTAIN))
@@ -1079,6 +1076,14 @@
           && !substantive.some(([i]) => (i.inner && i.inner.length) || (i.ins && i.ins.length)) && nutSalted.length === 0
           && substantive.some(([, k]) => k !== "herb_spice") && !substantive.some(([i]) => isAnimalRow(lookup(i.name)) || /\b(egg|eggs|milk|whey|casein|curd|yoghurt|yogurt|dahi|cheese|cream|paneer|khoa|khoya)\b/.test(i.name)))
         return { group: 1, drivers: substantive.map(([i]) => ({ ingredient: i.raw, detail: "recognised Group 1 food in a list made only of Group 1 foods (FAO Table 1 Group 1: foods combining two or more Group 1 items)", source: lookup(i.name).source, section: i.section ?? null })), reason: null };
+      // m8 (owner decision 2026-12-07): neutral rows (water; added vitamins and minerals) carry no processing signal, so a list
+      // whose only substantive item is a single recognised Group 1 kind answers as if that item stood alone. Mirrors classify.py.
+      if (ings.length > 1 && substantive.length === 1 && ["whole_food", "nut_seed", "legume", "vegetable", "fruit", "herb_spice"].includes(substantive[0][1])
+          && !(substantive[0][0].inner && substantive[0][0].inner.length) && !(substantive[0][0].ins && substantive[0][0].ins.length) && nutSalted.length === 0
+          && !isAnimalRow(lookup(substantive[0][0].name))) {
+        const [si] = substantive[0];
+        return { group: 1, drivers: [{ ingredient: si.raw, detail: "single recognised unprocessed food; the remaining items are neutral (no processing signal)", source: lookup(si.name).source, section: si.section ?? null }], reason: null };
+      }
       return { group: null, drivers: [], reason: "recognised ingredients, but the combination does not match a group 1, 2 or 3 pattern" };
     }
 
