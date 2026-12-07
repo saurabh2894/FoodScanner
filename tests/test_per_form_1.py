@@ -52,7 +52,9 @@ def test_synthetic_recognised_and_descriptor_brackets_keep_group_1(t):
     assert g(t)[0] == 1, t
 
 
-@pytest.mark.parametrize("t", ["Enriched Wheat Flour", "Fortified Wheat Flour", "Enriched Flour", "Fortified Rice", "Sprouted Ragi", "Sprouted Jowar", "Pearled Barley", "Vitamins and Minerals", "Rice, Vitamins and Minerals"])
+# UPDATED (owner decision 2026-12-07, label-terms-m8): neutral companions no longer block a single
+# substantive Group 1 item, so 'Rice, Vitamins and Minerals' answers Group 1 and leaves this list.
+@pytest.mark.parametrize("t", ["Enriched Wheat Flour", "Fortified Wheat Flour", "Enriched Flour", "Fortified Rice", "Sprouted Ragi", "Sprouted Jowar", "Pearled Barley", "Vitamins and Minerals"])
 def test_synthetic_parked_forms_stay_unresolved_and_abstain(t):
     group, a = g(t)
     assert group is None, t
@@ -85,10 +87,11 @@ def test_synthetic_the_species_word_alone_is_not_recognised_and_the_frozen_q10_l
     # b3/Q10 'Milk solids (Pasteurized skimmed cow milk)': 'milk solids' is not established as identical to milk (owner ruling) and no quoted source places this exact form (FAO names 'fresh, powdered or pasteurized
     # milk', not milk solids), so it stays abstained, attributed to the unknown-bracket rule. Group 1 for it would be an unjustified placement.
     # UPDATED (pr3): milk solids row removed (no open source), so the reason is now the generic unrecognised-vocabulary one.
-    # UPDATED (label-terms-j1): 'milk solids' is now recognised by name only (OFF taxonomy, ODbL file), so the reason is the recognised-by-name-only one; still no group.
-    assert not a.answered and ("names content the vocabulary does not recognise" in (a.reason or "") or "not in the local vocabulary" in (a.reason or "") or "recognised by name only" in (a.reason or ""))
-    # UPDATED (milk-24e): generic milk solids abstains outside a fermented milk (milk plus culture rule still gives 1); FSSAI 2.1 uses the words only as a composition measure, 2.7 defines them for chocolate only, and the term can name a fraction or concentrate.
-    assert analyse_text("Ingredients: Milk solids.", source="text").group is None
+    # UPDATED (owner decision 2026-12-07, label-terms-m8): milk solids is a whole_food row now, so the
+    # abstention is the whole-food unknown-bracket reason; the earlier unplaced-based notes are superseded.
+    assert not a.answered and "names content the vocabulary does not recognise" in (a.reason or "")
+    # UPDATED (owner decision 2026-12-07, label-terms-m8): generic milk solids is a PROVISIONAL Group 1 row.
+    assert analyse_text("Ingredients: Milk solids.", source="text").group == 1
 
 
 def test_synthetic_the_toasted_term_set_is_exactly_the_23_terms_batch_4_placed():
