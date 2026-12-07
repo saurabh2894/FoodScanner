@@ -12,7 +12,8 @@ from foodscan.tables import load_table
 RES = Path(__file__).resolve().parents[1] / "src" / "foodscan" / "resources"
 
 
-@pytest.mark.parametrize("term", ["milk solids", "mixed spices", "malted barley flour", "palmolein oil", "sooji", "creatine monohydrate"])
+# UPDATED (label-terms-m7, owner-approved placement batch 2026-12-07): "palmolein oil" left this list; it is now an alias of the placed palmolein row (Group 2 oils).
+@pytest.mark.parametrize("term", ["milk solids", "mixed spices", "malted barley flour", "sooji", "creatine monohydrate"])
 def test_synthetic_a_listed_term_is_recognised_by_name_and_abstains(term):
     a = analyse_text(f"Ingredients: rice, {term}.", source="text")
     assert a.group is None and term in " ".join(a.unplaced).lower() and not a.unassessed

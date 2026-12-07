@@ -32,7 +32,7 @@ def test_synthetic_added_salt_or_sugar_is_group_3_at_item_level(t):
     assert g("salted " + t)[0] == 3 and g(t + ", salt")[0] == 3 and g(t + ", sugar")[0] == 3, t
 
 
-@pytest.mark.parametrize("t", ["Lotus Seeds", "Breadfruit Seeds", "Breadnut Seeds", "Sisymbrium Seeds", "Almond Butter", "Cashew Nut Butter", "Tahini", "Chestnut Flour", "Sesame Flour", "Oil Roasted Cashew Nuts", "Honey Roasted Pecans", "Coconut"])
+@pytest.mark.parametrize("t", ["Lotus Seeds", "Breadfruit Seeds", "Breadnut Seeds", "Sisymbrium Seeds", "Almond Butter", "Cashew Nut Butter", "Tahini", "Chestnut Flour", "Sesame Flour", "Oil Roasted Cashew Nuts", "Honey Roasted Pecans"])  # UPDATED (label-terms-m7, owner-approved placement batch 2026-12-07): Coconut left this hold list; bare coconut is now a placed nut_seed row (FDC 170169)
 # Plain Peanuts now has separate current-source admission and controls in nalt_names_7.
 # Other historical held forms remain unchanged.
 def test_synthetic_held_and_other_forms_stay_unrecognised(t):
