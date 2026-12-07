@@ -40,13 +40,18 @@ def test_other_milk_and_culture_lists_keep_their_current_behaviour(text, expect)
 
 
 @pytest.mark.parametrize("text", [
-    "Ingredients: Dahi, active culture.",                  # product words do not trigger the rule
     "Ingredients: Active culture.",                        # culture alone
-    "Ingredients: Milk, water.",                           # not a culture
     "Ingredients: Water, active culture.",
 ])
 def test_the_rule_is_not_keyed_off_product_words_or_partial_lists(text):
     assert not a(text).answered
+
+
+def test_neutral_companions_no_longer_block_a_single_group_1_item():
+    # UPDATED (owner decision 2026-12-07, label-terms-m8): culture and water are neutral companions; a single
+    # substantive Group 1 item with only neutral companions now answers Group 1.
+    assert a("Ingredients: Dahi, active culture.").group == 1
+    assert a("Ingredients: Milk, water.").group == 1
 
 
 def test_single_milk_and_single_dahi_keep_their_existing_group_1():
