@@ -56,5 +56,7 @@ def test_synthetic_a_split_of_two_placed_foods_classifies_them_as_the_foods_they
 def test_owner_acceptance_label_only_the_blend_group_name_is_left_unassessed_and_it_still_abstains():
     a = analyse_text(LABEL, source="text")
     assert not a.answered and a.unassessed == ["Multigrain Flour Blend (45.7%) (group name; its contents were assessed separately)"]
-    assert [u.lower() for u in a.unplaced] == ["sprouted ragi", "sprouted jowar", "vitamins", "minerals"] and "antioxidant" in a.reason.lower()
+    # UPDATED (owner decision 2026-12-07, label-terms-m8): vitamins and minerals are neutral rows now, so the
+    # two sprouted-grain terms are the remaining unplaced blockers.
+    assert [u.lower() for u in a.unplaced] == ["sprouted ragi", "sprouted jowar"] and "antioxidant" in a.reason.lower()
     assert sum("applies to the pair" in w for w in a.warnings) == 2

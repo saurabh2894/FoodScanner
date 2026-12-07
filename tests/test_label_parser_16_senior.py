@@ -30,7 +30,9 @@ def test_synthetic_a_mark_at_the_end_or_before_a_percentage_is_removed(t, expect
 @pytest.mark.parametrize("t", ["Vitamins# and Minerals##", f"Vitamins{CQ} and Minerals**", f"Vitamins{CQ} & Minerals**"])
 def test_synthetic_vitamins_and_minerals_with_marks_still_resolve_as_separate_unplaced_entries(t):
     a = run(t)
-    assert len(a.ingredients) == 2 and a.unassessed == [] and len(a.unplaced) == 2 and not a.answered, t
+    # UPDATED (owner decision 2026-12-07, label-terms-m8): vitamins and minerals are neutral rows now, so they
+    # resolve as recognised items but are no longer unplaced entries; alone they still abstain, like water.
+    assert len(a.ingredients) == 2 and a.unassessed == [] and a.unplaced == [] and not a.answered, t
     assert [normalise_ingredient(i).name for i in a.ingredients] == ["vitamins", "minerals"], t
 
 

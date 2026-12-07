@@ -73,8 +73,12 @@ def test_every_frozen_paste_input_keeps_its_group():
         # not added milk-fat ingredients. Original frozen JSON stays unchanged. research/09.
         # Class/code mismatch guard: N15 declares stabilizer for INS471, mapped here as emulsifier.
         # The literal code stays visible but the disputed entry no longer decides Group 4.
-        # UPDATED (milk-24e): b3/Q02 ("Milk solids." sole item, frozen 1) abstains for the same reason as b2/M08 below.
-        # UPDATED (milk-24e): b2/M08 Milkmaid sweetened condensed milk ("Milk solids, Sugar", frozen 3) now abstains: generic milk solids is not established as milk outside a fermented milk (FSSAI 2.1 composition measure only; 2.7 defines it for chocolate) and can name a fraction, so Group 3 vs 4 is not established.
+        # UPDATED (owner decision 2026-12-07, label-terms-m8): milk solids is a PROVISIONAL Group 1 whole-food row, so
+        # b3/Q02 ("Milk solids." sole item) is back to its frozen 1; the milk-24e abstention is superseded.
+        # UPDATED (owner decision 2026-12-07, label-terms-m8): milk solids is a PROVISIONAL Group 1 whole-food row, so
+        # b2/M08 Milkmaid sweetened condensed milk ("Milk solids, Sugar") is back to its frozen 3; the milk-24e abstention is superseded.
         # UPDATED (pr3, user decision 2026-12-03): rows with no open source (double toned milk, milk solids, yeast, baking powder, baking soda, natural vinegar) were removed from the vocabulary, so they are no longer recognised. b2/M03 (double toned milk dahi) now abstains.
-        expected = 3 if key == "b3/Q03" else (None if key in ("b3/Q10", "b3/Q04", "b1/N15", "b2/M08", "b3/Q02", "b2/M03") else (1 if key in ("b1/N09", "b2/M02", "b3/Q06") else group))
+        expected = 3 if key in ("b3/Q03", "neg/R2") else (None if key in ("b3/Q10", "b3/Q04", "b1/N15", "b2/M03") else (1 if key in ("b1/N09", "b2/M02", "b3/Q06") else group))
+            # UPDATED (owner decision 2026-12-07, label-terms-m8): neg/R2 names "Spices & Condiments", a Group 1
+            # whole-food row now (PROVISIONAL), so the oil-and-salt label moves from the frozen None to Group 3.
         assert (r.group if r.answered else None) == expected, key

@@ -59,14 +59,21 @@ def test_synthetic_negative_pairs_and_fortified_forms_are_not_recognised(t):
     assert not rec(t)                                                             # the '&' pair split and fortified products stay unresolved vocabulary
 
 
-def test_synthetic_vitamins_and_minerals_and_sprouted_forms_are_recognised_only_as_unplaced_never_classified():
-    for t in ("vitamins and minerals", "vitamins", "minerals", "sprouted ragi", "sprouted jowar"):
+def test_synthetic_vitamins_and_minerals_are_neutral_sprouted_forms_stay_unplaced():
+    # UPDATED (owner decision 2026-12-07, label-terms-m8): added vitamins and minerals are neutral like added
+    # water (presence disclosed without altering the Group 3 placement; FAO cited reference-only, no open
+    # identity source in Wikidata or NALT as of 2026-12-07). The sprouted-grain rows stay recognised by name only.
+    for t in ("vitamins and minerals", "vitamins", "minerals"):
+        assert rec(t) and LEX[t]["kind"] == "neutral"
+    for t in ("sprouted ragi", "sprouted jowar"):
         assert rec(t) and LEX[t]["kind"] == "unplaced"                           # recognised by name only (workstream: unplaced kind)
 
 
 def test_synthetic_a_list_with_vitamins_and_minerals_abstains_never_forced():
     g, a = grp("Ingredients: Rice, banana powder, vitamins and minerals.")
-    assert g is None and [u.lower() for u in a.unplaced] == ["vitamins", "minerals"] and not any("vitamins" in u.lower() or "minerals" in u.lower() for u in a.unassessed)         # the 'and' pair splits into two recognised items
+    # UPDATED (owner decision 2026-12-07, label-terms-m8): vitamins and minerals are neutral now, so the
+    # remaining blocker is the banana powder alone (composition not established).
+    assert g is None and not a.unplaced and not a.unassessed and "a powder of a food (banana powder)" in (a.reason or "")
 
 
 def test_owner_acceptance_label_newly_recognised_forms_and_an_honest_abstention():
@@ -75,6 +82,8 @@ def test_owner_acceptance_label_newly_recognised_forms_and_an_honest_abstention(
     un = " | ".join(a.unassessed).lower()
     for t in ("banana powder", "strawberry powder", "beetroot powder", "vitamins", "minerals", "sprouted ragi", "rice & oat"):    # (a) recognised now (the '&' pairs split)
         assert t not in un, t
-    assert [u.lower() for u in a.unplaced] == ["sprouted ragi", "sprouted jowar", "vitamins", "minerals"]        # shown apart, as unplaced
+    # UPDATED (owner decision 2026-12-07, label-terms-m8): vitamins and minerals are neutral rows now, so the
+    # two sprouted-grain terms are the remaining unplaced blockers.
+    assert [u.lower() for u in a.unplaced] == ["sprouted ragi", "sprouted jowar"]        # shown apart, as unplaced
     assert a.unassessed == ["Multigrain Flour Blend (45.7%) (group name; its contents were assessed separately)"]  # only the blend's group name is left
     assert "antioxidant" in a.reason.lower()

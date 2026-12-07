@@ -16,7 +16,9 @@ MULTI = "Multigrain Blend (Sprouted Ragi & Jowar (23.4%), Wheat), Vitamins, Mine
 def test_synthetic_the_multigrain_headline_names_the_unplaced_items_as_well_as_the_weak_marker():
     a = run(MULTI)
     assert a.group is None and a.reason.startswith("only weak or unlisted markers present (Antioxidant (INS 320)")
-    assert "; other open items: recognised by name only, no source read places Sprouted Ragi, Sprouted Jowar, Vitamins, Minerals" in a.reason
+    # UPDATED (owner decision 2026-12-07, label-terms-m8): vitamins and minerals are neutral rows now, so they
+    # are no longer named among the unplaced blockers.
+    assert "; other open items: recognised by name only, no source read places Sprouted Ragi, Sprouted Jowar" in a.reason
     assert "Multigrain Blend" not in a.reason.split("other open items")[1] and "not in the local vocabulary" not in a.reason.split("other open items")[1]
 
 
@@ -47,7 +49,7 @@ ORIGINAL = ("Multigrain Blend (Sprouted Ragi & Jowar (23.4%), Wheat), Vitamins, 
 def test_synthetic_the_original_headline_names_all_four_powders_and_the_unplaced_items():
     r = run(ORIGINAL).reason
     tail = r.split("; other open items: ")[1]
-    assert "recognised by name only, no source read places Sprouted Ragi, Sprouted Jowar, Vitamins, Minerals" in tail
+    assert "recognised by name only, no source read places Sprouted Ragi, Sprouted Jowar" in tail
     assert "a powder is named and its composition is not established: Date Powder, Banana Powder, Strawberry Powder, Beetroot Powder" in tail
     assert "Multigrain Blend" not in tail and "not in the local vocabulary" not in tail
 
@@ -58,12 +60,14 @@ def test_synthetic_explicit_food_powder_rows_are_named_like_routed_powders():
 
 
 def test_synthetic_no_antioxidant_contrasts_all_abstention_exits_name_the_other_layers():
+    # UPDATED (owner decision 2026-12-07, label-terms-m8): vitamins are neutral rows now, so they never appear
+    # among the blockers these abstentions name.
     r = run("Vitamins, Banana Powder").reason
-    assert r.startswith("recognised by name only, and no source read places Vitamins") and "; other open items: a powder is named and its composition is not established: Banana Powder" in r
+    assert r.startswith("a powder of a food (Banana Powder) is named without its composition") and "other open items" not in r
     r = run("Vitamins, XQ9").reason
-    assert r.startswith("ingredients not in the local vocabulary, so processing level cannot be judged: XQ9") and "; other open items: recognised by name only, no source read places Vitamins" in r
+    assert r == "ingredients not in the local vocabulary, so processing level cannot be judged: XQ9"
     r = run("XQ9, Vitamins, Banana Powder").reason
-    assert r.startswith("ingredients not in the local vocabulary") and "recognised by name only, no source read places Vitamins" in r and "a powder is named and its composition is not established: Banana Powder" in r
+    assert r.startswith("ingredients not in the local vocabulary") and "; other open items: a powder is named and its composition is not established: Banana Powder" in r
     assert "other open items" not in run("Banana Powder").reason and "other open items" not in run("Banana Powder, Rice").reason
 
 

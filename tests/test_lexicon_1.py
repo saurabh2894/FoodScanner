@@ -80,9 +80,10 @@ def test_explicit_exclusions_and_blocked_items_did_not_get_rows():
     for milk in ["whey", "whey powder"]:
         # UPDATED (label-terms-g1): whey may exist ONLY as an unplaced-kind row (recognised by name, never placed)
         assert milk not in rows or rows[milk]["kind"] == "unplaced", f"milk/mineral term {milk} should not be in lexicon.csv"
-    # owner decision (held-sources gate, 2026-11-21): the vitamins/minerals terms may exist ONLY as kind "unplaced" (recognised by name, never placed, any list holding one abstains)
+    # UPDATED (owner decision 2026-12-07, label-terms-m8): the owner places added vitamins and minerals as
+    # neutral like added water; the 2026-11-21 held-sources gate is superseded.
     for vit in ["vitamins & minerals", "vitamins and minerals"]:
-        assert vit not in rows or rows[vit]["kind"] == "unplaced", f"{vit} may only be an unplaced-kind row"
+        assert vit not in rows or rows[vit]["kind"] == "neutral", f"{vit} may only be a neutral row"
 
     # OCR / label typos
     for typo in ["tumeric", "com meal", "refined palmolien oil", "maltodectrin"]:

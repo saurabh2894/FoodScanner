@@ -219,15 +219,16 @@ def test_acceptance_literal_ocr_and_normalized_agree_on_recognition():
     # 2. All should agree on the resolved unplaced vocabulary entries
     for res in (res_literal, res_ocr, res_norm):
         resolved_unplaced = sorted(normalise_ingredient(u).name for u in res.unplaced)
-        assert resolved_unplaced == ["minerals", "sprouted jowar", "sprouted ragi", "vitamins"]
+        # UPDATED (owner decision 2026-12-07, label-terms-m8): vitamins and minerals are neutral rows now, so
+        # the two sprouted-grain terms are the remaining unplaced blockers.
+        assert resolved_unplaced == ["sprouted jowar", "sprouted ragi"]
 
     # Raw text preserves original tokens for audit
-    assert "Vitamins#" in res_literal.unplaced
-    assert "Minerals##" in res_literal.unplaced
-    assert "Vitamins”" in res_ocr.unplaced
-    assert "Minerals**" in res_ocr.unplaced
-    assert "Vitamins" in res_norm.unplaced
-    assert "Minerals" in res_norm.unplaced
+    # UPDATED (owner decision 2026-12-07, label-terms-m8): vitamins and minerals are neutral rows now, so the
+    # remaining unplaced tokens are the two sprouted-grain forms.
+    assert "Sprouted Ragi" in res_literal.unplaced and "Sprouted Jowar" in res_literal.unplaced
+    assert "Sprouted Ragi" in res_ocr.unplaced and "Sprouted Jowar" in res_ocr.unplaced
+    assert "Sprouted Ragi" in res_norm.unplaced and "Sprouted Jowar" in res_norm.unplaced
 
     # 3. Both shared percentages remain pair context in warnings, never copied onto items
     for res in (res_literal, res_ocr, res_norm):

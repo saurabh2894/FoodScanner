@@ -13,6 +13,8 @@ def test_beetroot_forms(t, g):
     assert run(t) == g
 
 
-@pytest.mark.parametrize("t", ["Beetroot red", "Beet red", "Beet red powder", "Beetroot red powder", "Wheat flour, Beetroot red", "Beetroot (5%), Water", "Beetroot juice", "Pickled beetroot", "Beetroot extract", "Beetroot fibre", "Beet", "Beets"])
+# UPDATED (owner decision 2026-12-07, label-terms-m8): a neutral companion (water) no longer blocks a single
+# substantive Group 1 item, so 'Beetroot (5%), Water' answers Group 1 and leaves this list.
+@pytest.mark.parametrize("t", ["Beetroot red", "Beet red", "Beet red powder", "Beetroot red powder", "Wheat flour, Beetroot red", "Beetroot juice", "Pickled beetroot", "Beetroot extract", "Beetroot fibre", "Beet", "Beets"])
 def test_collisions_and_unknown_forms_abstain(t):
     assert run(t) is None
