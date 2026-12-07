@@ -27,19 +27,24 @@ def driver_details(r):
 # ============================ 1. dairy vocabulary and the provenance line ====================================================
 def test_milk_solids_and_starter_culture_rows_follow_the_citation_rule():
     rows = {r["term"]: r["source"] for r in load_table("lexicon.csv")}
-    assert rows["milk solids"].startswith("PROVISIONAL, exact ingredient term not defined in a source") and "2.1.13 item 2(a)(ii)" in rows["milk solids"]
+    # UPDATED (owner decision 2026-12-07, label-terms-m8): milk solids is a PROVISIONAL Group 1 whole-food row;
+    # the row note records the owner decision and that no open taxonomy source names the term.
+    assert rows["milk solids"].startswith("PROVISIONAL (owner decision 2026-12-07") and "no entity" in rows["milk solids"]
     # 2026-12-02 open-sources-only rule: the FSSAI identity clause was replaced by an open identity (NALT, CC BY 4.0); the NOVA-method text is unchanged
     assert rows["starter culture"].startswith("PROVISIONAL as a NOVA entry") and "NALT concept" in rows["starter culture"] and "19653" in rows["starter culture"] and "NOVA method only" in rows["starter culture"] and "FSSAI" not in rows["starter culture"]
 
 
-@pytest.mark.parametrize("text", [
-    "Ingredients: Milk, starter culture.",
-    "Ingredients: Pasteurised toned milk, milk solids, active lactic cultures.",
-    "Ingredients: Pasteurised double toned milk, Milk Solids, Active Lactic Cultures (L.bacillus delbrueckii subsp. bulgaricus, S.thermophilus).",
+# UPDATED (owner decision 2026-12-07, label-terms-m8): milk solids is a Group 1 whole-food row now, so the
+# toned-milk label answers again (this pin was stale since pr3 removed the milk solids row). The double toned
+# milk label still abstains: pr3 removed that row and no open source restores it.
+@pytest.mark.parametrize("text,expect", [
+    ("Ingredients: Milk, starter culture.", 1),
+    ("Ingredients: Pasteurised toned milk, milk solids, active lactic cultures.", 1),
+    ("Ingredients: Pasteurised double toned milk, Milk Solids, Active Lactic Cultures (L.bacillus delbrueckii subsp. bulgaricus, S.thermophilus).", None),
 ])
-def test_milk_solids_and_starter_culture_now_feed_the_milk_plus_culture_rule(text):
+def test_milk_solids_and_starter_culture_now_feed_the_milk_plus_culture_rule(text, expect):
     r = t(text)
-    assert r.answered and r.group == 1, text
+    assert (r.group if r.answered else None) == expect, text
 
 
 def test_the_provenance_line_is_milk_context_not_a_blocking_item():
@@ -51,8 +56,9 @@ def test_the_provenance_line_is_milk_context_not_a_blocking_item():
 
 
 def test_dairy_controls_the_rule_is_not_a_general_dairy_matcher():
-    # UPDATED (milk-24e): generic milk solids abstains outside a fermented milk (milk plus culture rule still gives 1); FSSAI 2.1 uses the words only as a composition measure, 2.7 defines them for chocolate only, and the term can name a fraction or concentrate.
-    assert t("Ingredients: Milk solids and Sugar.").group is None                          # was 3; abstains now (milk-24e)
+    # UPDATED (owner decision 2026-12-07, label-terms-m8): milk solids is a Group 1 whole-food row, so the
+    # milk-24e abstention is superseded and the label answers Group 3 (milk + sugar) again.
+    assert t("Ingredients: Milk solids and Sugar.").group == 3
     assert not t("Ingredients: Milk, active culture, xyzgum.").answered                 # one unknown item
     assert t("Ingredients: Milk, active culture, sweetener (INS 950).").group == 4
     assert not t("Ingredients: Milk, probiotic culture.").answered                      # probiotic culture is still not a starter culture
