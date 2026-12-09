@@ -156,6 +156,16 @@ def lookup(name: str) -> dict[str, str] | None:
     scoped = _scoped_descriptors()
     if any(t in scoped for t in name.split()):               # kind- and TERM-scoped descriptor ('toasted'): see _scoped_lookup
         return _scoped_lookup(name, scoped, lex, idx)
+    # fruit-pulp-rule (2026-12-09): "<fruit or vegetable> pulp" is the crushed food itself, so it reads as the head food.
+    # One rule for every fruit, not one alias per fruit: mango pulp, tamarind pulp and the other plain-fruit rows must behave
+    # the same (tests/test_tamarind_24.py holds that line). Only the exact " pulp" tail is covered; juice, concentrate and
+    # powder keep their own rows and rules.
+    if name.endswith(" pulp"):
+        head = name[:-5].strip()
+        if head:
+            row = lex.get(head) or idx.get(_singular_phrase(head))
+            if row and row.get("kind") in ("fruit", "vegetable"):
+                return row
     return None
 
 

@@ -28,7 +28,9 @@ def test_item_own_additions_never_take_plain_group_one(term, form):
     assert answer(form.format(t=term)) == 3
 
 @pytest.mark.parametrize('term', FOODS)
-@pytest.mark.parametrize('form', ['Canned {t}', 'Brined {t}', '{t} juice', '{t} milk', '{t} extract', '{t} puree', '{t} pulp', '{t} starch', '{t} sauce', '{t} concentrate', '{t} powder', '{t} powder (100% Rice)', '{t} (Banana Powder)', '100% {t} (Banana Powder)', '{t} (100% Rice, Banana Powder)', 'Toasted {t}'])
+# UPDATED (fruit-pulp-rule, owner decision relayed by main 2026-12-09): plain fruit or vegetable pulp answers Group 1, so
+# '{t} pulp' is no longer in this unsupported-forms list; every other form here still abstains.
+@pytest.mark.parametrize('form', ['Canned {t}', 'Brined {t}', '{t} juice', '{t} milk', '{t} extract', '{t} puree', '{t} starch', '{t} sauce', '{t} concentrate', '{t} powder', '{t} powder (100% Rice)', '{t} (Banana Powder)', '100% {t} (Banana Powder)', '{t} (100% Rice, Banana Powder)', 'Toasted {t}'])
 def test_unsupported_or_borrowed_forms_still_abstain(term, form):
     assert answer(form.format(t=term)) is None
 

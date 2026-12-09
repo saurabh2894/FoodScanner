@@ -456,6 +456,14 @@
         if (has(lexIndex, singularPhrase(kept))) return lexIndex[singularPhrase(kept)];
       }
       if (name.split(" ").some((t) => has(scopedDescriptors, t))) return scopedLookup(name);   // kind- and TERM-scoped descriptor ('toasted'); mirrors classify._scoped_lookup
+      // fruit-pulp-rule (2026-12-09): "<fruit or vegetable> pulp" is the crushed food itself. Mirrors classify.lookup.
+      if (name.endsWith(" pulp")) {
+        const head = name.slice(0, -5).trim();
+        if (head) {
+          const row = has(lexicon, head) ? lexicon[head] : (has(lexIndex, singularPhrase(head)) ? lexIndex[singularPhrase(head)] : null);
+          if (row && (row.kind === "fruit" || row.kind === "vegetable")) return row;
+        }
+      }
       return null;
     }
     const isRecognised = (name) => lookup(name) !== null;
