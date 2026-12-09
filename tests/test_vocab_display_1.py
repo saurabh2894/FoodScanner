@@ -52,10 +52,14 @@ def test_package_2_name_tie_hints():
     r_xanthan = analyse_text("Ingredients: Water, Xanthan gum (INS 412).", source="text")
     assert any("Read as INS 412. The label text says Xanthan gum, and the source page for xanthan gum gives INS 415" in w for w in r_xanthan.warnings)
 
-    # 407 (carrageenan) is withheld from ins_names.csv: without that row the name-tie hint cannot fire on the legitimate 407a family code.
-    assert "407" not in {r["ins"] for r in load_table("ins_names.csv")}
+    # UPDATED (2026-12-09, ins-family-pair-hint #65): the 407 (carrageenan) display row is now in ins_names.csv, because the
+    # curated 407/407a pair suppression shipped first. The legitimate 407a family code must still raise no hint.
+    assert "407" in {r["ins"] for r in load_table("ins_names.csv")}
     r_carr = analyse_text("Ingredients: Water, Carrageenan (INS 407a).", source="text")
     assert not any("Read as INS" in w for w in r_carr.warnings)
+    # a code outside the curated pair still shows the hint
+    r_410 = analyse_text("Ingredients: Water, Carrageenan (INS 410).", source="text")
+    assert any("Read as INS 410" in w for w in r_410.warnings)
 
 
 def test_package_3_declared_roles():
