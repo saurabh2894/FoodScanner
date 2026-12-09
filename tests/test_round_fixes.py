@@ -216,9 +216,11 @@ def test_display_names_say_recognised_code_no_rule_and_stay_unknown_for_classifi
         assert by[c].name is None and by[c].strength is None and by[c].ref_name == name and by[c].ref_url, c      # name and URL only, no rule
     assert by["382"].ref_name is None                                           # identity not sourced: no metadata
     rows = {x["ins"]: x["source"] for x in load_table("ins_names.csv")}
-    assert set(rows) == {"202", "260", "296", "330", "334", "339(ii)", "392", "412", "415", "466", "476", "500(i)", "501(i)", "508", "551", "1422"}      # 407 withheld (see BACKLOG.md: narrow sourced fix for the 407/407a name-tie hint)
+    # UPDATED (2026-12-09, ins-family-pair-hint #65): 407 is no longer withheld, because the curated 407/407a pair suppression shipped first.
+    assert set(rows) == {"202", "260", "296", "330", "334", "339(ii)", "392", "407", "412", "415", "466", "476", "500(i)", "501(i)", "508", "551", "1422"}
     # UPDATED (pr5): 15 rows cite a Wikidata item (CC0) that lists the E-number; 339(ii) has no Wikidata E-number and stays cite-only to its JECFA page.
-    assert all(v.startswith("Checked 2026-12-03: Wikidata item Q") or (c == "339(ii)" and v.startswith("Checked 2026-11-20: JECFA database page read in full by me")) for c, v in rows.items())
+    # UPDATED (2026-12-09, ins-family-pair-hint #65): the 407 row was checked on 2026-12-09.
+    assert all(v.startswith("Checked 2026-12-03: Wikidata item Q") or v.startswith("Checked 2026-12-09: Wikidata item Q") or (c == "339(ii)" and v.startswith("Checked 2026-11-20: JECFA database page read in full by me")) for c, v in rows.items())
     for c in {"296", "330", "334", "392", "508"}:
         assert "wikidata.org/wiki/Q" in rows[c]
 
