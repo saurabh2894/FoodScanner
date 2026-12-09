@@ -175,6 +175,7 @@ def _possible_misreads(ings) -> list[str]:
     similarity. (The class-word versus function check was removed: a legitimate pack was flagged, e.g. INS 508 under "Thickeners".)"""
     out, seen = [], set()
     names = _ins_reference()
+    family_pairs = {frozenset((r["code_a"], r["code_b"])) for r in load_table("ins_family_pairs.csv")}
     for ing in ings:
         if not ing.ins:
             continue
@@ -185,7 +186,7 @@ def _possible_misreads(ings) -> list[str]:
             if key in seen:
                 continue
             tied = next((c for c, r in names.items() if len(r["name"]) >= 5 and r["name"].lower() in ing.name and c not in codes), None)
-            if tied:
+            if tied and frozenset((u.code, tied)) not in family_pairs:
                 seen.add(key)
                 url = re.search(r"https?://\S+", names[tied]["source"])
                 out.append(f'Read as INS {u.code}. The label text says {head}, and the source page for {names[tied]["name"].lower()} gives INS {tied}'

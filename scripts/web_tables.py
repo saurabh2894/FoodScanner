@@ -8,6 +8,7 @@ def tables() -> dict:
     return {
         "ins_map": [dict(r) for r in load_table("ins_map.csv")],
         "ins_names": [dict(r) for r in load_table("ins_names.csv")],
+        "ins_family_pairs": [dict(r) for r in load_table("ins_family_pairs.csv")],
         "synonyms": [dict(r) for r in load_table("synonyms.csv")],
         "markers": [dict(r) for r in load_table("markers.csv")],
         "lexicon": [dict(r) for r in load_table("lexicon.csv")],

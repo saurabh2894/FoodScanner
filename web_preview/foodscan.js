@@ -383,6 +383,7 @@
     for (const r of T.ins_map) insTable[r.ins.toLowerCase().replace(/\s+/g, "")] = r;
     const insRef = {};     // display names only (ins_names.csv): "Recognised code, no processing rule yet"; never feeds a decision
     for (const r of T.ins_names) insRef[r.ins.toLowerCase().replace(/\s+/g, "")] = r;
+    const insFamilyPairs = T.ins_family_pairs;
 
     const dalRows = new Set(T.lexicon.map((r) => flatten(r.term)).filter((t) => t.endsWith(" dal")));
     const synonyms = [...T.synonyms]
@@ -1299,7 +1300,7 @@
         for (const u of ing.ins) {
           const key = ing.raw + "|" + u.code; if (seen.has(key)) continue;
           const tied = Object.keys(insRef).find((c) => insRef[c].name.length >= 5 && ing.name.includes(insRef[c].name.toLowerCase()) && !codes.has(c));
-          if (tied) {
+          if (tied && !insFamilyPairs.some((r) => (r.code_a === u.code && r.code_b === tied) || (r.code_b === u.code && r.code_a === tied))) {
             seen.add(key);
             const url = /https?:\/\/\S+/.exec(insRef[tied].source || "");
             out.push(`Read as INS ${u.code}. The label text says ${head}, and the source page for ${insRef[tied].name.toLowerCase()} gives INS ${tied}${url ? " (" + url[0] + ")" : ""}. Possible misread, check the pack.`);
