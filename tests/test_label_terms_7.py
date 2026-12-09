@@ -29,4 +29,6 @@ def test_every_m3_row_is_unplaced_and_names_its_open_source():
     assert all(odbl[t]["kind"] == "unplaced" and "ODbL 1.0" in odbl[t]["source"] for t in OFF)
     # UPDATED (owner decision 2026-12-07, label-terms-m8): the 'milk solids' row moved into lexicon.csv as a
     # PROVISIONAL Group 1 whole-food row, so the ODbL file holds 214 rows.
-    assert len(odbl) == 214
+    # UPDATED (owner decision 2026-12-09, fruit-pulp rule): the 'tomato pulp' ODbL row is removed, because the general
+    # "<fruit or vegetable> pulp" rule now recognises it and answers Group 1 through the tomato vegetable row. 213 rows.
+    assert len(odbl) == 213
