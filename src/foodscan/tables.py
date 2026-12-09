@@ -1,4 +1,4 @@
-"""Loaders for the small CSV tables in resources/. Every row must carry a `source`."""
+"""Loaders for the small CSV tables in resources/. Every row must carry a source."""
 from __future__ import annotations
 
 import csv
@@ -15,7 +15,8 @@ def load_table(name: str) -> tuple[dict[str, str], ...]:
         # lexicon_odbl.csv holds the Open Food Facts derived rows (ODbL 1.0, share-alike); kept in its own file, read as part of the lexicon.
         rows += list(csv.DictReader(io.StringIO(resources.files("foodscan.resources").joinpath("lexicon_odbl.csv").read_text(encoding="utf-8"))))
     for r in rows:
-        if not (r.get("source") or "").strip():
+        source_field = "source_url" if name == "ins_family_pairs.csv" else "source"
+        if not (r.get(source_field) or "").strip():
             raise ValueError(f"{name}: row without a source: {r}")
     return tuple(rows)
 
