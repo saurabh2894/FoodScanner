@@ -169,6 +169,14 @@ def _implausible(ings) -> bool:
     return sum(_recognisable(i) for i in ings) / len(ings) < 1 / 3
 
 
+def _trim_trailing_bracket(link: str) -> str:
+    """Drop closing brackets that belong to the surrounding sentence, not the URL. A bracket that closes one opened inside
+    the link stays (Wikipedia titles such as "..._(Common_names)" keep theirs)."""
+    while link.endswith(")") and link.count("(") < link.count(")"):
+        link = link[:-1]
+    return link
+
+
 def _possible_misreads(ings) -> list[str]:
     """REVIEW HINT ONLY. A code is never replaced and no alternative is used in classification. One check, from a source row: the label's
     own additive name is tied to a DIFFERENT code by a page that was read (ins_names.csv). No candidate is ever guessed from digit
@@ -189,8 +197,9 @@ def _possible_misreads(ings) -> list[str]:
             if tied and frozenset((u.code, tied)) not in family_pairs:
                 seen.add(key)
                 url = re.search(r"https?://\S+", names[tied]["source"])
+                link = _trim_trailing_bracket(url.group(0)) if url else ""
                 out.append(f'Read as INS {u.code}. The label text says {head}, and the source page for {names[tied]["name"].lower()} gives INS {tied}'
-                           f'{" (" + url.group(0) + ")" if url else ""}. Possible misread, check the pack.')
+                           f'{" (" + link + ")" if link else ""}. Possible misread, check the pack.')
                 continue
     return out
 

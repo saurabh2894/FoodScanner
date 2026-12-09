@@ -467,6 +467,8 @@
       }
       return null;
     }
+    // Drop closing brackets that belong to the surrounding sentence, not the URL. Mirrors pipeline._trim_trailing_bracket.
+    const trimTrailingBracket = (link) => { while (link.endsWith(")") && (link.split("(").length - 1) < (link.split(")").length - 1)) link = link.slice(0, -1); return link; };
     const isRecognised = (name) => lookup(name) !== null;
     // headline aggregation (mirrors classify.other_open_items): names the other ACTIVE blockers of an abstention headed by weak markers, a colour note or a sweetener-foods entry
     function otherOpenItems(ings, skip) {
@@ -1303,7 +1305,7 @@
           if (tied && !insFamilyPairs.some((r) => (r.code_a === u.code && r.code_b === tied) || (r.code_b === u.code && r.code_a === tied))) {
             seen.add(key);
             const url = /https?:\/\/\S+/.exec(insRef[tied].source || "");
-            out.push(`Read as INS ${u.code}. The label text says ${head}, and the source page for ${insRef[tied].name.toLowerCase()} gives INS ${tied}${url ? " (" + url[0] + ")" : ""}. Possible misread, check the pack.`);
+            out.push(`Read as INS ${u.code}. The label text says ${head}, and the source page for ${insRef[tied].name.toLowerCase()} gives INS ${tied}${url ? " (" + trimTrailingBracket(url[0]) + ")" : ""}. Possible misread, check the pack.`);
             continue;
           }
         }
