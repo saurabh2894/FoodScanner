@@ -144,6 +144,8 @@
       .map((ln) => ln.replace(/[ \t ]+/g, " ").trim()).join("\n").replace(/\n{2,}/g, "\n").trim();
 
     const isProductFormName = (flat) => flat.length > 0 && flat.split(" ").every((w) => PRODUCT_FORM_WORDS.has(w));   // mirrors parser._is_product_form_name
+    const COLLECTIVE_TERMS = new Set(["milk products", "condiments", "seeds", "whole grains"]);   // mirrors parser._COLLECTIVE_TERMS
+    const isGroupHead = (flat0) => { const flat = flat0.replace(/\s*\(\s*\d+(?:\.\d+)?\s*%\s*\)\s*$/, ""); return isProductFormName(flat) || COLLECTIVE_TERMS.has(flat); };   // mirrors parser.is_group_head
     function labelInfo(seg) {
       const m = LABEL.exec(seg);
       if (!m) return null;
@@ -1130,6 +1132,7 @@
       const connLower = conn.toLowerCase();
       if (connLower !== "&" && connLower !== "and") return [[raw], []];
       if (sharedCodeList(parts)) return [[raw], []];
+      if (collectivePhraseIsARow(raw, parts)) return [[raw], []];   // mirrors pipeline._split_amp_pair: a whole phrase that is itself a vocabulary row stays whole
       const left = parts[0]; let right = parts[1], pct = null;
       const m = /^(.*?)\s*\(\s*(\d+(?:\.\d+)?\s*%)\s*\)$/s.exec(right);
       if (m) { right = m[1].trim(); pct = m[2].replace(/\s+/g, ""); }
@@ -1158,7 +1161,7 @@
         ing.ins.forEach((u) => { u.section = section; });
         let split = depth < 3 && !isAdditiveAbsenceClaim(raw) && !bracketColonContents(raw).length ? splitCompound(raw) : null;
         if (split && split[1].length === 1 && isColourNote(normaliseIngredient(split[1][0]).text)) split = null;   // "Annatto (colour)": a function note on a named food
-        if (split && (!recognisableIng(normaliseIngredient(split[0])) || isProductFormName(flatten(split[0])))) {   // mirrors pipeline._expand: a product-form head is judged by its contents
+        if (split && (!recognisableIng(normaliseIngredient(split[0])) || isGroupHead(flatten(split[0])))) {   // mirrors pipeline._expand: a product-form head is judged by its contents
           if (heads) heads.push(split[0]);       // the group name itself is not classified: keep it visible
           const subs = [];
           for (const sub of split[1]) { const [pieces, pairNotes] = splitAmpPair(sub); subs.push(...pieces); if (notes) for (const n of pairNotes) if (!notes.includes(n)) notes.push(n); }
@@ -1202,8 +1205,10 @@
       }
       return false;
     }
+    function collectivePhraseIsARow(raw, parts) { return parts.some((p) => COLLECTIVE_TERMS.has(flatten(p))) && Object.prototype.hasOwnProperty.call(lexicon, normaliseIngredient(raw).name); }   // mirrors pipeline._collective_phrase_is_a_row
     function splitPairsEx(raw) {
       const [parts, connectors] = splitTopLevelAndEx(raw);
+      if (parts.length > 1 && collectivePhraseIsARow(raw, parts)) return [[raw], 0];   // mirrors pipeline._split_pairs_ex: a whole phrase that is itself a vocabulary row stays whole
       if (parts.length > 1 && !sharedCodeList(parts) && parts.every((p) => recognisableIng(normaliseIngredient(p)) || endsInCodeBracket(p)))
         return namesTwoOils(parts) ? [[raw], 0] : [parts, connectors.reduce((n, c) => n + countWords(c), 0)];     // culinary-guard-1: 'Corn and Canola Oil' names two oils, kept whole
       return [[raw], 0];

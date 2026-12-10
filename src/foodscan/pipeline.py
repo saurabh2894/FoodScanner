@@ -11,12 +11,12 @@ from functools import cache
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from .classify import named_water_unresolved, plain_juice_stated, nested_juice_unresolved, _MILK_TERMS, is_fat_row, lookup as _lookup, Driver, _hits_for, classify_ingredients, nested_unplaced, colour_note_only, ingredient_marker_terms, sweetener_foods_only, is_colour_note, is_recognised, marker_terms
+from .classify import named_water_unresolved, plain_juice_stated, nested_juice_unresolved, _MILK_TERMS, is_fat_row, lookup as _lookup, lexicon as _lexicon, Driver, _hits_for, classify_ingredients, nested_unplaced, colour_note_only, ingredient_marker_terms, sweetener_foods_only, is_colour_note, is_recognised, marker_terms
 from .normalise import Ingredient, InsUse, normalise_list
 from .ocr import OcrEngine, TesseractOcr
 from .normalise import _ins_reference, is_additive_absence_claim
 from .tables import load_table
-from .parser import (_class_word_re, _flat, _is_product_form_name, _unit_quantity_colon_prefix, bracket_colon_contents, count_words, parse_ingredient_list, split_compound, split_items, split_top_level_and, split_top_level_and_ex, starts_with_denied_label,
+from .parser import (_class_word_re, _flat, _COLLECTIVE_TERMS, is_group_head, _unit_quantity_colon_prefix, bracket_colon_contents, count_words, parse_ingredient_list, split_compound, split_items, split_top_level_and, split_top_level_and_ex, starts_with_denied_label,
                      suspect_section_items, suspect_adjacent_class_items, unclosed_openers)
 
 NOT_ENOUGH = "Not enough information"
@@ -215,12 +215,22 @@ def _names_two_oils(parts: list[str]) -> bool:
     return any(is_fat_row(_lookup(f"{first.name} {w}")) for w in ("oil", "fat"))
 
 
+def _collective_phrase_is_a_row(raw: str, parts: list[str]) -> bool:
+    """"Spices & Condiments" is one vocabulary row (via alias). Once its side "condiments" is recognised on its own, the pair rule would split it into two items; a phrase that is
+    itself an exact row and has a collective term (parser._COLLECTIVE_TERMS) as a side stays whole. No other pair is affected ("Vitamins and Minerals" still splits)."""
+    if not any(_flat(p) in _COLLECTIVE_TERMS for p in parts):
+        return False
+    return normalise_list([raw])[0].name in _lexicon()
+
+
 def _split_pairs_ex(raw: str) -> tuple[list[str], int]:
     """"emulsifier [472e] and flour treatment agent [1101(ii)]" -> two items, but only when EVERY side is a recognisable
     ingredient, so "Spices and Condiments" or "Natural and Nature Identical Flavours" stay whole. One shared trailing code list
     keeps the item whole (see _shared_code_list). Also returns how many words were the joiners ("and"), so the completeness
     accounting counts only those as removed."""
     parts, connectors = split_top_level_and_ex(raw)
+    if len(parts) > 1 and _collective_phrase_is_a_row(raw, parts):
+        return [raw], 0
     if len(parts) > 1 and not _shared_code_list(parts) and all(_recognisable(normalise_list([p])[0]) or _ends_in_code_bracket(p) for p in parts):
         if _names_two_oils(parts):
             return [raw], 0           # culinary-guard-1: kept whole, so it abstains as unrecognised instead of reading 'Corn and Canola Oil' as the food corn plus the oil canola
@@ -336,6 +346,8 @@ def _split_amp_pair(raw: str) -> tuple[list[str], list[str]]:
         return [raw], []
     if _shared_code_list(parts):
         return [raw], []
+    if _collective_phrase_is_a_row(raw, parts):
+        return [raw], []
     left, right = parts
     pct = None
     m = re.fullmatch(r"(.*?)\s*\(\s*(\d+(?:\.\d+)?\s*%)\s*\)", right)
@@ -383,7 +395,7 @@ def _expand(items: list[tuple[str, str | None]], depth: int = 0, heads: list[str
         split = split_compound(raw) if depth < 3 and not is_additive_absence_claim(raw) and not bracket_colon_contents(raw) else None
         if split and len(split[1]) == 1 and is_colour_note(normalise_list([split[1][0]])[0].text):
             split = None          # "Annatto (colour)": a function note on a named food, not a colour ingredient: keep whole
-        if split and (not _recognisable(normalise_list([split[0]])[0]) or _is_product_form_name(_flat(split[0]))):    # a product-form head ("Seasoning (...)") is judged by its contents, recognised row or not
+        if split and (not _recognisable(normalise_list([split[0]])[0]) or is_group_head(_flat(split[0]))):    # a product-form head ("Seasoning (...)") is judged by its contents, recognised row or not
             if heads is not None:
                 heads.append(split[0])          # the group name itself is not classified: keep it visible
             subs: list[str] = []
