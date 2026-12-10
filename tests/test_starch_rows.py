@@ -45,8 +45,9 @@ def test_synthetic_negative_other_starch_names_retain_holds_except_source_review
         assert g(t)[0] == 2
         assert 'starches extracted from corn and other plants' in LEX['corn starch']['source']
     elif t == "modified corn starch":
-        # UPDATED (label-terms-g1): recognised by name only (unplaced kind, Wikidata Q57312638); never placed, any list holding it abstains
-        assert is_recognised(normalise_ingredient(t).name) and g(t)[0] is None
+        # UPDATED (unplaced-audit 2026-12-10): now a strong derived_substance marker row, a class-instance of the existing modified starch rows (research/02 marker class 1);
+        # it was recognised by name only (unplaced kind, Wikidata Q57312638) under label-terms-g1. The lexicon row stays as the recognition entry; markers win.
+        assert is_recognised(normalise_ingredient(t).name) and g(t)[0] == 4
     else:
         assert not is_recognised(normalise_ingredient(t).name)
 

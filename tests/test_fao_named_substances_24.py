@@ -28,4 +28,6 @@ def test_held_terms_stay_unstaged():
     import csv
     from pathlib import Path
     terms = {r["term"] for r in csv.DictReader((Path(__file__).resolve().parent.parent / "src/foodscan/resources/markers.csv").open(newline=""))}
-    assert not ({"corn syrup"} & terms)
+    # UPDATED (unplaced-audit 2026-12-10): corn syrup was held when only the FAO clause (high-fructose corn syrup) was read. The Fardet 2020 excerpt already in the repo
+    # (evaluation/fardet_markers_24/: 'sugar syrups ... mainly extracted from maize') covers plain corn syrup at class-instance level, so it is now a PROVISIONAL marker row.
+    assert "corn syrup" in terms
