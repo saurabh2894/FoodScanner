@@ -48,6 +48,9 @@ def test_aliases_and_heads_agree():
     assert g("Finger millet") == g("Ragi")
 
 
-@pytest.mark.parametrize("t", ["Arrowroot root", "Arrowroot tuber", "Arrowroot biscuit", "Corn flour", "Sattu", "Chana sattu", "Tapioca pearls", "Sabudana"])
+# UPDATED (corn-flour-1, owner instruction 2026-12-10): "Corn flour" left this held list. It is now a PROVISIONAL kind-flour row (FAO 2019 Table 1 Group 1 p.11,
+# flour from corn, class-instance; the UK starch ambiguity is stated in its note). Its behaviour is pinned in tests/test_corn_flour_rice_meal.py.
+# "Cornflour" (one word) stays unplaced; the other held forms below are unchanged.
+@pytest.mark.parametrize("t", ["Arrowroot root", "Arrowroot tuber", "Arrowroot biscuit", "Sattu", "Chana sattu", "Tapioca pearls", "Sabudana"])
 def test_held_forms_stay_unrecognised(t):
     assert un(t) or g(t) is None
