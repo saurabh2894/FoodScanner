@@ -15,6 +15,11 @@ OFF = ['almond flour', 'almond milk', 'aloe vera', 'barley malt vinegar', 'bee h
 @pytest.mark.parametrize("term", OFF)
 def test_synthetic_a_listed_term_is_recognised_by_name_and_abstains(term):
     a = analyse_text(f"Ingredients: rice, {term}.", source="text")
+    if term == "maltitol syrup":
+        # UPDATED (cosmetic-markers-5): the new strong cosmetic_additive marker "maltitol" (research/02 class 2, non-sugar sweeteners; inference) matches inside this name and decides Group 4 before the
+        # unplaced abstention is reached. The OFF row stays recognition-only; the marker answers the label.
+        assert a.group == 4
+        return
     if term == "modified wheat starch":
         # UPDATED (pin repair 2026-12-07): the m6 modified-starch marker decides Group 4 before the unplaced
         # abstention is reached; this had been silently failing since m6 (the file sits outside the quarter
