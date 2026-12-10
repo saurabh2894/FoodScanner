@@ -18,7 +18,8 @@ def test_synthetic_the_batch_has_105_wikidata_rows_each_cites_wikidata_and_is_un
     # UPDATED (label-terms-i1): batch i1 adds 30 Wikidata rows with the same source shape, so the count is 135
     # UPDATED (unplaced-audit 2026-12-10): 'lime juice' is now a placed fruit_juice row (same basis as lemon juice and orange juice), so one row left this filter: 135 -> 134
     # UPDATED (corn-flour-1, owner instruction 2026-12-10): 'corn flour' is now a placed kind-flour row (FAO 2019 Table 1 Group 1 p.11, flour from corn), so one more row left this filter: 134 -> 133
-    assert len(ROWS) == 133
+    # UPDATED (fat-terms-1, owner instruction 2026-12-10): 'milk fat' is now a placed kind-culinary row (FAO 2019 Table 1 Group 2 p.11, class-instance), so one more row left this filter: 133 -> 132
+    assert len(ROWS) == 132
     for r in ROWS:
         assert r["source"].startswith("PROVISIONAL") and "UNPLACED (recognition only, no group effect)" in r["source"] and "abstention reason: no source places" in r["source"]
         assert re.search(r"Wikidata Q\d+ ", r["source"])
