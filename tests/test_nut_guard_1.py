@@ -22,8 +22,9 @@ def test_synthetic_all_27_nut_seed_rows_are_covered():
     # UPDATED (Dec 3 engine/c1: desiccated coconut added as a 28th nut_seed row, FDC SR 170170)
     # clause-named-24 adds hemp seed and hemp seeds; nalt-names-7/11 add separately sourced plain peanut and shea nuts to every existing nut-condition guard.
     # UPDATED (label-terms-m7, owner-approved placement batch 2026-12-07): bare coconut added as a 29th nut_seed row (FDC SR 170169).
+    # UPDATED (nalt-names-fox-1, owner-supplied NALT 342470 quote): fox nut added as a 30th nut_seed row (PROVISIONAL, class-instance); foxnut and gorgon nut are synonyms of it, not rows.
     assert "peanut" in ROWS
-    assert len(ROWS) == 29 and {"almonds", "pumpkin seeds", "flax seeds", "walnuts", "cashew nuts", "shea nuts"} <= set(ROWS)
+    assert len(ROWS) == 30 and "fox nut" in ROWS and {"almonds", "pumpkin seeds", "flax seeds", "walnuts", "cashew nuts", "shea nuts"} <= set(ROWS)
 
 
 @pytest.mark.parametrize("t", ROWS)

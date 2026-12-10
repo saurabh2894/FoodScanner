@@ -40,7 +40,10 @@ def test_markers_and_salt_still_win():
 
 
 def test_no_unverified_alias():
-    assert lookup("makhana") is None and lookup("fox nuts") is None and lookup("hempseed") is None
+    # UPDATED (nalt-names-fox-1, owner-supplied NALT 342470 quote): "fox nuts" is no longer unrecognised. The NALT-named row "fox nut" now exists and the engine's
+    # ordinary singular-form step reads the plural onto it; no alias was added for it. "makhana" is NOT on the NALT page, so it and hempseed stay unrecognised.
+    assert lookup("makhana") is None and lookup("hempseed") is None
+    assert lookup("fox nuts") is lookup("fox nut") and lookup("fox nut")["kind"] == "nut_seed"
 
 
 @pytest.mark.parametrize("term", ["pasta", "couscous", "polenta", "rye"])
