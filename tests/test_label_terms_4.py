@@ -15,7 +15,8 @@ RES = Path(__file__).resolve().parents[1] / "src" / "foodscan" / "resources"
 # UPDATED (label-terms-m7, owner-approved placement batch 2026-12-07): "palmolein oil" left this list; it is now an alias of the placed palmolein row (Group 2 oils).
 # UPDATED (owner decision 2026-12-07, label-terms-m8): milk solids is a Group 1 whole-food row now, so it
 # leaves this list.
-@pytest.mark.parametrize("term", ["mixed spices", "malted barley flour", "sooji", "creatine monohydrate"])
+# UPDATED (recognition-gaps-3): "mixed spices" left this list; it is now a naming form of the placed row "spices" (synonyms.csv) and follows it (see tests/test_recognition_gaps_3.py).
+@pytest.mark.parametrize("term", ["malted barley flour", "sooji", "creatine monohydrate"])
 def test_synthetic_a_listed_term_is_recognised_by_name_and_abstains(term):
     a = analyse_text(f"Ingredients: rice, {term}.", source="text")
     assert a.group is None and term in " ".join(a.unplaced).lower() and not a.unassessed
