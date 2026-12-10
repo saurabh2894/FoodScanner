@@ -161,6 +161,17 @@ def _is_product_form_name(flat: str) -> bool:
     return bool(flat) and all(w in _PRODUCT_FORM_WORDS for w in flat.split())
 
 
+# Collective label terms (unplaced rows: they name a family, not one food). With a bracketed list ("Condiments (Salt, Red Chilli)", "Seeds (Sesame, Flax)") the head
+# is a group name and the contents are judged separately, exactly as before the row existed; the row only makes a bare "Condiments" recognised.
+_COLLECTIVE_TERMS = frozenset({"milk products", "condiments", "seeds", "whole grains"})
+
+
+def is_group_head(flat: str) -> bool:
+    """True for a head that names a group whose bracket list is judged by its contents: a product-form name (seasoning, sauce, ...) or a collective term (condiments, seeds, ...)."""
+    flat = re.sub(r"\s*\(\s*\d+(?:\.\d+)?\s*%\s*\)\s*$", "", flat)           # "Whole Grains (34%) (Rolled Oats, ...)": the quantity is not part of the name
+    return _is_product_form_name(flat) or flat in _COLLECTIVE_TERMS
+
+
 def _label_info(seg: str) -> tuple[str, int, bool] | None:
     """If `seg` starts with a section label: (label, offset where the content starts, strip_label).
 
