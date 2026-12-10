@@ -41,6 +41,10 @@ def test_canonical_names_remain_idempotent():
   if t=='palmolein oil':
    assert normalise_ingredient(t).name=='palmolein'
    continue
+  if t=='mixed spices':
+   # UPDATED (recognition-gaps-3): the ODbL recognition row "mixed spices" is now shadowed by the mixed spices -> spices synonym, so its own name normalises to spices by design
+   assert normalise_ingredient(t).name=='spices'
+   continue
   if t=='black cardamom':
    # same batch: shadowed by the black cardamom -> big cardamom alias
    assert normalise_ingredient(t).name=='big cardamom'

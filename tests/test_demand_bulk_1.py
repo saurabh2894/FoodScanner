@@ -150,6 +150,17 @@ def test_synthetic_negative_no_parked_label_bound_or_marker_proposal_term_is_rec
         from foodscan.classify import lookup
         assert lookup(normalise_ingredient(d["term"]).name)["kind"] == "unplaced", d["term"]
         return
+    if d["term"] == "compounded asafoetida" and rec(d["term"]):
+        # UPDATED (recognition-gaps-3, coverage scan 31 labels): recognised ONLY as the unplaced recognition row with its abstention reason (no group effect)
+        from foodscan.classify import lookup
+        row = lookup(normalise_ingredient(d["term"]).name)
+        assert row["kind"] == "unplaced" and "abstention reason" in row["source"], d["term"]
+        return
+    if d["term"] == "mixed spices powder" and rec(d["term"]):
+        # UPDATED (recognition-gaps-3): "mixed spices" is now a naming form of the placed row "spices"; the descriptor "powder" strips as for "spices powder" (which already follows spices), so this term is recognised only as that row
+        from foodscan.classify import lookup
+        assert lookup(normalise_ingredient(d["term"]).name)["kind"] == "herb_spice", d["term"]
+        return
     if rec(d["term"]):
         # UPDATED (label-terms-g1, owner/main 2026-12-05: name the top unrecognised label terms): recognised ONLY as the unplaced kind from the label-terms-g1 batch (open Wikidata identity, no group effect)
         from foodscan.classify import lookup
