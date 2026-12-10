@@ -4,7 +4,9 @@
  2. a row marked PROVISIONAL carries a real source note: at least four words beyond the word PROVISIONAL. "source missing" is the repo's honest state for a row whose source
     has not been found, so those words are allowed as long as the note says what is missing;
  3. every markers.csv row names a marker class from the known set and cites a research class: a research/NN file, a named external reference (FAO 2019, Fardet),
-    or a parenthesised local decision tag of the form (name-NN), e.g. (beetroot-24)."""
+    or a parenthesised local decision tag of the form (name-NN), e.g. (beetroot-24);
+ 4. every lexicon.csv row placed in a group (any kind except unplaced and neutral) carries a placement clause in its source note (a "Group N" statement, a
+    "Table 1" / "Table 3" reference or the word "clause"), and every unplaced row carries an abstention reason ("abstention reason")."""
 from __future__ import annotations
 
 import re
@@ -48,3 +50,14 @@ def test_provisional_rows_carry_a_source_note():
 def test_every_marker_row_cites_a_research_class():
     bad = [r["term"] for r in load_table("markers.csv") if r["marker_class"] not in KNOWN_MARKER_CLASSES or not RESEARCH_CITATION.search(r["source"])]
     assert bad == [], f"markers.csv rows without a known marker class and a research citation: {bad}"
+
+
+PLACEMENT_CLAUSE = re.compile(r"[Gg]roup\s*[1-4]\b|Table [13]\b|\bclause\b")
+
+
+def test_placed_rows_carry_a_placement_clause_and_unplaced_rows_an_abstention_reason():
+    rows = load_table("lexicon.csv")                                        # includes lexicon_odbl.csv, as the loader reads it
+    no_clause = [r["term"] for r in rows if r["kind"] not in ("unplaced", "neutral") and not PLACEMENT_CLAUSE.search(r["source"])]
+    no_reason = [r["term"] for r in rows if r["kind"] == "unplaced" and "abstention reason" not in r["source"]]
+    assert no_clause == [], f"placed lexicon rows without a placement clause in the source note: {no_clause}"
+    assert no_reason == [], f"unplaced lexicon rows without an abstention reason: {no_reason}"
