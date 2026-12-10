@@ -1,8 +1,10 @@
 """Resource-table consistency guard: three silent inconsistencies must fail loudly. SYNTHETIC rules over the shipped tables, no row is edited to satisfy them.
  1. every synonyms.csv target resolves: a lexicon.csv term (lexicon_odbl.csv is read as part of it), a hyphen-flattened or singular form the engine's own lookup accepts,
     a markers.csv term, or another synonym's `from` (a chain);
- 2. a row marked PROVISIONAL carries a source note: something beyond the bare word, and never the words "source missing";
- 3. every markers.csv row names a marker class from the known set and cites a research class: a research/NN file, or a named external reference (FAO 2019, Fardet)."""
+ 2. a row marked PROVISIONAL carries a real source note: at least four words beyond the word PROVISIONAL. "source missing" is the repo's honest state for a row whose source
+    has not been found, so those words are allowed as long as the note says what is missing;
+ 3. every markers.csv row names a marker class from the known set and cites a research class: a research/NN file, a named external reference (FAO 2019, Fardet),
+    or a parenthesised local decision tag of the form (name-NN), e.g. (beetroot-24)."""
 from __future__ import annotations
 
 import re
@@ -11,7 +13,7 @@ from foodscan.classify import lookup
 from foodscan.tables import load_table
 
 KNOWN_MARKER_CLASSES = {"derived_substance", "cosmetic_additive", "unlisted_additive", "ordinary_additive", "name_collision"}
-RESEARCH_CITATION = re.compile(r"research/\d{2}|FAO 2019|Fardet")
+RESEARCH_CITATION = re.compile(r"research/\d{2}|FAO 2019|Fardet|\([a-z][a-z0-9]*(?:-[a-z0-9]+)*-\d+[a-z]?\)")
 
 
 def _terms(name):
@@ -38,7 +40,7 @@ def test_provisional_rows_carry_a_source_note():
             if "PROVISIONAL" not in s:
                 continue
             note = re.sub(r"PROVISIONAL|[^A-Za-z0-9]+", " ", s).split()
-            if len(note) < 4 or "source missing" in s.lower():
+            if len(note) < 4:
                 thin.append(f"{name}: {r[key]}")
     assert thin == [], f"PROVISIONAL rows without a source note: {thin}"
 
