@@ -21,7 +21,7 @@ def test_synthetic_nine_nalt_rows_each_cites_its_concept_page_and_is_unplaced():
         assert "https://lod.nal.usda.gov/nalt/en/page/" in r["source"]
 
 
-@pytest.mark.parametrize("term", ["cocoa solids", "enzymes", "vitamin d3", "egg whites", "titanium dioxide"])
+@pytest.mark.parametrize("term", ["cocoa solids", "enzymes", "vitamin d3", "egg whites"])  # UPDATED (cosmetic-markers-5): "titanium dioxide" left this list; it is a strong cosmetic_additive marker (research/02 class 2, colourings; inference) and answers Group 4
 def test_synthetic_a_listed_term_is_recognised_by_name_and_abstains(term):
     a = analyse_text(f"Ingredients: rice, {term}.", source="text")
     assert a.group is None and term in " ".join(a.unplaced).lower() and not a.unassessed

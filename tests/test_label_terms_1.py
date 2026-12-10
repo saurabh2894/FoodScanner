@@ -24,7 +24,7 @@ def test_synthetic_the_batch_has_105_wikidata_rows_each_cites_wikidata_and_is_un
         assert re.search(r"Wikidata Q\d+ ", r["source"])
 
 
-@pytest.mark.parametrize("term", ["citric acid", "xanthan gum", "riboflavin", "niacin", "sodium bicarbonate"])
+@pytest.mark.parametrize("term", ["citric acid", "riboflavin", "niacin", "sodium bicarbonate"])  # UPDATED (cosmetic-markers-5): "xanthan gum" left this list; it is a strong cosmetic_additive marker (research/02 class 2, gelling/thickening; inference) and answers Group 4
 def test_synthetic_a_listed_term_alone_is_recognised_by_name_and_abstains(term):
     a = analyse_text(f"Ingredients: {term}.", source="text")
     assert a.group is None and term in " ".join(a.unplaced).lower() and not a.unassessed
