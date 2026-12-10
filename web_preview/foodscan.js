@@ -143,6 +143,7 @@
     const normaliseWs = (text) => text.replace(/\r\n?/g, "\n").split("\n")
       .map((ln) => ln.replace(/[ \t ]+/g, " ").trim()).join("\n").replace(/\n{2,}/g, "\n").trim();
 
+    const isProductFormName = (flat) => flat.length > 0 && flat.split(" ").every((w) => PRODUCT_FORM_WORDS.has(w));   // mirrors parser._is_product_form_name
     function labelInfo(seg) {
       const m = LABEL.exec(seg);
       if (!m) return null;
@@ -150,7 +151,7 @@
       if (DENY.test(label)) return null;
       if (!/^\p{L}/u.test(seg.slice(m[0].length))) return null;
       const flat = flatten(label);
-      if (isRecognised(flat)) return null;
+      if (isRecognised(flat) && !m[4] && !isProductFormName(flat)) return null;   // mirrors parser._label_info: a recognised name still opens a section with a percentage or when every word is a product-form word
       const shown = label + (m[2] ? " " + m[2].trim() : "") + ((m[3] || m[4]) ? " " + (m[3] || m[4]).replace(/\s+/g, "") : "");   // "Sprinkler Mix (Topping)", "Seasoning 12%", "Noodles (88.5%):"
       return { label: shown, off: m[0].length, strip: !CLASS_WORD_RE.test(flat) };
     }
@@ -1157,7 +1158,7 @@
         ing.ins.forEach((u) => { u.section = section; });
         let split = depth < 3 && !isAdditiveAbsenceClaim(raw) && !bracketColonContents(raw).length ? splitCompound(raw) : null;
         if (split && split[1].length === 1 && isColourNote(normaliseIngredient(split[1][0]).text)) split = null;   // "Annatto (colour)": a function note on a named food
-        if (split && !recognisableIng(normaliseIngredient(split[0]))) {
+        if (split && (!recognisableIng(normaliseIngredient(split[0])) || isProductFormName(flatten(split[0])))) {   // mirrors pipeline._expand: a product-form head is judged by its contents
           if (heads) heads.push(split[0]);       // the group name itself is not classified: keep it visible
           const subs = [];
           for (const sub of split[1]) { const [pieces, pairNotes] = splitAmpPair(sub); subs.push(...pieces); if (notes) for (const n of pairNotes) if (!notes.includes(n)) notes.push(n); }

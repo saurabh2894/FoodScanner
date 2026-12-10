@@ -156,6 +156,11 @@ def _lexicon_terms() -> frozenset:
     return frozenset(_flat(r["term"]) for r in load_table("lexicon.csv"))
 
 
+def _is_product_form_name(flat: str) -> bool:
+    """True when every word of the flattened name is a product-form word (seasoning, sauce, mix, ...): a name for a mix whose contents the label may not list."""
+    return bool(flat) and all(w in _PRODUCT_FORM_WORDS for w in flat.split())
+
+
 def _label_info(seg: str) -> tuple[str, int, bool] | None:
     """If `seg` starts with a section label: (label, offset where the content starts, strip_label).
 
@@ -172,7 +177,13 @@ def _label_info(seg: str) -> tuple[str, int, bool] | None:
     if not seg[m.end():m.end() + 1].isalpha():
         return None
     flat = _flat(label)
-    if flat in _lexicon_terms():
+    # A recognised name still opens a section in two cases (any other recognised name, e.g. "Sugar: ...", is not a label):
+    #  1. "Name (number%): contents" is ONE expansion: the name carries a quantity and the text after the colon lists what it contains. Only the bracketed form: a bare
+    #     "Salt 5%: sugar" is not a label (pinned by test_percentage_label_does_not_turn_a_food_into_a_label).
+    #     Without this the contents of "Seasoning (11.5%): Mixed spices (...)" were left as unread text after a full stop.
+    #  2. every word of the name is a product-form word (_PRODUCT_FORM_WORDS: seasoning, sauce, mix, ...): a section header by the evidence recorded at that set
+    #     ("Seasoning:" is a genuine header), not a food that could be one list item. Today only the "seasoning" row qualifies.
+    if flat in _lexicon_terms() and not m.group("pctb") and not _is_product_form_name(flat):
         return None
     shown = label + (" " + m.group("qual").strip() if m.group("qual") else "")                 # "Sprinkler Mix (Topping)"
     pct = m.group("pct") or m.group("pctb")

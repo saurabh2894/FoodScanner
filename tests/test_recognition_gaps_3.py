@@ -58,8 +58,12 @@ def test_unplaced_rows_force_abstention_in_a_list(term):
     assert analyse_text(t).group is None
 
 
-def test_seasoning_is_not_a_row_in_this_change():
-    assert not _rows("lexicon.csv", "seasoning")
+# UPDATED (pct-expansion-1): this pinned "seasoning" as NOT a row, because adding it earlier broke 35 frozen tests (the full-stop guard read "Seasoning (11.5%): ..." as unread
+# text). The parser now keeps a recognised name as a section label when it carries a percentage or is a product-form word (tests/test_pct_expansion_seasoning.py), so the row is
+# added as UNPLACED (recognition only, abstention reason) and never takes the spices row. The pin now asserts that state instead of absence.
+def test_seasoning_is_an_unplaced_row_and_not_the_spices_row():
+    rows = _rows("lexicon.csv", "seasoning")
+    assert len(rows) == 1 and rows[0]["kind"] == "unplaced" and "abstention reason" in rows[0]["source"]
 
 
 def test_plain_asafoetida_still_follows_the_spice_class():
