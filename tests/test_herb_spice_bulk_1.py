@@ -51,7 +51,8 @@ def test_synthetic_same_part_variants_are_synonyms_not_new_rows(variant, base):
 def test_synthetic_different_parts_stay_distinct_and_bare_base_rows_are_not_widened():
     assert normalise_ingredient("coriander leaf").name == "coriander leaf" and normalise_ingredient("coriander seed").name == "coriander seed"
     assert normalise_ingredient("dill weed").name == "dill weed" and normalise_ingredient("dill seed").name == "dill seed"
-    assert lex()["coriander"]["source"].startswith("PROVISIONAL (source-repair-26e") and lex()["dill"]["source"] == "research/02 synthetic example 3"          # untouched
+    assert lex()["coriander"]["source"].startswith("PROVISIONAL (source-repair-26e") and lex()["dill"]["kind"] == "herb_spice" and lex()["dill"]["source"].endswith("Original note kept: research/02 synthetic example 3.")          # placement untouched
+    # UPDATED (unplaced-audit follow-up 2026-12-10): the dill source note gained its placement clause (guard rule 4); the kind and the original note are unchanged, the row is still not widened
     assert "coriander" not in {r["from"] for r in csv.DictReader((RES / "synonyms.csv").open(encoding="utf-8-sig"))}
     assert rec("peppermint") and rec("spearmint") and rec("mint") and "peppermint" not in SYNONYMS
 
