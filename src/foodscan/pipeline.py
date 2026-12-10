@@ -11,7 +11,7 @@ from functools import cache
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from .classify import named_water_unresolved, plain_juice_stated, nested_juice_unresolved, _MILK_TERMS, is_fat_row, lookup as _lookup, lexicon as _lexicon, Driver, _hits_for, classify_ingredients, nested_unplaced, colour_note_only, ingredient_marker_terms, sweetener_foods_only, is_colour_note, is_recognised, marker_terms
+from .classify import named_water_unresolved, plain_juice_stated, nested_juice_unresolved, _MILK_TERMS, is_fat_row, is_source_word_fat_row, lookup as _lookup, lexicon as _lexicon, Driver, _hits_for, classify_ingredients, nested_unplaced, colour_note_only, ingredient_marker_terms, sweetener_foods_only, is_colour_note, is_recognised, marker_terms
 from .normalise import Ingredient, InsUse, normalise_list
 from .ocr import OcrEngine, TesseractOcr
 from .normalise import _ins_reference, is_additive_absence_claim
@@ -212,7 +212,7 @@ def _names_two_oils(parts: list[str]) -> bool:
     first, second = (normalise_list([p])[0] for p in parts)
     if not is_fat_row(_lookup(second.name)) or not _lookup(first.name) or _lookup(first.name)["kind"] == "culinary":
         return False
-    return any(is_fat_row(_lookup(f"{first.name} {w}")) for w in ("oil", "fat"))
+    return any(is_source_word_fat_row(_lookup(f"{first.name} {w}")) for w in ("oil", "fat"))
 
 
 def _collective_phrase_is_a_row(raw: str, parts: list[str]) -> bool:

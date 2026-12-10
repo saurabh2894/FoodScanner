@@ -322,6 +322,15 @@ def is_fat_row(row) -> bool:
     return bool(row) and row["kind"] == "culinary" and (row["term"].split()[-1] in _FAT_LAST_WORDS or row["term"] in _FAT_ROWS)
 
 
+# fat-terms-1: "<word> fat" / "<word> oil" is read as "the source word of a recognised oil or fat" (palm -> palm oil, corn -> corn oil, in a bracket or in "Corn and Canola Oil"). "milk fat" is a Group 2 row,
+# but it must not make the distinct food "milk" a source word: the pinned behaviour of "Ghee (Milk)" (abstains) and of "Milk and Ghee" (two items) is unchanged.
+_NOT_A_SOURCE_WORD_ROWS = frozenset({"milk fat"})
+
+
+def is_source_word_fat_row(row) -> bool:
+    return is_fat_row(row) and row["term"] not in _NOT_A_SOURCE_WORD_ROWS
+
+
 def fat_powder(ing, kind: str) -> bool:
     return kind == "culinary" and is_fat_row(lookup(ing.name)) and _added(ing, _POWDER_WORDS) and not fat_powder_stated(ing)
 
@@ -493,7 +502,7 @@ def fat_bracket_residual(ing) -> list:
         toks = re.findall(r"[a-z]+", p.lower())
         if not toks:
             continue
-        if is_fat_row(head) and any(is_fat_row(lookup(f"{p.lower()} {w}")) for w in ("oil", "fat")):
+        if is_fat_row(head) and any(is_source_word_fat_row(lookup(f"{p.lower()} {w}")) for w in ("oil", "fat")):
             continue                                  # the source word of a recognised oil ('corn' when 'corn oil' is a row), even where the bare word is also a food row
         if head["term"] == "corn starch" and p.lower() in {"corn", "maize"}:
             continue                                  # closed corn/maize starch source identity, USDA NALT29170

@@ -810,7 +810,7 @@
       for (const part of ing.inner.split(/\s*(?:,|;|&|\band\b)\s*/)) {
         const p = part.trim(), toks = p.toLowerCase().match(/[a-z]+/g) || [];
         if (!toks.length) continue;
-        if (isFatRow(head) && ["oil", "fat"].some((w) => isFatRow(lookup(p.toLowerCase() + " " + w)))) continue;
+        if (isFatRow(head) && ["oil", "fat"].some((w) => isSourceWordFatRow(lookup(p.toLowerCase() + " " + w)))) continue;
         if (head.term === "corn starch" && ["corn", "maize"].includes(p.toLowerCase())) continue;
         const row = lookup(p);
         if (row) { if (row.kind !== "culinary") out.push(p); }
@@ -832,6 +832,7 @@
       }
       return out;
     };
+    const isSourceWordFatRow = (row) => isFatRow(row) && row.term !== "milk fat";   // mirrors classify.is_source_word_fat_row
     const fatPowder = (ing, kind) => kind === "culinary" && isFatRow(lookup(ing.name)) && addedIn(ing, POWDER_WORDS) && !fatPowderStated(ing);
     function powderRouted(ing, kind) {
       if (!POWDER_ROUTED.includes(kind)) return false;
@@ -1217,7 +1218,7 @@
       if (parts.length !== 2) return false;
       const first = normaliseIngredient(parts[0]), second = normaliseIngredient(parts[1]);
       if (!isFatRow(lookup(second.name)) || !lookup(first.name) || lookup(first.name).kind === "culinary") return false;
-      return ["oil", "fat"].some((w) => isFatRow(lookup(first.name + " " + w)));
+      return ["oil", "fat"].some((w) => isSourceWordFatRow(lookup(first.name + " " + w)));
     }
     const splitPairs = (raw) => splitPairsEx(raw)[0];
     const unclosedOpeners = (text) => {
