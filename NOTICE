@@ -1,10 +1,15 @@
 foodscan third-party data notices
 
-Open Food Facts (evaluation material only)
+Open Food Facts (label export, taxonomy and NOVA cross-check)
 Contains information from Open Food Facts, which is made available under the Open Database License (ODbL).
 Terms: https://world.openfoodfacts.org/terms-of-use   Licence: https://opendatacommons.org/licenses/odbl/1-0/
 Individual contents: Database Contents License (DbCL). Product images (not stored in this repository): CC BY-SA.
-Where it is stored here: ingredient-text inputs under evaluation/*/inputs/ and their manifests (evaluation/*/manifest.json). It is not used as a source for any vocabulary or resource-table row.
+What is used here:
+- The India-market label export (en.openfoodfacts.org.products.csv.gz, read 2026-12-11) is the source of the INS frequency counts in src/foodscan/resources/ins_map.csv, for example "appears on 210 of 6,732 India-market Open Food Facts labels with an English ingredient text", and of the class majorities that decide the class and the strength of those 26 rows.
+- The same export's NOVA 4 mark on the generic ingredient entry is recorded as a cross-check in ten src/foodscan/resources/markers.csv rows; the owner approved that cross-check on 2026-12-05. The cross-check supplies no placement on its own.
+- Ingredient-text inputs under evaluation/*/inputs/ and their manifests (evaluation/*/manifest.json) are used for evaluation only.
+Attribution: Open Food Facts, https://world.openfoodfacts.org, (c) Open Food Facts contributors.
+Share-alike: the data in this repository that is derived from Open Food Facts (the counts and class figures in ins_map.csv, the rows of lexicon_odbl.csv and the cross-check notes in markers.csv) is offered under the same terms: ODbL 1.0 for the database and DbCL 1.0 for the contents.
 If this repository is ever distributed publicly, the ODbL obligations (attribution, intact notices, share-alike for an adapted database) must be re-checked first.
 
 USDA FoodData Central (CC0 1.0 Universal; public domain)
