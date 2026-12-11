@@ -29,5 +29,6 @@ def test_plain_forms_group_2():
 
 def test_neighbours_unchanged():
     assert res("Pink salt") is None and res("Cassava starch") is None and res("Sago starch") is None
-    for n in ["Himalayan salt", "Kosher salt", "Hemp seed oil", "Pumpkin seed oil"]:
+    # UPDATED (pink-salt-provenance): "Himalayan salt" left this list: the himalayan-salt family (himalayan pink salt, himalayan salt, pink himalayan salt) is now placed Group 2 as one family, same class-instance evidence; pinned in tests/test_glucose_pink_salt.py.
+    for n in ["Kosher salt", "Hemp seed oil", "Pumpkin seed oil"]:
         assert res(n) is None, n  # withdrawn: no admissible identity source

@@ -24,10 +24,14 @@ def test_synthetic_a_listed_term_is_recognised_by_name_and_abstains(term):
 
 def test_the_odbl_file_is_separate_and_every_row_names_its_source_and_the_licence():
     rows = list(csv.DictReader((RES / "lexicon_odbl.csv").open(encoding="utf-8", newline="")))
-    assert len(rows) >= 82 and all(r["kind"] == "unplaced" for r in rows)
+    # UPDATED (pink-salt-provenance, follow-up): three himalayan-salt family rows are same-kind (culinary) naming records here, because this file is read after
+    # lexicon.csv and an unplaced row would override the placed row there. The MIT lexicon.csv carries no OFF text; everything else here stays unplaced.
+    family = {"himalayan pink salt", "himalayan salt", "pink himalayan salt"}
+    assert len(rows) >= 82 and all(r["kind"] == "unplaced" for r in rows if r["term"] not in family)
+    assert all(r["kind"] == "culinary" for r in rows if r["term"] in family)
     assert all("ODbL 1.0" in r["source"] and "Open Food Facts" in r["source"] for r in rows)
     main = {r["term"] for r in csv.DictReader((RES / "lexicon.csv").open(encoding="utf-8", newline=""))}
-    assert not main & {r["term"] for r in rows}
+    assert not main & {r["term"] for r in rows if r["term"] not in family}   # UPDATED (pink-salt-provenance): the family terms appear in both files by design
     assert {r["term"] for r in rows} <= {r["term"] for r in load_table("lexicon.csv")}
 
 
@@ -53,7 +57,8 @@ def test_synthetic_html_entities_are_decoded_before_parsing():
 
 
 # UPDATED (group2-glucose-salt): "himalayan pink salt" is now a placed culinary row (Group 2, class-instance of salt); probe moved to the still-unplaced sibling "himalayan salt".
-@pytest.mark.parametrize("term", ["himalayan salt", "amchur", "enriched wheat flour"])
+# UPDATED (pink-salt-provenance): the whole himalayan-salt family is placed now; the probe moves to the still-unplaced OFF row "sugar syrup".
+@pytest.mark.parametrize("term", ["sugar syrup", "amchur", "enriched wheat flour"])
 def test_synthetic_k1_probe_terms_are_recognised_by_name_and_abstain(term):
     a = analyse_text(f"Ingredients: rice, {term}.", source="text")
     assert a.group is None and term in " ".join(a.unplaced).lower() and not a.unassessed
