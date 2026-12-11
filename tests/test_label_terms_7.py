@@ -33,10 +33,11 @@ def test_synthetic_a_listed_term_is_recognised_by_name_and_abstains(term):
 def test_every_m3_row_is_unplaced_and_names_its_open_source():
     odbl = {r["term"]: r for r in csv.DictReader((RES / "lexicon_odbl.csv").open(encoding="utf-8", newline=""))}
     # UPDATED (group2-glucose-salt): the 'himalayan pink salt' ODbL row is removed (now a placed culinary row in lexicon.csv), so it leaves this list and the file holds 212 rows.
-    # UPDATED (pink-salt-provenance): 'himalayan salt' and 'pink himalayan salt' moved the same way, so the file holds 210 rows.
+    # UPDATED (pink-salt-provenance): 'himalayan salt' and 'pink himalayan salt' moved the same way, so the file held 210 rows.
+    # UPDATED (pink-salt-provenance, follow-up): the OFF naming records of the three family terms are back in this file as same-kind (culinary) rows so the MIT lexicon.csv carries no OFF text; 213 rows.
     assert all(odbl[t]["kind"] == "unplaced" and "ODbL 1.0" in odbl[t]["source"] for t in OFF if t not in FAMILY)
     # UPDATED (owner decision 2026-12-07, label-terms-m8): the 'milk solids' row moved into lexicon.csv as a
     # PROVISIONAL Group 1 whole-food row, so the ODbL file holds 214 rows.
     # UPDATED (owner decision 2026-12-09, fruit-pulp rule): the 'tomato pulp' ODbL row is removed, because the general
     # "<fruit or vegetable> pulp" rule now recognises it and answers Group 1 through the tomato vegetable row. 213 rows.
-    assert len(odbl) == 210
+    assert len(odbl) == 213
