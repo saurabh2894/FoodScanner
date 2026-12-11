@@ -74,6 +74,10 @@ def test_synthetic_negative_no_parked_label_bound_or_marker_proposal_term_is_rec
         # added water, and 'spices and condiments' is a Group 1 whole-food row (PROVISIONAL); these PARK
         # dispositions in the decisions json are historical. The new pins live in tests/test_held_sources_1.py.
         return
+    if d["term"] == "himalayan pink salt":
+        # UPDATED (group2-glucose-salt): the PARK disposition is historical; the term is now a PROVISIONAL culinary row
+        # (Group 2, class-instance of salt). Pinned in tests/test_glucose_pink_salt.py.
+        return
     if d["term"] == "carbonated water":
         from foodscan.classify import lookup
         assert lookup(d["term"])["kind"] == "named_water"

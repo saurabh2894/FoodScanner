@@ -52,7 +52,8 @@ def test_synthetic_html_entities_are_decoded_before_parsing():
     assert all("&quot" not in i and "&amp" not in i for i in a.ingredients) and "milk & cream" in a.ingredients
 
 
-@pytest.mark.parametrize("term", ["himalayan pink salt", "amchur", "enriched wheat flour"])
+# UPDATED (group2-glucose-salt): "himalayan pink salt" is now a placed culinary row (Group 2, class-instance of salt); probe moved to the still-unplaced sibling "himalayan salt".
+@pytest.mark.parametrize("term", ["himalayan salt", "amchur", "enriched wheat flour"])
 def test_synthetic_k1_probe_terms_are_recognised_by_name_and_abstain(term):
     a = analyse_text(f"Ingredients: rice, {term}.", source="text")
     assert a.group is None and term in " ".join(a.unplaced).lower() and not a.unassessed
