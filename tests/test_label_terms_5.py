@@ -18,12 +18,16 @@ OFF = ['arabica coffee', 'barley flakes', 'cane jaggery', 'cardamom seeds', 'cas
 # and 'steviol glycoside' is now a strong marker row (singular of the existing steviol glycosides row). The cases stay in the list; their expectation moved.
 AUDIT_PLACED = {"broken wheat", "flattened rice", "star aniseed"}
 AUDIT_MARKER = {"steviol glycoside"}
+# UPDATED (pink-salt-provenance): the himalayan-salt family moved from lexicon_odbl.csv to placed culinary rows in lexicon.csv (Group 2, class-instance of salt).
+SALT_FAMILY = {"himalayan salt", "pink himalayan salt"}
 
 
 @pytest.mark.parametrize("term", WD + OFF)
 def test_synthetic_a_listed_term_is_recognised_by_name_and_abstains(term):
     a = analyse_text(f"Ingredients: rice, {term}.", source="text")
-    if term in AUDIT_PLACED:
+    if term in SALT_FAMILY:
+        assert a.group == 3 and term not in " ".join(a.unplaced).lower() and not a.unassessed
+    elif term in AUDIT_PLACED:
         assert term not in " ".join(a.unplaced).lower() and not a.unassessed
     elif term in AUDIT_MARKER:
         assert a.group == 4 and not a.unassessed
@@ -36,5 +40,5 @@ def test_every_m1_row_is_unplaced_and_names_its_open_source():
     odbl = {r["term"]: r for r in csv.DictReader((RES / "lexicon_odbl.csv").open(encoding="utf-8", newline=""))}
     # UPDATED (unplaced-audit 2026-12-10): the three placed rows keep their Wikidata identity citation but are no longer kind unplaced
     assert all((main[t]["kind"] == "unplaced" or t in AUDIT_PLACED) and "Wikidata" in main[t]["source"] and "CC0" in main[t]["source"] for t in WD)
-    assert all(odbl[t]["kind"] == "unplaced" and "ODbL 1.0" in odbl[t]["source"] for t in OFF)
+    assert all(odbl[t]["kind"] == "unplaced" and "ODbL 1.0" in odbl[t]["source"] for t in OFF if t not in SALT_FAMILY)
     assert len(odbl) >= 111
