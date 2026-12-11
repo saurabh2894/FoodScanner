@@ -65,7 +65,9 @@ def test_pectin_declared_as_gelling_agent_not_cosmetic():
 
 
 def test_other_gelling_agent_is_cosmetic_strong():
-    assert cls("Ingredients: Mango, sugar, gelling agent (INS 407).").group == 4
+    # UPDATED (ins-coverage-1): INS 407 is now a mapped code (carrageenan, class stabiliser; thickener), so "gelling agent (INS 407)" is a flagged class mismatch and abstains by design. The probe code moved to
+    # INS 410, which is still unmapped, so this test keeps checking what it always checked: the class word "gelling agent" alone is a strong marker.
+    assert cls("Ingredients: Mango, sugar, gelling agent (INS 410).").group == 4
 
 
 def test_raising_agents_only_uncertain():
