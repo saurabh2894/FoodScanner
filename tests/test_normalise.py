@@ -27,8 +27,9 @@ def test_mapped_ins_records_name_and_source():
 
 def test_unmapped_ins_has_no_name_and_no_invented_source():
     # UPDATED (ins-coverage-1): INS 202 is now a mapped code (potassium sorbate), so the unmapped probe moved to INS 508 (still unmapped; display name only in ins_names.csv).
-    (use,) = normalise_ingredient("Preservative (INS 508)").ins
-    assert use.code == "508" and use.name is None and use.source is None
+    # UPDATED (ins-coverage-2): INS 508 is now a mapped code (potassium chloride); the unmapped probe moved to INS 501(i) (display name only in ins_names.csv).
+    (use,) = normalise_ingredient("Preservative (INS 501(i))").ins
+    assert use.code == "501(i)" and use.name is None and use.source is None
 
 
 def test_user_approved_ins_entries_carry_their_source():
