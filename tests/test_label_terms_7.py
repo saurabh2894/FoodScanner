@@ -31,9 +31,10 @@ def test_synthetic_a_listed_term_is_recognised_by_name_and_abstains(term):
 
 def test_every_m3_row_is_unplaced_and_names_its_open_source():
     odbl = {r["term"]: r for r in csv.DictReader((RES / "lexicon_odbl.csv").open(encoding="utf-8", newline=""))}
-    assert all(odbl[t]["kind"] == "unplaced" and "ODbL 1.0" in odbl[t]["source"] for t in OFF)
+    # UPDATED (group2-glucose-salt): the 'himalayan pink salt' ODbL row is removed (now a placed culinary row in lexicon.csv), so it leaves this list and the file holds 212 rows.
+    assert all(odbl[t]["kind"] == "unplaced" and "ODbL 1.0" in odbl[t]["source"] for t in OFF if t != "himalayan pink salt")
     # UPDATED (owner decision 2026-12-07, label-terms-m8): the 'milk solids' row moved into lexicon.csv as a
     # PROVISIONAL Group 1 whole-food row, so the ODbL file holds 214 rows.
     # UPDATED (owner decision 2026-12-09, fruit-pulp rule): the 'tomato pulp' ODbL row is removed, because the general
     # "<fruit or vegetable> pulp" rule now recognises it and answers Group 1 through the tomato vegetable row. 213 rows.
-    assert len(odbl) == 213
+    assert len(odbl) == 212

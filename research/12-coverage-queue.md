@@ -66,7 +66,7 @@ HANDLED 19, NAMED 3, NOT NAMED 26, EXCLUDE 12 (of 60).
 | 43 | whey powder | 52 | unplaced | HANDLED | `markers.csv:39` (derived_substance) |
 | 44 | yeast extract powder | 52 | unplaced | NOT NAMED | resolves to `yeast extract` (unplaced) by descriptor |
 | 45 | glucose | 50 | unplaced | NOT NAMED | `lexicon.csv:911` (unplaced); research/02:47 names dextrose and glucose-fructose syrup, not plain glucose; their equivalence is not read from a source |
-| 46 | himalayan pink salt | 46 | unplaced | NOT NAMED | `lexicon_odbl.csv:4` (unplaced, identity only); that it is a salt variety is not read from a source |
+| 46 | himalayan pink salt | 46 | culinary (group2-glucose-salt) | CLASS-INSTANCE | `lexicon_odbl.csv:4` (unplaced, identity only); that it is a salt variety is not read from a source |
 | 47 | caffeine mg g | 44 | unplaced | EXCLUDE | composition fragment (caffeine mg/g), not an ingredient; plain `caffeine` is `lexicon.csv:1022` (unplaced) |
 | 48 | potassium chloride | 44 | unplaced | NOT NAMED | `lexicon.csv:951` (unplaced); research/04:82 gives its INS 508 function only, not a class 2 membership |
 | 49 | sodium benzoate | 43 | unplaced | NOT NAMED | `lexicon.csv:952` (unplaced); a preservative, outside class 2 |
