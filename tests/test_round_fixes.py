@@ -212,7 +212,9 @@ def test_no_flag_without_a_name_tie_and_no_digit_similarity_guessing():
 def test_display_names_say_recognised_code_no_rule_and_stay_unknown_for_classification():
     r = t("Ingredients: Rice, Acidity Regulators (INS330, INS296, INS334), Rosemary Extract (INS 392), Potassium Chloride (INS 508), salt, INS 382.")
     by = {u.code: u for u in r.ins_mappings}
-    for c, name in (("296", "DL-Malic acid"), ("330", "Citric acid"), ("334", "L(+)-Tartaric acid"), ("392", "Rosemary extract"), ("508", "Potassium chloride")):
+    # UPDATED (ins-coverage-1): 296 and 330 are now mapped codes (ins_map.csv), so they leave this display-only check; they keep their ins_names.csv rows (asserted below), which the mapped row now shadows.
+    assert by["296"].name == "malic acid" and by["330"].name == "citric acid"
+    for c, name in (("334", "L(+)-Tartaric acid"), ("392", "Rosemary extract"), ("508", "Potassium chloride")):
         assert by[c].name is None and by[c].strength is None and by[c].ref_name == name and by[c].ref_url, c      # name and URL only, no rule
     assert by["382"].ref_name is None                                           # identity not sourced: no metadata
     rows = {x["ins"]: x["source"] for x in load_table("ins_names.csv")}

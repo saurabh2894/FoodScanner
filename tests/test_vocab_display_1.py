@@ -38,9 +38,10 @@ def test_package_2_ins_display_names():
         assert "Display name only: no rule, no group effect" in source
 
     # Test that display names appear on unmapped codes without altering group
-    a = analyse_text("Ingredients: Rice, Preservative (INS 202), salt.", source="text")
-    u = next(x for x in a.ins_mappings if x.code == "202")
-    assert u.ref_name == "Potassium Sorbate"
+    # UPDATED (ins-coverage-1): INS 202 is now a mapped code, so the display-only probe moved to INS 508 (Potassium chloride in ins_names.csv, still unmapped).
+    a = analyse_text("Ingredients: Rice, Preservative (INS 508), salt.", source="text")
+    u = next(x for x in a.ins_mappings if x.code == "508")
+    assert u.ref_name == "Potassium chloride"
     assert u.name is None  # no marker decision row
 
 

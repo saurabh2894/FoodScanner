@@ -46,7 +46,8 @@ def test_preservative_and_antioxidant_get_the_role_scoped_no_marker_wording_with
 
 def test_unsupported_classes_never_get_the_no_marker_wording():
     for cls in ["Acidity Regulator", "Stabilizer", "Anticaking Agent", "Raising Agent", "Salt substitute"]:
-        u = a(f"Ingredients: Water, {cls} (INS 330).").ins_mappings[0]
+        # UPDATED (ins-coverage-1): the probe code moved from INS 330 (now mapped as an acidity regulator, so declared classes would be checked against it) to INS 508, which stays unmapped.
+        u = a(f"Ingredients: Water, {cls} (INS 508).").ins_mappings[0]
         assert u.declared_roles, cls
         assert not any("no Group 4 marker detected" in n for n in u.role_notes), cls
         assert any("not named in the NOVA source read" in n for n in u.role_notes), cls
