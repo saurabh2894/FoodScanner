@@ -39,9 +39,10 @@ def test_package_2_ins_display_names():
 
     # Test that display names appear on unmapped codes without altering group
     # UPDATED (ins-coverage-1): INS 202 is now a mapped code, so the display-only probe moved to INS 508 (Potassium chloride in ins_names.csv, still unmapped).
-    a = analyse_text("Ingredients: Rice, Preservative (INS 508), salt.", source="text")
-    u = next(x for x in a.ins_mappings if x.code == "508")
-    assert u.ref_name == "Potassium chloride"
+    # UPDATED (ins-coverage-2): INS 508 is now mapped (potassium chloride), so the display-only probe moved to INS 501(i) (Potassium Carbonate, still unmapped).
+    a = analyse_text("Ingredients: Rice, Preservative (INS 501(i)), salt.", source="text")
+    u = next(x for x in a.ins_mappings if x.code == "501(i)")
+    assert u.ref_name == "Potassium Carbonate"
     assert u.name is None  # no marker decision row
 
 

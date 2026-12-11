@@ -83,7 +83,8 @@ def test_temp_file_deleted(tmp_path):
 def test_additive_codes_are_grouped_with_plain_effect_labels(monkeypatch):
     # UPDATED (pr5): the Codex-derived bulk table was deleted (not open source); the shipped ins_names.csv supplies the display names.
     # UPDATED (ins-coverage-1): INS 330 and 296 are now mapped codes (ins_map.csv), so the two "no rule yet" probes moved to INS 334 and INS 508 (both still unmapped, display names in ins_names.csv).
-    text = "Ingredients: Rice, Acidity Regulators(INS334, INS508), colour (INS 102), preservative (INS 211), salt."
+    # UPDATED (ins-coverage-2): INS 508 is now a mapped code, so the second "no rule yet" probe moved to INS 501(i) (still unmapped, display name in ins_names.csv).
+    text = "Ingredients: Rice, Acidity Regulators(INS334, INS501(i)), colour (INS 102), preservative (INS 211), salt."
     html = post(create_app(FakeOcr(text)).test_client()).get_data(as_text=True)
     assert "Additive codes" in html and "4 found: 2 with a usable decision rule, 2 without." in html
     assert "Acidity Regulators" in html and "Ultra-processing marker" in html

@@ -30,9 +30,10 @@ def test_same_code_two_labels_two_declared_classes():
 
 
 def test_codes_whose_label_declares_no_class_stay_bare():
-    u = use("Ingredients: Rice, salt, Potassium chloride (INS 508).", "508")
+    # UPDATED (ins-coverage-2): INS 508 is now a mapped code (potassium chloride); the unmapped probe moved to INS 501(i).
+    u = use("Ingredients: Rice, salt, Potassium carbonate (INS 501(i)).", "501(i)")
     assert u.declared is None and u.declared_roles == () and u.role_notes == [] and u.role_label is None
-    assert u.ref_name == "Potassium chloride"          # name from the JECFA page, effect unknown
+    assert u.ref_name == "Potassium Carbonate"          # name from the JECFA page, effect unknown
 
 
 def test_preservative_and_antioxidant_get_the_role_scoped_no_marker_wording_with_source():
@@ -47,7 +48,8 @@ def test_preservative_and_antioxidant_get_the_role_scoped_no_marker_wording_with
 def test_unsupported_classes_never_get_the_no_marker_wording():
     for cls in ["Acidity Regulator", "Stabilizer", "Anticaking Agent", "Raising Agent", "Salt substitute"]:
         # UPDATED (ins-coverage-1): the probe code moved from INS 330 (now mapped as an acidity regulator, so declared classes would be checked against it) to INS 508, which stays unmapped.
-        u = a(f"Ingredients: Water, {cls} (INS 508).").ins_mappings[0]
+        # UPDATED (ins-coverage-2): probe code moved again, INS 508 -> INS 501(i) (508 is now mapped).
+        u = a(f"Ingredients: Water, {cls} (INS 501(i)).").ins_mappings[0]
         assert u.declared_roles, cls
         assert not any("no Group 4 marker detected" in n for n in u.role_notes), cls
         assert any("not named in the NOVA source read" in n for n in u.role_notes), cls
@@ -78,7 +80,7 @@ def test_filler_words_around_the_class_do_not_hide_it():
 @pytest.mark.parametrize("text", [
     "Ingredients: Water, Sugar, Acidity Regulator (INS 330), Preservative (INS 211).",
     "Ingredients: Rice, salt, Thickeners (INS 508).",
-    "Ingredients: Rice, salt, Salt substitute (INS 508).",
+    "Ingredients: Rice, salt, Salt substitute (INS 501(i)).",   # UPDATED (ins-coverage-2): 508 is now mapped; probe moved to 501(i)
     "Ingredients: Milk, Emulsifier & Stabilizers [INS 471, INS 407, INS 412].",
     "Ingredients: Potato, oil, salt, Antioxidant (INS 392), Acidity Regulator (INS 330).",
     "Ingredients: Water, Sugar, Colour (INS 150d), Flavour.",
