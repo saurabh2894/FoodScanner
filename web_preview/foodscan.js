@@ -463,8 +463,11 @@
       // fruit-pulp-rule (2026-12-09): "<fruit or vegetable> pulp" is the crushed food itself. Mirrors classify.lookup.
       if (name.endsWith(" pulp")) {
         const head = name.slice(0, -5).trim();
-        if (head) {
-          const row = has(lexicon, head) ? lexicon[head] : (has(lexIndex, singularPhrase(head)) ? lexIndex[singularPhrase(head)] : null);
+        // coverage-queue-2: read the head with and without descriptor words, so "raw mango pulp" matches "mango pulp". Mirrors classify.lookup.
+        const heads = [head, head.split(" ").filter((t) => t && !descriptors.has(t)).join(" ")];
+        for (const h of heads) {
+          if (!h) continue;
+          const row = has(lexicon, h) ? lexicon[h] : (has(lexIndex, singularPhrase(h)) ? lexIndex[singularPhrase(h)] : null);
           if (row && (row.kind === "fruit" || row.kind === "vegetable")) return row;
         }
       }
