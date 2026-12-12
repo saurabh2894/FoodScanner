@@ -15,6 +15,12 @@ If this repository is ever distributed publicly, the ODbL obligations (attributi
 USDA FoodData Central (CC0 1.0 Universal; public domain)
 Names in staged vocabulary batches come from USDA FoodData Central (https://fdc.nal.usda.gov/); listing it as the source is requested and done in each row's `source` column.
 
+Louzada and Gabe 2025 (CC BY 4.0)
+Louzada MLDC, Gabe KT. "Nova food classification system: a contribution from Brazilian epidemiology". Revista Brasileira de Epidemiologia 2025;28:e250027. DOI 10.1590/1980-549720250027. https://www.scielo.br/j/rbepid/a/YMWL7H4pxvswkJSsb8qYtGQ/?lang=en
+Licence: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/ . The publisher page states: "This is an open article distributed under the CC-BY 4.0 license, which allows copying and redistribution of the material in any format and for any purpose as long as the original authorship and publication credits are maintained."
+Where it is used here: the Group 2 example list in Chart 1 of that article names vinegar, and that sentence is quoted in the `vinegar` row of src/foodscan/resources/lexicon.csv. The article is an open reproduction of the NOVA group definitions. Changes made: one sentence quoted; no other text copied.
+Attribution: (c) 2025 Louzada MLDC, Gabe KT. Article distributed under CC BY 4.0.
+
 FAO report (cited, not redistributed)
 Monteiro et al. 2019, Ultra-processed foods, diet quality, and health using the NOVA classification system, FAO: https://www.fao.org/3/ca5644en/ca5644en.pdf
 
