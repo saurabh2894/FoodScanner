@@ -223,12 +223,21 @@ def _collective_phrase_is_a_row(raw: str, parts: list[str]) -> bool:
     return normalise_list([raw])[0].name in _lexicon()
 
 
+# coverage-queue-1: "Spices condiments (Turmeric, Cumin)" is the connector-less spelling of "Spices and condiments (...)" (alias in synonyms.csv). The and-form is split by the pair rule into
+# "Spices" and "condiments (...)"; this pattern makes the alias spelling take the same route when a bracket follows. Without a bracket the alias row applies as before.
+_SPICES_CONDIMENTS_BRACKET = re.compile(r"\s*(spices)\s+(condiments)(\s*[(\[{].*)", re.IGNORECASE | re.DOTALL)
+
+
 def _split_pairs_ex(raw: str) -> tuple[list[str], int]:
     """"emulsifier [472e] and flour treatment agent [1101(ii)]" -> two items, but only when EVERY side is a recognisable
     ingredient, so "Spices and Condiments" or "Natural and Nature Identical Flavours" stay whole. One shared trailing code list
     keeps the item whole (see _shared_code_list). Also returns how many words were the joiners ("and"), so the completeness
     accounting counts only those as removed."""
     parts, connectors = split_top_level_and_ex(raw)
+    if len(parts) == 1:
+        m = _SPICES_CONDIMENTS_BRACKET.match(raw)               # coverage-queue-1: the connector-less spelling reads like "Spices and condiments (...)": two items, no connector word to count
+        if m:
+            parts, connectors = [m.group(1), m.group(2) + m.group(3)], []
     if len(parts) > 1 and _collective_phrase_is_a_row(raw, parts):
         return [raw], 0
     if len(parts) > 1 and not _shared_code_list(parts) and all(_recognisable(normalise_list([p])[0]) or _ends_in_code_bracket(p) for p in parts):

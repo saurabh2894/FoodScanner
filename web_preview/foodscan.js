@@ -1207,8 +1207,13 @@
       return false;
     }
     function collectivePhraseIsARow(raw, parts) { return parts.some((p) => COLLECTIVE_TERMS.has(flatten(p))) && Object.prototype.hasOwnProperty.call(lexicon, normaliseIngredient(raw).name); }   // mirrors pipeline._collective_phrase_is_a_row
+    const SPICES_CONDIMENTS_BRACKET = /^\s*(spices)\s+(condiments)(\s*[(\[{][\s\S]*)$/i;   // mirrors pipeline._SPICES_CONDIMENTS_BRACKET (coverage-queue-1)
     function splitPairsEx(raw) {
-      const [parts, connectors] = splitTopLevelAndEx(raw);
+      let [parts, connectors] = splitTopLevelAndEx(raw);
+      if (parts.length === 1) {   // mirrors pipeline._split_pairs_ex: the connector-less spelling takes the same route as "Spices and condiments (...)"
+        const m = SPICES_CONDIMENTS_BRACKET.exec(raw);
+        if (m) { parts = [m[1], m[2] + m[3]]; connectors = []; }
+      }
       if (parts.length > 1 && collectivePhraseIsARow(raw, parts)) return [[raw], 0];   // mirrors pipeline._split_pairs_ex: a whole phrase that is itself a vocabulary row stays whole
       if (parts.length > 1 && !sharedCodeList(parts) && parts.every((p) => recognisableIng(normaliseIngredient(p)) || endsInCodeBracket(p)))
         return namesTwoOils(parts) ? [[raw], 0] : [parts, connectors.reduce((n, c) => n + countWords(c), 0)];     // culinary-guard-1: 'Corn and Canola Oil' names two oils, kept whole

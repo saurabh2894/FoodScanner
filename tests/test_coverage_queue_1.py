@@ -42,14 +42,40 @@ def test_alias_behaves_exactly_like_the_and_form_and_the_ampersand_form(items):
     assert got["spices condiments"] == got["spices and condiments"] == got["spices & condiments"]
 
 
-def test_bracketed_form_follows_the_single_herb_spice_item_rule_not_the_pair_split():
-    # Known, inherited divergence (not an alias fault): "Spices and condiments (X)" and "Spices & condiments (X)" are split by the pair rule into "Spices" and
-    # "condiments (X)" (the collective term), while the alias form stays ONE herb_spice item, and a single herb_spice item with a bracket abstains like
-    # "Spices (X)". Fixing it needs a parser change and is out of scope for coverage-queue-1.
-    a, b = run("Rice, Spices condiments (Turmeric, Cumin)"), run("Rice, Spices (Turmeric, Cumin)")
-    assert (a.answered, a.group) == (b.answered, b.group) == (False, None)
-    assert a.ingredients == ["Rice", "Spices condiments (Turmeric, Cumin)"]
-    assert run("Rice, Spices and condiments (Turmeric, Cumin)").ingredients == ["Rice", "Spices", "condiments (Turmeric, Cumin)"]
+# UPDATED (coverage-queue-1, parser change after review): this test first pinned a divergence (the alias form stayed one herb_spice item with a bracket and abstained, while
+# "Spices and condiments (X)" was split by the pair rule). The user asked for the alias spelling to behave the same, so the pair rule now also routes
+# "Spices condiments (X)" into "Spices" + "condiments (X)" (pipeline._SPICES_CONDIMENTS_BRACKET, mirrored in web_preview/foodscan.js).
+BRACKETS = ["(Turmeric, Cumin)", "(Turmeric)", "[Turmeric, Cumin]", "(Turmeric, Cumin) ", "(unknownzz)", "(10%)", "(Turmeric, Cumin), Salt"]
+
+
+@pytest.mark.parametrize("bracket", BRACKETS)
+@pytest.mark.parametrize("lead", ["", "Rice, ", "Salt, ", "Rice, Salt, "])
+def test_bracketed_alias_form_behaves_exactly_like_the_and_form_and_the_ampersand_form(lead, bracket):
+    def whole(name):
+        a = run(f"{lead}{name} {bracket}")
+        c = a.completeness
+        # status, reasons and the unread/unaccounted counts must match; the raw word totals differ only by the connector word "and", which the alias spelling does not contain
+        return (a.answered, a.group, a.reason, [i.lower() for i in a.ingredients], a.unassessed and [u.lower() for u in a.unassessed],
+                c["status"], c["reasons"], c["words"]["not_read"], c["words"]["unaccounted"], c["assessed"])
+    assert whole("Spices condiments") == whole("Spices and condiments") == whole("Spices & condiments")
+
+
+def test_completeness_word_totals_differ_from_the_and_form_only_by_the_connector_word():
+    alias, and_form, amp = (run(f"Rice, {n} (Turmeric, Cumin)").completeness["words"] for n in ("Spices condiments", "Spices and condiments", "Spices & condiments"))
+    assert alias == amp and and_form["region"] == alias["region"] + 1 and and_form["in_list"] == alias["in_list"] + 1
+
+
+def test_bracketed_alias_form_is_split_into_spices_and_the_collective_condiments_item():
+    a = run("Rice, Spices condiments (Turmeric, Cumin)")
+    assert a.ingredients == ["Rice", "Spices", "condiments (Turmeric, Cumin)"] and a.group == 1
+    assert run("Rice, Spices and condiments (Turmeric, Cumin)").ingredients == a.ingredients
+
+
+def test_unbracketed_alias_and_other_spice_phrases_are_not_affected_by_the_split():
+    assert run("Rice, Spices condiments").ingredients == ["Rice", "Spices condiments"]       # no bracket: one item, alias row applies
+    assert run("Rice, Spices (Turmeric, Cumin)").ingredients == ["Rice", "Spices (Turmeric, Cumin)"]
+    assert run("Rice, Spices, condiments (Turmeric)").ingredients == ["Rice", "Spices", "condiments (Turmeric)"]
+    assert run("Rice, Spices condiments extra (Turmeric)").ingredients == ["Rice", "Spices condiments extra (Turmeric)"]
 
 
 def test_spice_only_list_abstains_like_any_lone_spice_and_is_no_longer_unrecognised():
