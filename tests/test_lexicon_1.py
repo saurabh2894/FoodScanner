@@ -95,7 +95,9 @@ def test_explicit_exclusions_and_blocked_items_did_not_get_rows():
 
     # Condition-blocked candidate items
     assert "roasted peanuts" not in rows, "roasted peanuts on b1/N15 has added sugar/salt, must be blocked"
-    assert "corn flakes" not in rows, "corn flakes on dev/F10 does not establish plain status, must be blocked"
+    # UPDATED (coverage-queue-1): the block is lifted for the plain form only. The FAO clause (quoted in the wheat flakes row) names plain corn flakes as minimally
+    # processed; "plain single-grain flake only" is the row's own condition, and sugar, flavour or colour items on the label still decide the result (tests/test_coverage_queue_1.py).
+    assert rows["corn flakes"]["kind"] == "whole_food" and "plain corn flakes" in rows["corn flakes"]["source"]
     assert "cranberry" not in rows, "cranberry on b1/N14 does not establish plain dried status, must be blocked"
 
 

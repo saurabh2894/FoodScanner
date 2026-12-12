@@ -116,6 +116,13 @@ def test_synthetic_negative_no_parked_label_bound_or_marker_proposal_term_is_rec
         from foodscan.classify import lookup
         assert lookup(normalise_ingredient(d["term"]).name)["term"] == "cow milk", d["term"]
         return
+    if d["term"] == "corn flakes":
+        # UPDATED (coverage-queue-1): the PARK is lifted for the plain form only. The FAO clause quoted in the wheat flakes row names plain corn flakes as
+        # minimally processed, so "corn flakes" is a placed whole_food row (plain single-grain flake; sweetened/flavoured/coloured forms are not placed by it).
+        # Pinned in tests/test_coverage_queue_1.py.
+        from foodscan.classify import lookup
+        assert lookup(d["term"])["kind"] == "whole_food"
+        return
     if d["term"] in ("rice flakes", "brown rice flakes", "jowar flakes", "ragi flakes"):
         # general-25a (2026-11-28): the earlier agent-written PARK reason was "this grain is not named" in the flakes clause. The same clause
         # ("grits, flakes or flour from corn, wheat or oats, or cassava") already places flours of other grains as class-instances, and the
