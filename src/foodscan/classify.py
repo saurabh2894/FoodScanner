@@ -162,8 +162,14 @@ def lookup(name: str) -> dict[str, str] | None:
     # powder keep their own rows and rules.
     if name.endswith(" pulp"):
         head = name[:-5].strip()
-        if head:
-            row = lex.get(head) or idx.get(_singular_phrase(head))
+        # coverage-queue-2: the head is read with and without descriptor words, because "raw mango pulp" is the same crushed food as
+        # "mango pulp" and the descriptor route above never reaches this rule (the pulp name is not itself a lexicon term). A descriptor
+        # word carries no processing signal in this engine (descriptors.csv), so it cannot change which food the pulp comes from.
+        stripped = " ".join(t for t in head.split() if t not in _descriptors())
+        for cand in (head, stripped):
+            if not cand:
+                continue
+            row = lex.get(cand) or idx.get(_singular_phrase(cand))
             if row and row.get("kind") in ("fruit", "vegetable"):
                 return row
     return None

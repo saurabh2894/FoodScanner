@@ -1425,6 +1425,11 @@ for _target in (CORPUS, PASTE):
     _target.extend('Ingredients: ' + f + '.' for f in ['Spices condiments', 'Rice, Spices condiments', 'Salt, Spices condiments', 'Rice, Spices condiments (Turmeric, Cumin)', 'Spices condiments (Turmeric)', 'Spices condiments [Turmeric, Cumin]', 'Rice, Spices condiments (unknownzz)', 'Rice, Salt, Spices condiments (10%)', 'Rice, Spices and condiments (Turmeric, Cumin)', 'Spices & condiments', 'Spices and condiments',
         'Wheat fibre', 'Rice, Wheat fibre', 'Wheat fiber', 'Corn flakes', 'Corn flakes, Sugar', 'Corn flakes, Salt', 'Corn flakes, Flavour', 'Corn flakes, Colour (INS 150d)', 'Sweetened corn flakes', 'Frosted corn flakes',
         'Cocoa solids', 'Cocoa solids, Sugar', 'Rice, Cocoa solids'])
+# coverage-queue-2 parity: cranberries (fruit), quinoa flakes (flakes), descriptor-prefixed pulp (raw mango/tomato pulp).
+for _target in (CORPUS, PASTE):
+    _target.extend('Ingredients: ' + f + '.' for f in ['Cranberries', 'Cranberry', 'Cranberries, Sugar', 'Cranberries, Salt', 'Cranberries, Colour (INS 150d)', 'Dried cranberries', 'Sweetened dried cranberries', 'Cranberry juice', 'Rice, Cranberries',
+        'Quinoa flakes', 'Quinoa flake', 'Quinoa flakes, Sugar', 'Quinoa flakes, Salt', 'Quinoa flakes, Flavour', 'Quinoa flakes, Colour (INS 150d)', 'Quinoa flakes, Rice',
+        'Raw mango pulp', 'Mango pulp', 'Raw tomato pulp', 'Tomato pulp', 'Raw mango pulp, Sugar', 'Rice, Raw mango pulp', 'Natural mango pulp', 'Raw mango juice', 'Raw soya pulp'])
 PAIRS = [(t, 'ocr') for t in CORPUS] + [(t, 'text') for t in PASTE]
 TOTAL = len(PAIRS)
 

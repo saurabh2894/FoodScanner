@@ -128,7 +128,8 @@ def test_synthetic_negative_no_parked_label_bound_or_marker_proposal_term_is_rec
         # ("grits, flakes or flour from corn, wheat or oats, or cassava") already places flours of other grains as class-instances, and the
         # FAO text says plain corn flakes are minimally processed and only sweetened or flavoured forms are not. Plain single-grain flakes are now
         # placed as class-instance rows with manufacture sources (CFTRI ragi and jowar flakes, NIFTEM flaked rice); asserted in tests/test_general_25a.py.
-        # Brown rice flakes is recognised through the rice flakes row (descriptor "brown" dropped). Corn flakes and quinoa flakes stay parked.
+        # Brown rice flakes is recognised through the rice flakes row (descriptor "brown" dropped). Corn flakes and quinoa flakes now have their own placed rows
+        # (coverage-queue-1 and coverage-queue-2); sweetened, flavoured and mixed forms still stay out.
         assert rec(d["term"]), d["term"]
         return
     if d["term"] == "wheat bran":
@@ -171,6 +172,13 @@ def test_synthetic_negative_no_parked_label_bound_or_marker_proposal_term_is_rec
         # UPDATED (recognition-gaps-3): "mixed spices" is now a naming form of the placed row "spices"; the descriptor "powder" strips as for "spices powder" (which already follows spices), so this term is recognised only as that row
         from foodscan.classify import lookup
         assert lookup(normalise_ingredient(d["term"]).name)["kind"] == "herb_spice", d["term"]
+        return
+    if d["term"] == "quinoa flakes":
+        # UPDATED (coverage-queue-2, 2026-12-12): the PARK is lifted for the plain form only. It is a plain single-grain flake, the same class-instance the
+        # rice flakes row carries (FAO 2019 Table 1 Group 1 p.11 flakes clause; identity FDC CC0 sr_legacy 168874 "Quinoa, uncooked").
+        # Pinned in tests/test_coverage_queue_2.py.
+        from foodscan.classify import lookup
+        assert lookup(d["term"])["kind"] == "whole_food"
         return
     if rec(d["term"]):
         # UPDATED (label-terms-g1, owner/main 2026-12-05: name the top unrecognised label terms): recognised ONLY as the unplaced kind from the label-terms-g1 batch (open Wikidata identity, no group effect)

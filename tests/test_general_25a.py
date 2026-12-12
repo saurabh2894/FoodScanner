@@ -27,6 +27,8 @@ def test_alias_equals_head():
 
 
 # UPDATED (coverage-queue-1): "Corn flakes" left this list: the FAO clause names plain corn flakes, so the plain form is Group 1 (tests/test_coverage_queue_1.py).
-@pytest.mark.parametrize("t", ["Fried rice flakes", "Poha mix", "Rice flakes, Sugar, Flavour", "Quinoa flakes"])
+# UPDATED (coverage-queue-2, 2026-12-12): "Quinoa flakes" left this list: it is a plain single-grain flake, the same class-instance the rice flakes row
+# carries (FAO 2019 Table 1 Group 1 p.11 flakes clause; identity FDC CC0 sr_legacy 168874 "Quinoa, uncooked"), pinned in tests/test_coverage_queue_2.py.
+@pytest.mark.parametrize("t", ["Fried rice flakes", "Poha mix", "Rice flakes, Sugar, Flavour"])
 def test_held_or_other_forms_not_group_1(t):
     assert g(t) != 1
