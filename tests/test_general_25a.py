@@ -26,6 +26,7 @@ def test_alias_equals_head():
     assert g("Poha") == g("Rice flakes") and g("Sorghum flakes") == g("Jowar flakes")
 
 
-@pytest.mark.parametrize("t", ["Corn flakes", "Fried rice flakes", "Poha mix", "Rice flakes, Sugar, Flavour", "Quinoa flakes"])
+# UPDATED (coverage-queue-1): "Corn flakes" left this list: the FAO clause names plain corn flakes, so the plain form is Group 1 (tests/test_coverage_queue_1.py).
+@pytest.mark.parametrize("t", ["Fried rice flakes", "Poha mix", "Rice flakes, Sugar, Flavour", "Quinoa flakes"])
 def test_held_or_other_forms_not_group_1(t):
     assert g(t) != 1

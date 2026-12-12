@@ -40,4 +40,5 @@ def test_every_m3_row_is_unplaced_and_names_its_open_source():
     # PROVISIONAL Group 1 whole-food row, so the ODbL file holds 214 rows.
     # UPDATED (owner decision 2026-12-09, fruit-pulp rule): the 'tomato pulp' ODbL row is removed, because the general
     # "<fruit or vegetable> pulp" rule now recognises it and answers Group 1 through the tomato vegetable row. 213 rows.
-    assert len(odbl) == 213
+    # UPDATED (coverage-queue-1): one OFF-derived row added ('wheat fibre', British spelling of the OFF entry 'wheat fiber'; unplaced, identity only). 214 rows.
+    assert len(odbl) == 214

@@ -1420,6 +1420,11 @@ for _target in (CORPUS, PASTE):
 # poultry-24 parity.
 for _target in (CORPUS, PASTE):
     _target.extend('Ingredients: ' + f + '.' for f in ['Quail', 'Quail, Salt', 'Dried quail', 'Smoked quail', 'Quail powder', 'Quail sausage', 'Quail flavour', 'Pheasant', 'Pheasant, Salt', 'Dried pheasant', 'Smoked pheasant', 'Pheasant powder', 'Pheasant sausage', 'Pheasant flavour', 'Ostrich', 'Ostrich, Salt', 'Dried ostrich', 'Smoked ostrich', 'Ostrich powder', 'Ostrich sausage', 'Ostrich flavour', 'Guinea hen', 'Guinea hen, Salt', 'Dried guinea hen', 'Smoked guinea hen', 'Guinea hen powder', 'Guinea hen sausage', 'Guinea hen flavour'])
+# coverage-queue-1 parity: spices condiments alias, wheat fibre (unplaced), corn flakes (plain placed; added forms), cocoa solids (unplaced).
+for _target in (CORPUS, PASTE):
+    _target.extend('Ingredients: ' + f + '.' for f in ['Spices condiments', 'Rice, Spices condiments', 'Salt, Spices condiments', 'Rice, Spices condiments (Turmeric, Cumin)', 'Spices & condiments', 'Spices and condiments',
+        'Wheat fibre', 'Rice, Wheat fibre', 'Wheat fiber', 'Corn flakes', 'Corn flakes, Sugar', 'Corn flakes, Salt', 'Corn flakes, Flavour', 'Corn flakes, Colour (INS 150d)', 'Sweetened corn flakes', 'Frosted corn flakes',
+        'Cocoa solids', 'Cocoa solids, Sugar', 'Rice, Cocoa solids'])
 PAIRS = [(t, 'ocr') for t in CORPUS] + [(t, 'text') for t in PASTE]
 TOTAL = len(PAIRS)
 
