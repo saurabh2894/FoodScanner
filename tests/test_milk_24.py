@@ -48,8 +48,11 @@ def test_milk_solids_forms_answer_now_but_the_kept_guards_still_abstain():
         assert a(x) == 3, x
     # the kept guards: the milk-combination exclusion, an unplaced additive companion, and a bracket naming
     # another milk (whole-food guard) still abstain.
-    for x in ["Milk, milk solids", "Milk solids, Vitamin A", "Milk solids (Toned Milk)"]:
+    # UPDATED (vitamin-neutral-1, owner decision 2026-12-13 relayed by main): 'vitamin a' is a NEUTRAL recognition row now (the
+    # 2026-12-07 neutral rule extended to the lettered vitamins), so it is judged like water and the list answers on milk solids.
+    for x in ["Milk, milk solids", "Milk solids (Toned Milk)"]:
         assert a(x) is None, x
+    assert a("Milk solids, Vitamin A") == 1 and a("Milk solids, Vitamin B") == 1 and a("Milk solids, Vitamin D") == 1
     # the culture rule treats milk solids as milk (milk plus culture is Group 1).
     assert a("Milk solids, Active Culture") == 1 and a("Pasteurised double toned milk, Milk solids, Active lactic cultures") is None
     assert a("Whey protein concentrate, milk solids") == 4

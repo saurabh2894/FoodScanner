@@ -1430,6 +1430,10 @@ for _target in (CORPUS, PASTE):
     _target.extend('Ingredients: ' + f + '.' for f in ['Cranberries', 'Cranberry', 'Cranberries, Sugar', 'Cranberries, Salt', 'Cranberries, Colour (INS 150d)', 'Dried cranberries', 'Sweetened dried cranberries', 'Cranberry juice', 'Rice, Cranberries',
         'Quinoa flakes', 'Quinoa flake', 'Quinoa flakes, Sugar', 'Quinoa flakes, Salt', 'Quinoa flakes, Flavour', 'Quinoa flakes, Colour (INS 150d)', 'Quinoa flakes, Rice',
         'Raw mango pulp', 'Mango pulp', 'Raw tomato pulp', 'Tomato pulp', 'Raw mango pulp, Sugar', 'Rice, Raw mango pulp', 'Natural mango pulp', 'Raw mango juice', 'Raw soya pulp'])
+# vitamin-neutral-1 parity: lettered vitamins A, B and D are neutral recognition rows (owner decision 2026-12-13).
+for _target in (CORPUS, PASTE):
+    _target.extend('Ingredients: ' + f + '.' for f in ['Vitamin A', 'Vitamin B', 'Vitamin D', 'Vitamin A, Vitamin D', 'Vitamin A, Vitamin B, Vitamin D', 'Rice, Vitamin A', 'Rice, Vitamin B', 'Rice, Vitamin D',
+        'Vitamin A, Sugar', 'Salt, Vitamin B', 'Water, Vitamin A', 'Vitamin A (1000 IU)', 'Vitamin C', 'Vitamin E', 'Rice, Vitamin A, Vitamin D', 'Milk solids, Vitamin A'])
 PAIRS = [(t, 'ocr') for t in CORPUS] + [(t, 'text') for t in PASTE]
 TOTAL = len(PAIRS)
 
