@@ -56,7 +56,8 @@ def _helper():
 
 def test_template_uses_the_helper_before_the_generic_hold_message():
     assert TEMPLATE.index("if (vocabGapOnly(a))") < TEMPLATE.index("Make sure the whole ingredient list is there")
-    assert "not a sign that your list is incomplete" in TEMPLATE
+    # UPDATED (vocab-gap-msg, owner copy 2026-12-18): the sentence was shortened and now ends "This is a gap in our word list, not in your list."
+    assert "This is a gap in our word list, not in your list." in TEMPLATE
 
 
 GAP = "Ingredients: Oats, Cranberries, Sugar, Salt."
