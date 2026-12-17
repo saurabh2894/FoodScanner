@@ -190,7 +190,7 @@
     if (!String(a.text || "").trim()) return "There is no text to read yet. Paste an ingredient list, or pick an example, then press Analyse.";
     if (a.retake) return "We cannot read an ingredient list in this photo. Take the photo again, or paste the text.";
     if (classLevel(a)) return "We know the name of each ingredient. But a name does not show how the ingredient was made. So we give no group. The details below tell why.";
-    if (vocabGapOnly(a)) return "The list looks complete, but we do not know every ingredient in it yet, so we give no group rather than guess. The reason below names the words we do not know. This is a gap in our word list, not a sign that your list is incomplete.";
+    if (vocabGapOnly(a)) return "The list looks complete, but we do not know every word in it yet. We give no group rather than guess. The reason below names the words we do not know. This is a gap in our word list, not in your list.";
     if (!a.answered) return "We cannot put this in a group with this text. Make sure the whole ingredient list is there.";
     return (GROUP_MEANS[String(a.group)] || "") + " This is about how the food is made. It is not about health or safety.";
   }
