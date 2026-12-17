@@ -190,6 +190,7 @@
     if (!String(a.text || "").trim()) return "There is no text to read yet. Paste an ingredient list, or pick an example, then press Analyse.";
     if (a.retake) return "We cannot read an ingredient list in this photo. Take the photo again, or paste the text.";
     if (classLevel(a)) return "We know the name of each ingredient. But a name does not show how the ingredient was made. So we give no group. The details below tell why.";
+    if (vocabGapOnly(a)) return "The list looks complete, but we do not know every ingredient in it yet, so we give no group rather than guess. The reason below names the words we do not know. This is a gap in our word list, not a sign that your list is incomplete.";
     if (!a.answered) return "We cannot put this in a group with this text. Make sure the whole ingredient list is there.";
     return (GROUP_MEANS[String(a.group)] || "") + " This is about how the food is made. It is not about health or safety.";
   }
@@ -197,6 +198,12 @@
   // cut-off or retake reason) but the name alone does not establish how it was processed. Display only: the engine result is unchanged.
   function classLevel(a) {
     return !!a && !a.answered && a.group === null && !a.retake && String(a.text || "").trim() !== "" && /^recognised /.test(String(a.reason || "")) && ((a.ingredients || []).length === 1 || (a.unplaced || []).length > 0);
+  }
+  // Vocabulary gap only: the hold's reason is unrecognised ingredient words and the text accounting names no other cause (no truncation, unread text, heading
+  // or bracket problem; the one allowed accounting note is that the last item is not in the vocabulary). Display only: the engine result is unchanged.
+  function vocabGapOnly(a) {
+    return !!a && !a.answered && a.group === null && !a.retake && /^ingredients not in the local vocabulary/.test(String(a.reason || "")) && !!a.completeness &&
+      (a.completeness.reasons || []).every(function (r) { return r === "the last item is not in the local vocabulary"; });
   }
   function holdHeadline(a) { return classLevel(a) ? "Class-level match: no NOVA group assigned" : "Not enough information to assign a NOVA group"; }
   function driverNames(a) {
