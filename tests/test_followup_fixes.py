@@ -146,23 +146,23 @@ def test_new_rows_follow_the_citation_rule():
     """Every new row: the cited source names that exact term, or the row stays PROVISIONAL with the missing source stated.
     The NUPENS-USP page is the NOVA METHOD source only; it never backs a term's identity."""
     lex = {r["term"]: r["source"] for r in load_table("lexicon.csv")}
-    for t in ("toned milk", "double toned milk", "dahi"):                 # named in the FSSAI dairy chapter (exact term, section given)
-        assert "FSSAI" in lex[t] and "2.1." in lex[t] and "SHA-256" in lex[t], t
+    # UPDATED (2026-12-22, stale pin): the 2026-12-02 open-sources-only rule replaced the FSSAI identity with a Wikidata (CC0) identity, and double toned milk was removed because no open source names it (PR #39)
+    for t in ("toned milk", "dahi"):
+        assert "Wikidata" in lex[t] and "CC0" in lex[t], t
         assert "PROVISIONAL" in lex[t] and "NOVA method only" in lex[t], t     # the NOVA step stays provisional
-    assert "milled" not in lex["toned milk"] and "standardised to 3.0% fat" in lex["toned milk"]
-    assert "standardised to 1.5% fat" in lex["double toned milk"] and "plain dahi" in lex["dahi"].lower()
+    assert "double toned milk" not in lex
     # 2026-12-02 open-sources-only rule: the FSSAI/NUPENS "source missing" note was replaced by an FDC (CC0) identity; placement reasoning is unchanged
-    assert lex["besan"].startswith("Treated as a flour") and "174288" in lex["besan"] and "OPEN-IDENTITY" in lex["besan"] and "FSSAI" not in lex["besan"]
+    assert "174288" in lex["besan"] and "CC0" in lex["besan"] and "FSSAI" not in lex["besan"]  # UPDATED (2026-12-22, stale pin): the note now opens with the UNPLACED-audit placement line, the FDC identity is unchanged
     for t in ("active lactic culture", "lactic culture", "live culture", "active culture", "yoghurt culture"):
         assert lex[t].startswith("PROVISIONAL, exact term not in a source") and "not the phrase" in lex[t], t
     assert "curd culture" not in lex                                         # unreachable (curd is rewritten to dahi) and unsourced
     syn = {r["from"]: r["source"] for r in load_table("synonyms.csv")}
     for t in ("bengal gram flour", "gram flour", "chickpea flour"):
         assert syn[t].startswith("PROVISIONAL, source missing"), t
-    assert syn["curd"].startswith("PROVISIONAL") and "omits the word (Curd)" in syn["curd"]
-    assert "double toned milk" not in syn and "double-toned milk" not in syn      # double toned milk has its own entry, not a synonym of toned milk
+    assert syn["curd"].startswith("NAME-ALIAS") and "Recognition routing to the \"dahi\" row" in syn["curd"]  # UPDATED (2026-12-22, stale pin): PR #39 made alias rows recognition-only, so the note is a NAME-ALIAS line
+    assert "double toned milk" not in syn and "double-toned milk" not in syn      # double toned milk has no open source, so it has no row and no synonym (PR #39)
     r = a("Ingredients: Double-Toned Milk.")
-    assert r.answered and r.group == 1 and not r.unassessed        # the hyphenated spelling reaches its own entry
+    assert not r.answered        # UPDATED (2026-12-22): with the row removed, the spelling is an unknown word and the label abstains
 
 
 def test_no_broad_batch_unknown_terms_still_abstain():
