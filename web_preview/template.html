@@ -429,16 +429,26 @@
     }
     if (itemExplanation && !a.answered) det.appendChild(itemExplanation);
     if (a.drivers.length) {
+      // review-ui-6: one ingredient, one line. The same item used to be listed twice when it carried two reasons (its
+      // marker class, then its code name), which read as two separate ingredients.
+      var driverOrder = [], driverBy = {};
+      a.drivers.forEach(function (d) {
+        var key = String(d.ingredient || "") + "||" + String(d.section || "");
+        if (!driverBy[key]) { driverBy[key] = { ingredient: d.ingredient, section: d.section, details: [], sources: [] }; driverOrder.push(key); }
+        var g = driverBy[key];
+        if (g.details.indexOf(d.detail) < 0) g.details.push(d.detail);
+        if (d.source && g.sources.indexOf(d.source) < 0) g.sources.push(d.source);
+      });
       det.appendChild(el("div", {}, [
         el("h3", { text: a.answered ? "What drove this group" : "Hints seen (not enough to decide)" }),
-        el("ul", { "class": "plain" }, a.drivers.map(function (d) {
-          var li = el("li", {});
+        el("ul", { "class": "plain" }, driverOrder.map(function (key) {
+          var d = driverBy[key], li = el("li", {});
           var [name, quantity] = a.answered ? colonQuantityDisplay(d.ingredient) : [d.ingredient, null];
           appendIngredientName(li, name, quantity, "mono driver-name");
           if (d.section) li.appendChild(el("em", { text: " (" + d.section + ")" }));
-          li.appendChild(document.createTextNode(": " + plainDetail(d.detail)));
-          if (d.source) li.appendChild(el("details", { "class": "driver-evidence" }, [
-            el("summary", { text: "Source" }), el("span", { "class": "src", text: d.source })]));
+          li.appendChild(document.createTextNode(": " + d.details.map(plainDetail).join("; ")));
+          if (d.sources.length) li.appendChild(el("details", { "class": "driver-evidence" }, [
+            el("summary", { text: "Source" })].concat(d.sources.map(function (s) { return el("span", { "class": "src", text: s }); }))));
           return li;
         }))
       ]));
@@ -500,10 +510,10 @@
         el("ul", { "class": "plain" }, a.unplaced.map(function (u) { return el("li", { "class": "mono", text: u }); }))
       ]));
     }
-    // review-ui-3: on a hold these items are already named in "Why no group is assigned" and again in the reason line, so they
-    // are not listed a third time here. On an answered result every item stays listed.
+    // review-ui-3 / review-ui-6: an item the panel already explains is not listed again here, on a hold or on an answered
+    // result. One word, shown once: the explanation above says why it could not be judged.
     var unassessedLeft = (a.unassessed || []).filter(function (u) {
-      return a.answered || !(openItems || []).some(function (x) { return x.item === u; });
+      return !(openItems || []).some(function (x) { return x.item === u; });
     });
     if (unassessedLeft.length) {
       det.appendChild(el("div", { "class": "unassessed-block" }, [

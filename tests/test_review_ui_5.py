@@ -24,6 +24,7 @@ await p.fill('#label-text',LIST);await p.click('#analyse');await p.waitForTimeou
 out.headline=await p.locator('#result h2').first().innerText();
 await p.locator('#result details.more > summary').click();await p.waitForTimeout(300);
 out.details=await p.locator('#result details.more').innerText();
+out.unassessedBlocks=await p.locator('#result .unassessed-block').count();
 out.card=await p.locator('#result').innerText();
 await b.close();srv.close();console.log(JSON.stringify(out));});
 """
@@ -59,3 +60,12 @@ def test_review_ui_5_details_wording():
     assert "So naming it on the label counts towards Group 4." in d
     assert "We do not know this word yet, so we could not judge it." in d
     assert "This is not proof of ultra-processing" in o["card"] or "not about health or safety" in o["card"]
+
+    # review-ui-6: one word, shown once. On an answered result the unknown word was listed twice - under "Still not
+    # fully assessed" and again under "Items we could not judge". The second listing is gone.
+    assert o["unassessedBlocks"] == 0, o["unassessedBlocks"]
+    assert o["details"].count("We do not know this word yet") == 1, o["details"].count("We do not know this word yet")
+
+    # review-ui-6: "What drove this group" listed the same ingredient twice (its marker class, then its code name).
+    # One ingredient, one line, both reasons on it.
+    assert o["details"].count("emulsifier (INS 322):") == 1, o["details"].count("emulsifier (INS 322):")
