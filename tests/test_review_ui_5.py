@@ -25,6 +25,7 @@ out.headline=await p.locator('#result h2').first().innerText();
 await p.locator('#result details.more > summary').click();await p.waitForTimeout(300);
 out.details=await p.locator('#result details.more').innerText();
 out.unassessedBlocks=await p.locator('#result .unassessed-block').count();
+out.roleChipsFirstRow=await p.evaluate(()=>{const r=document.querySelectorAll('#result .ins .ins-row')[0];return r?r.querySelectorAll('.role').length:-1;});
 out.card=await p.locator('#result').innerText();
 await b.close();srv.close();console.log(JSON.stringify(out));});
 """
@@ -69,3 +70,10 @@ def test_review_ui_5_details_wording():
     # review-ui-6: "What drove this group" listed the same ingredient twice (its marker class, then its code name).
     # One ingredient, one line, both reasons on it.
     assert o["details"].count("emulsifier (INS 322):") == 1, o["details"].count("emulsifier (INS 322):")
+
+    # review-ui-7: the additive block repeated the role as a chip beside a heading that already said it, and two headings
+    # were written for a developer ("Additive codes (INS numbers)", "Raw text analysed").
+    assert o["roleChipsFirstRow"] == 0, o["roleChipsFirstRow"]
+    low = o["details"].lower()      # the section headings render in capitals through CSS
+    assert "additives on the label" in low and "additive codes (ins numbers)" not in low
+    assert "the label text we read" in low and "raw text analysed" not in low
