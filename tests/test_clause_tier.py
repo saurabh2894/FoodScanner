@@ -23,8 +23,9 @@ def row(desc: str, cat: str = "Spices and Herbs", fdc: str = "1", dataset: str =
 
 def test_rule_is_the_verbatim_unconditioned_clause_with_its_source():
     c = RULE["clause"]
-    assert c["text"] == "herbs and spices used in culinary preparations, such as thyme, oregano, mint, pepper, cloves and cinnamon, whole or powdered, fresh or dried"
-    assert "(" not in c["text"]                                           # unconditioned: no parenthetical condition
+    # UPDATED (2026-12-22, stale pin): the rule was rephrased to a paraphrase on 2026-12-10 (unplaced-audit follow-up), so the pin follows the current text
+    assert c["text"] == "culinary herbs and spices, whole or ground, fresh or dried, with thyme, oregano, mint, pepper, cloves and cinnamon given as examples (paraphrase)"
+    assert "(paraphrase)" in c["text"] and "such as" not in c["text"]      # the only parenthetical is the paraphrase marker, not a condition
     assert c["url"] == "https://www.fao.org/3/ca5644en/ca5644en.pdf" and "p. 11" in c["where"] and len(c["pdf_sha256"]) == 64
     assert RULE["kind"] == "herb_spice" and RULE["category_gate"]["food_category"] == "Spices and Herbs"
 
@@ -91,9 +92,11 @@ def test_fao_clause_check_rebuilds_the_two_column_table():
             "                of plants              oregano, mint, pepper, cloves and cinnamon, whole or\n"
             "                                       powdered, fresh or dried; tea\n"
             "TABLE 1. Cont.\n")
-    assert ct.fao_clause_present(text, RULE["clause"]["text"])
-    assert not ct.fao_clause_present(text.replace("fresh or dried", "fresh or tinned"), RULE["clause"]["text"])
-    assert not ct.fao_clause_present("no table here", RULE["clause"]["text"])
+    # UPDATED (2026-12-22): clause["text"] is now a paraphrase for the row notes; the guard checks clause["verbatim"], read from the pinned PDF
+    verbatim = RULE["clause"]["verbatim"]
+    assert ct.fao_clause_present(text, verbatim)
+    assert not ct.fao_clause_present(text.replace("fresh or dried", "fresh or tinned"), verbatim)
+    assert not ct.fao_clause_present("no table here", verbatim)
 
 
 def test_cli_writes_decisions_and_staged_rows_and_refuses_to_overwrite(tmp_path, capsys):
