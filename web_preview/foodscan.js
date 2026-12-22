@@ -428,7 +428,7 @@
     Object.assign(CUT_PAIRS, {gizzard: new Set(["chicken", "turkey"]), gizzards: new Set(["chicken", "turkey"]), heart: new Set(["beef", "chicken", "lamb", "pork", "turkey"]), hearts: new Set(["beef", "chicken", "lamb", "pork", "turkey"]), kidney: new Set(["beef", "lamb"]), kidneys: new Set(["beef", "lamb"]), liver: new Set(["beef", "chicken", "duck", "lamb", "pork", "turkey"]), livers: new Set(["beef", "chicken", "duck", "lamb", "pork", "turkey"]), tongue: new Set(["beef", "lamb", "pork"]), tongues: new Set(["beef", "lamb", "pork"])});
     let scopedAnimalTerms = null;
     const scopedTermsFor = (w) => {
-      if (["smoked", "cured", "steak", "steaks", "fillet", "fillets", "cut", "cuts", "mince"].includes(w)) {
+      if (["smoked", "cured", "dehydrated", "steak", "steaks", "fillet", "fillets", "cut", "cuts", "mince"].includes(w)) {  // dehydrated-word-1: mirrors classify._scoped_terms_for
         if (!scopedAnimalTerms) scopedAnimalTerms = new Set(T.lexicon.filter((r) => r.kind === "whole_food" && r.source.includes("meat, poultry, fish and seafood sold whole or cut into steaks, fillets and similar pieces (paraphrase)") && (r.source.includes("DRIED-G3-SCOPE: meat") || r.source.includes("DRIED-G3-SCOPE: finfish"))).map((r) => r.term));
         return scopedAnimalTerms;
       }
