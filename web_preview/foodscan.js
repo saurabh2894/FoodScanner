@@ -921,7 +921,11 @@
       }
       for (const use of ing.ins) {
         const row = insTable[use.code];
-        if (!row) hits.push({ strength: "unlisted", marker_class: "unlisted_additive", detail: `INS ${use.code} (not in local mapping)`, source: "no source: code absent from ins_map.csv" });
+        if (!row) {
+          // ins-name-display-1: mirrors classify.py. A code ins_names.csv recognises is named in the reason; strength stays unlisted.
+          const known = insRef[canonicalCode(use.code)];
+          hits.push({ strength: "unlisted", marker_class: "unlisted_additive", detail: known ? `INS ${use.code} (${known.name})` : `INS ${use.code} (not in local mapping)`, source: "no source: code absent from ins_map.csv" });
+        }
         else hits.push({ strength: row.strength, marker_class: "ins", detail: `INS ${use.code} (${row.name})`, source: row.source });
       }
       if (hits.some((h) => h.strength === "weak_specific"))
