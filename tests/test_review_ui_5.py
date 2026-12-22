@@ -77,3 +77,7 @@ def test_review_ui_5_details_wording():
     low = o["details"].lower()      # the section headings render in capitals through CSS
     assert "additives on the label" in low and "additive codes (ins numbers)" not in low
     assert "the label text we read" in low and "raw text analysed" not in low
+
+    # review-ui-8: the source line used to be the raw mapping text cut at 48 characters.
+    assert "our own mapping; names and numbers from wikidata" in low
+    assert "project-maintained classification mapping" not in low
