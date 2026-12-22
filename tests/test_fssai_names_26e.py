@@ -10,7 +10,10 @@ def g(t):
 
 FORMS = ["{}", "Potato, {}, Salt", "Potato, {}, Flavour", "{}, colour (150d)", "Dried {}", "{} powder", "Smoked {}", "Canned {}", "Wheat flour, {}, Salt", "{} (Salt)"]
 HEADS = [("Cassia", "Allspice"), ("Ajowan", "Allspice"), ("Goat meat", "Beef"), ("Buffalo meat", "Beef")]
-ALIASES = [("Pimento", "Allspice"), ("Dried laurel", "Bay leaf"), ("Sweet basil", "Basil"), ("Sweet marjoram", "Marjoram"), ("Dehydrated tarragon", "Tarragon"), ("Bishop's weed", "Ajowan"), ("Rabbit meat", "Rabbit"), ("Drinking water", "Water"), ("Packaged drinking water", "Water"), ("Purified drinking water", "Water"), ("Pearl barley", "Barley")]
+ALIASES = [("Pimento", "Allspice"), ("Dried laurel", "Bay leaf"), ("Sweet basil", "Basil"), ("Sweet marjoram", "Marjoram"), ("Dehydrated tarragon", "Tarragon"), ("Bishop's weed", "Ajowan"), ("Rabbit meat", "Rabbit"), ("Pearl barley", "Barley")]
+
+
+DROPPED_WATER = ['Drinking water', 'Packaged drinking water']  # UPDATED (2026-12-22): named waters no longer follow the plain-word template
 
 
 @pytest.mark.parametrize("t,ref", HEADS + ALIASES)
@@ -27,3 +30,14 @@ def test_meat_rows_group_1_and_dried_group_3(t):
 @pytest.mark.parametrize("t", ["Mutton", "Goat", "Buffalo", "Curry powder", "Onion powder", "Amchur", "Meat", "Poultry"])
 def test_held_names_stay_unrecognised(t):
     assert g(t) is None
+
+
+@pytest.mark.parametrize("t", DROPPED_WATER)
+def test_named_water_forms_are_group_1_and_plain_water_abstains(t):
+    # UPDATED (2026-12-22, stale pin): named-water-23 places the named drinking waters in Group 1; plain "water" is a neutral row and abstains, so it is not a template for them
+    assert g(t) == 1
+
+
+def test_purified_drinking_water_stays_held():
+    # "purified" is a treatment word: no source read places it, so the form abstains (same as "purified water")
+    assert g("Purified drinking water") is None and g("Purified water") is None
