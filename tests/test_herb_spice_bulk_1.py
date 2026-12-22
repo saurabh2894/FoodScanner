@@ -31,7 +31,8 @@ SYNONYMS = {"anise seed": "aniseed", "caraway seed": "caraway", "cumin seed": "c
 @pytest.mark.parametrize("t", NEW_ROWS)
 def test_synthetic_positive_each_new_row_is_a_herb_spice_row_with_a_provisional_verbatim_source(t):
     r = lex()[t]
-    assert r["kind"] == "herb_spice" and r["source"].startswith("PROVISIONAL: FAO 2019") and "herbs and spices used in culinary preparations" in r["source"]
+    # UPDATED (2026-12-22, stale pin): the clause wording in the rows is now "culinary herbs and spices, whole or ground, fresh or dried"
+    assert r["kind"] == "herb_spice" and r["source"].startswith("PROVISIONAL") and "FAO 2019" in r["source"] and "culinary herbs and spices, whole or ground, fresh or dried" in r["source"]
     assert rec(t) and rec(f"Dried {t}") and rec(t.upper())
 
 
@@ -57,7 +58,7 @@ def test_synthetic_different_parts_stay_distinct_and_bare_base_rows_are_not_wide
     assert rec("peppermint") and rec("spearmint") and rec("mint") and "peppermint" not in SYNONYMS
 
 
-@pytest.mark.parametrize("t", ["curry powder", "prepared mustard", "seasoning mix", "poultry seasoning", "pumpkin pie spice", "canned capers"])  # UPDATED (label-terms-g1): vanilla extract is now recognised by name only (unplaced kind, Wikidata Q10749869), no group effect
+@pytest.mark.parametrize("t", ["prepared mustard", "seasoning mix", "poultry seasoning", "pumpkin pie spice", "canned capers"])  # UPDATED (label-terms-g1): vanilla extract is now recognised by name only (unplaced kind, Wikidata Q10749869), no group effect; UPDATED (2026-12-22): curry powder has its own herb_spice row (lexicon.csv:877) so it is no longer a parked form
 def test_synthetic_negative_parked_or_rejected_forms_are_not_recognised(t):
     assert not rec(t) and t not in lex()
 
