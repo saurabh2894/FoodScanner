@@ -530,11 +530,11 @@
       for (const role of roles) {
         const r = roleRows.find((x) => x.row.role === role).row, src = r.cite;
         if (r.nova_status === "group4_listed")
-          notes.push(`Declared as ${role}: the NOVA source lists ${r.source_wording} among the additive classes of ultra-processed foods (${src}). ` + (countedAsMarker(role) ? "This tool counts that class on the label as a Group 4 marker." : "This tool does not count this class as a marker yet, so it leaves the result uncertain."));
+          notes.push(`Declared as ${role}: the NOVA source lists ${r.source_wording} among the additive classes of ultra-processed foods (${src}). ` + (countedAsMarker(role) ? "So naming it on the label counts towards Group 4." : "We do not count this class yet, so it leaves the result uncertain."));
         else if (r.nova_status === "group3_allowed")
           notes.push(`Declared as ${role}: no Group 4 marker detected for this role per ${src}: it is not among the additive classes the source says are used only in ultra-processed foods. The source says processed (Group 3) foods may contain such additives (${r.source_wording}) and also mentions them in its Group 4 definition, so this role does not by itself separate the groups.`);
         else
-          notes.push(`Declared as ${role}: this class is not named in the NOVA source read (${src}); ` + (countedAsMarker(role) ? "this tool counts it as a marker on the basis of research/02, not of that source." : "this tool does not use it to decide a group."));
+          notes.push(`Declared as ${role}: this class is not named in the NOVA source read (${src}); ` + (countedAsMarker(role) ? "we count it as a marker from our own rule notes, not from that source." : "we do not use it to decide a group."));
       }
       return notes;
     }
@@ -1471,7 +1471,7 @@
         const key = item + "||" + reason;
         if (!seen.has(key)) { seen.add(key); out.push({ item, reason, need }); }
       }
-      (a.unplaced || []).forEach((item) => add(item, "We know the name. But the evidence does not show this form in this list.", "A source that covers this exact form, or a class that includes it."));
+      (a.unplaced || []).forEach((item) => add(item, "We know the name. But the evidence does not show this form in this list.", "We need a source that covers this exact form. That is our gap, not yours."));
       const secs = (a.sections || []).map(([label, items]) => ({ label, items }));
       const ings = expand(secs.flatMap((sec) => sec.items.map((raw) => [raw, sec.label])), 0, [], []);
       for (const ing of ings) {
@@ -1479,8 +1479,8 @@
         if (row && (fatPowder(ing, row.kind) || ((row.kind === "food_powder" || powderRouted(ing, row.kind)) && !(ings.length === 1 && powderCompositionStated(ing)))))
           add(ing.raw, "The evidence does not show what is in the powder.", "What is in this powder, including carriers or anti-caking agents. The percentage of the powder in the product does not show this.");
       }
-      (a.unassessed || []).filter((item) => !item.includes("(group name; its contents were assessed separately)")).forEach((item) => add(item, "The vocabulary and rules do not fully assess this item.", "Check the name we read against the pack. If the name is correct, the ingredient needs a decision rule with a source."));
-      if (!a.answered) (a.drivers || []).forEach((d) => add(d.ingredient, "The evidence is weak or not listed. It cannot decide a group alone.", "A processing rule with a source, or other label evidence that decides. This is not proof of ultra-processing."));
+      (a.unassessed || []).filter((item) => !item.includes("(group name; its contents were assessed separately)")).forEach((item) => add(item, "We do not know this word yet, so we could not judge it.", "Check the name we read against the pack. If it is right, this is a gap in our word list, not in your list."));
+      if (!a.answered) (a.drivers || []).forEach((d) => add(d.ingredient, "The evidence is weak or not listed. It cannot decide a group alone.", "Other label evidence that decides, or a sourced rule from us. This is not proof of ultra-processing."));
       return out;
     }
     return { analyseText, explanationItems, NOT_ENOUGH, GROUP_NAMES };

@@ -287,7 +287,7 @@
   function effectOf(u) { if (u.declaration_only && !u.class_conflict) return {tone:"unknown",label:"Mentioned outside the ingredient list",help:"The label states this outside the ingredient list. Its code mapping alone cannot decide a group."}; if (u.class_conflict) return {tone:"unknown",label:"Label and code disagree",help:"We use no marker evidence from this entry until the mismatch is fixed."}; return u.name === null ? (u.ref_name ? EFFECTS.reference : EFFECTS.unknown) : (EFFECTS[u.strength] || EFFECTS.unlisted); }
   function shortSource(src) {
     if (!src) return "";
-    if (/^research\//.test(src)) return "Project research notes";
+    if (/^research\//.test(src)) return "Our own rule notes, not an outside source";
     if (/Wikidata/i.test(src)) return "Project-maintained mapping (names and numbers from Wikidata)";
     return src.slice(0, 48);
   }

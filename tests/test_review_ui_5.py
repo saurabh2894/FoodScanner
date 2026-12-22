@@ -1,0 +1,61 @@
+"""Review-UI-5 browser test: details-panel wording that only describes how the tool is built.
+
+Owner instruction (22 Dec): remove the internal bookkeeping a user cannot act on, keep every fact that changes what
+they do, no result change and no safety wording change. Copy only: the two role-note sentences live in roles.py and
+foodscan.js, which must agree (the parity gate compares role_notes), and the item sentences live in the page's
+explanation helper.
+"""
+import json
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = r"""
+const {chromium}=require('playwright');const http=require('http'),fs=require('fs');
+const dist=process.argv[2];
+const LIST='Ingredients: Whole wheat flour (atta), edible vegetable oil (palmolein), salt, sugar, raising agent (INS 500(ii)), emulsifier (INS 322), dairy cultures.';
+const srv=http.createServer((q,r)=>{r.end(fs.readFileSync(dist+'/index.html'))});
+srv.listen(0,async()=>{const b=await chromium.launch();const out={};
+const p=await b.newPage({viewport:{width:390,height:844}});
+await p.goto('http://127.0.0.1:'+srv.address().port);
+await p.fill('#label-text',LIST);await p.click('#analyse');await p.waitForTimeout(800);
+out.headline=await p.locator('#result h2').first().innerText();
+await p.locator('#result details.more > summary').click();await p.waitForTimeout(300);
+out.details=await p.locator('#result details.more').innerText();
+out.card=await p.locator('#result').innerText();
+await b.close();srv.close();console.log(JSON.stringify(out));});
+"""
+
+
+def test_review_ui_5_details_wording():
+    dist = ROOT / "web_preview" / "dist"
+    if not (dist / "index.html").exists():
+        pytest.skip("build web_preview first")
+    probe = subprocess.run(["node", "-e", "require('playwright')"], cwd=ROOT / "tests" / "js", capture_output=True)
+    if probe.returncode:
+        pytest.skip("needs playwright")
+    f = ROOT / "tests" / "_review5_tmp.js"
+    f.write_text(SCRIPT)
+    try:
+        r = subprocess.run(["node", str(f), str(dist)], capture_output=True, text=True, timeout=120)
+    finally:
+        f.unlink()
+    assert r.returncode == 0, r.stderr[-600:]
+    o = json.loads(r.stdout.strip().splitlines()[-1])
+    d = o["details"]
+
+    # the result itself must not move: same group, same verdict
+    assert o["headline"].startswith("NOVA group 4")
+
+    # bookkeeping about how the tool is built is gone
+    for gone in ("This tool counts", "research/02", "Project research notes",
+                 "does not fully assess this item", "needs a decision rule with a source"):
+        assert gone not in d, gone
+
+    # the facts that change what a reader does stay: the source, the group-4 link, the plain gap sentence
+    assert "Monteiro et al. 2019" in d
+    assert "So naming it on the label counts towards Group 4." in d
+    assert "We do not know this word yet, so we could not judge it." in d
+    assert "This is not proof of ultra-processing" in o["card"] or "not about health or safety" in o["card"]
