@@ -15,6 +15,8 @@ ROOT = Path(__file__).resolve().parent.parent
 POL = json.loads((ROOT / "data" / "ingest" / "dehydrated_policy_1.json").read_text(encoding="utf-8"))
 SYN = {r["from"]: r for r in csv.DictReader((ROOT / "src" / "foodscan" / "resources" / "synonyms.csv").open(encoding="utf-8-sig", newline=""))}
 DESC = {r["word"].lower() for r in csv.DictReader((ROOT / "src" / "foodscan" / "resources" / "descriptors.csv").open(encoding="utf-8-sig", newline=""))}
+FREE = {r["word"].lower() for r in csv.DictReader((ROOT / "src" / "foodscan" / "resources" / "descriptors.csv").open(encoding="utf-8-sig", newline="")) if not (r.get("kinds") or "").strip()}
+SCOPED = {r["word"].lower() for r in csv.DictReader((ROOT / "src" / "foodscan" / "resources" / "descriptors.csv").open(encoding="utf-8-sig", newline="")) if (r.get("kinds") or "").strip()}
 
 
 def rec(t):
@@ -29,12 +31,15 @@ def g(text):
 @pytest.mark.parametrize("r", POL["rows"], ids=lambda r: r["from"])
 def test_synthetic_each_term_maps_to_onion_with_its_own_provenance(r):
     s = SYN[r["from"]]
-    assert s["to"] == "onion" and s["source"].startswith("PROVISIONAL: alias of existing lexicon row") and "Onions, dehydrated flakes" in s["source"] and "dried" in s["source"] and "PMC10127522" in s["source"] and "licence unverified" in s["source"]
+    assert s["to"] == "onion" and s["source"].startswith("PROVISIONAL: alias of existing lexicon row") and "Onions, dehydrated flakes" in s["source"] and "dried" in s["source"] and "170002" in s["source"]  # UPDATED (2026-12-22, stale pin): the alias note now cites the FDC (CC0) id, not the PMC paper
     assert normalise_ingredient(r["from"]).name == "onion" and rec(r["from"])
 
 
 def test_synthetic_no_free_floating_dehydrated_or_flakes_descriptor_exists():
-    assert "dehydrated" not in DESC and "flakes" not in DESC and "flake" not in DESC
+    # UPDATED (2026-12-22): "dehydrated" is now a KIND- and TERM-scoped descriptor for the animal rows the dried-form rule covers
+    # (dehydrated-word-1). It is not free-floating: it drops only on those rows, so dehydrated potato, milk and crab still abstain.
+    assert "dehydrated" not in FREE and "flakes" not in DESC and "flake" not in DESC
+    assert "dehydrated" in DESC and "dehydrated" in SCOPED
 
 
 def test_synthetic_behaviour_matches_dried_onion_exactly():

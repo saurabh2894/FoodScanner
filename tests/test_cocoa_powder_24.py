@@ -54,6 +54,7 @@ def test_synthetic_row_provenance_has_clause_and_no_purity_claim():
     s = rows["cocoa powder"]
     assert s.startswith("PROVISIONAL (cocoa-powder-24)")
     assert "pressing, centrifuging, refining, extracting or mining" in s  # verbatim FAO Group 2 definition clause
-    assert "PMC10127522" in s and "footnote 5" in s and '"cocoa powder"' in s
+    # UPDATED (2026-12-22, stale pin): the row was re-sourced to the FAO Group 2 definition, so the PMC10127522 citation and its footnote 5 are no longer in the note
+    assert "FAO 2019" in s and "Table 1 Group 2 definition" in s and "class-instance of the general definition" in s
     assert "class-instance" in s and "NAMED" not in s and "pure" not in s.replace("purity", "")
     assert "NOT covered" in s and "not a strong marker" in s

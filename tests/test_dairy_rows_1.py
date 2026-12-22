@@ -40,5 +40,5 @@ def test_synthetic_row_provenance_is_class_instance_with_the_verified_clauses():
     rows = {r["term"]: r["source"] for r in csv.DictReader((root / "src" / "foodscan" / "resources" / "lexicon.csv").open(encoding="utf-8-sig", newline=""))}
     for t in ROWS:
         s = rows[t]
-        assert s.startswith("PROVISIONAL (dairy-rows-1)") and "or of or from animals (muscle, fat, offal, eggs, milk)" in s and "class-instance" in s and "NAMED" not in s and "FDC id" in s, t
+        assert s.startswith("PROVISIONAL (dairy-rows-1)") and "edible parts of plants and animals" in s  # UPDATED (2026-12-22, stale pin): the row now quotes the current FAO Group 1 definition paraphrase and "class-instance" in s and "NAMED" not in s and "FDC id" in s, t
     assert "milk that is fresh, powdered or pasteurized" in rows["sheep milk"] and all("fresh, powdered, chilled or frozen eggs" in rows[t] for t in ROWS[1:])

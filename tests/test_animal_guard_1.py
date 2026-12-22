@@ -72,7 +72,7 @@ def test_synthetic_row_provenance_is_class_instance_with_the_verified_example_an
     rows = {r["term"]: r["source"] for r in csv.DictReader((root / "src" / "foodscan" / "resources" / "lexicon.csv").open(encoding="utf-8-sig", newline=""))}
     for t in ROWS:
         s = rows[t]
-        assert s.startswith("PROVISIONAL (animal-guard-1)") and '"meat, poultry, fish and seafood, whole or cut into steaks, fillets and similar pieces"' in s, t
+        assert s.startswith("PROVISIONAL (animal-guard-1)") and 'meat, poultry, fish and seafood sold whole or cut into steaks, fillets and similar pieces (paraphrase)' in s, t
         assert "DRIED-G3-SCOPE: meat" in s and "class-instance" in s and "never NAMED" in s and "no taxonomic resolution" in s and "no alias" in s and "FDC id" in s and "Unprocessed (or natural)" not in s, t
 
 
@@ -87,7 +87,7 @@ def test_synthetic_dried_scope_is_meat_and_finfish_only_other_seafood_abstains_a
     src = tmp_path / "src"
     shutil.copytree(root / "src", src, ignore=shutil.ignore_patterns("__pycache__", "*.egg-info"))
     lex = src / "foodscan" / "resources" / "lexicon.csv"
-    base = 'PROVISIONAL (test overlay): ""meat, poultry, fish and seafood, whole or cut into steaks, fillets and similar pieces"" '
+    base = 'PROVISIONAL (test overlay): ""meat, poultry, fish and seafood sold whole or cut into steaks, fillets and similar pieces (paraphrase)"" '
     lex.write_text(lex.read_text(encoding="utf-8").rstrip("\n") + "\n" + f'testfish,whole_food,"{base}DRIED-G3-SCOPE: finfish."\ntestcrab,whole_food,"{base}DRIED-G3-SCOPE: none."\ntestmeat,whole_food,"{base}DRIED-G3-SCOPE: meat."\n', encoding="utf-8")
     texts = ["testfish", "dried testfish", "dried testcrab", "dehydrated testcrab", "testcrab", "testcrab powder", "dried testcrab, salt", "dried testmeat", "dried testfish powder", "dried rice"]
     code = ("import json,sys; from foodscan.pipeline import analyse_text; "
