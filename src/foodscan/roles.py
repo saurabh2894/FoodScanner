@@ -81,7 +81,7 @@ def role_notes(roles: tuple[str, ...], phrase: str) -> list[str]:
         if r["nova_status"] == "group4_listed":
             counted = _counted_as_marker(role)
             notes.append(f"Declared as {role}: the NOVA source lists {r['source_wording']} among the additive classes of ultra-processed foods ({src}). "
-                         + ("This tool counts that class on the label as a Group 4 marker." if counted else
+                         + ("So naming it on the label counts towards Group 4." if counted else
                             "This tool does not count this class as a marker yet, so it leaves the result uncertain."))
         elif r["nova_status"] == "group3_allowed":
             notes.append(f"Declared as {role}: no Group 4 marker detected for this role per {src}: it is not among the additive classes the source says are used only in "
@@ -90,7 +90,7 @@ def role_notes(roles: tuple[str, ...], phrase: str) -> list[str]:
         else:
             counted = _counted_as_marker(role)
             notes.append(f"Declared as {role}: this class is not named in the NOVA source read ({src}); "
-                         + ("this tool counts it as a marker on the basis of research/02, not of that source." if counted else "this tool does not use it to decide a group."))
+                         + ("we count it as a marker from our own rule notes, not from that source." if counted else "we do not use it to decide a group."))
     return notes
 
 
