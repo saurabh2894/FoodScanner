@@ -4,7 +4,9 @@
   "kind": "herb_spice",
   "clause": {
     "text": "culinary herbs and spices, whole or ground, fresh or dried, with thyme, oregano, mint, pepper, cloves and cinnamon given as examples (paraphrase)",
-    "where": "FAO 2019 (Monteiro et al., Ultra-processed foods, diet quality, and health using the NOVA classification system), Table 1, Group 1 examples, p. 11",
+
+    "verbatim": "herbs and spices used in culinary preparations, such as thyme, oregano, mint, pepper, cloves and cinnamon, whole or powdered, fresh or dried",
+    "verbatim_where": "FAO 2019, Table 1, Group 1 EXAMPLES column, p. 11 (read from ca5644en.pdf, sha256 c8024c19..., 2026-12-22)",    "where": "FAO 2019 (Monteiro et al., Ultra-processed foods, diet quality, and health using the NOVA classification system), Table 1, Group 1 examples, p. 11",
     "url": "https://www.fao.org/3/ca5644en/ca5644en.pdf",
     "pdf_sha256": "c8024c194a8294a0355759877712ea7f61d4da62efc4dec46f3889821b19ceff",
     "unconditioned": "The clause carries no parenthetical condition (unlike nuts and juices): the forms it allows are 'whole or powdered, fresh or dried'. Anything outside those forms is outside the clause."
