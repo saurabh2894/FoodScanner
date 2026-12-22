@@ -138,6 +138,7 @@
         <button class="chip" data-example="truncated">Cut-off list</button>
       </div>
       <div class="row"><button class="btn" id="analyse" type="button">Analyse</button></div>
+      <p class="status" id="input-status" role="status"></p>
       <div class="row" id="recent-row" aria-label="Recent scans" hidden><span class="hint">Recent scans:</span></div>
     </div>
 
@@ -191,7 +192,7 @@
     if (a.retake) return "We cannot read an ingredient list in this photo. Take the photo again, or paste the text.";
     if (classLevel(a)) return "We know the name of each ingredient. But a name does not show how the ingredient was made. So we give no group. The details below tell why.";
     if (vocabGapOnly(a)) return "The list looks complete, but we do not know every word in it yet. We give no group rather than guess. The reason below names the words we do not know. This is a gap in our word list, not in your list.";
-    if (!a.answered) return "We cannot put this in a group with this text. Make sure the whole ingredient list is there.";
+    if (!a.answered) return "We cannot give a group for this list yet. The details below say what stopped it.";
     return (GROUP_MEANS[String(a.group)] || "") + " This is about how the food is made. It is not about health or safety.";
   }
   // Class-level match: a hold where every item was recognised by name (so the reason is a recognition reason, not a missing-vocabulary,
@@ -516,14 +517,39 @@
       history.replaceState(null, "", "#q=" + encodeText(text));
     } catch (e) {}
   }
+  function setInputStatus(msg) { var n = $("input-status"); if (n) n.textContent = msg || ""; }
   function run(source) {
     stopPhotoForText();
     var text = $("label-text").value;
+    // review-ui-2: an empty box produces no result at all. Before this, pressing Analyse with nothing typed mounted a result
+    // card whose only content was a hint, which reads as a verdict on an empty label.
+    if (!String(text || "").trim()) {
+      resultBox(activeResultTab).textContent = "";
+      setInputStatus("There is no text to read yet. Paste an ingredient list, or pick an example, then press Analyse.");
+      return;
+    }
+    setInputStatus("");
     render(engine.analyseText(text, { source: source || "text" }), "text");
     setResultLink(text);
     rememberScan(text);
   }
-  $("label-text").addEventListener("input", function () { stopPhotoForText(); resultBox("text").textContent = ""; });
+  // review-ui-2: editing the text keeps the result in step. It used to blank the result on every keystroke, so a one-character
+  // correction looked like the analysis had failed. Once a result is on screen the panel follows the text (short debounce).
+  var liveEditTimer = null;
+  $("label-text").addEventListener("input", function () {
+    stopPhotoForText();
+    var text = $("label-text").value;
+    if (!String(text || "").trim()) { resultBox(activeResultTab).textContent = ""; return; }
+    if (!String($("result").textContent || "").trim()) return;      // nothing analysed yet: wait for Analyse
+    clearTimeout(liveEditTimer);
+    liveEditTimer = setTimeout(function () {
+      var t = $("label-text").value;
+      if (!String(t || "").trim()) return;
+      setInputStatus("");
+      render(engine.analyseText(t, { source: "text" }), "text");
+      setResultLink(t);
+    }, 250);
+  });
 
   // Last three scans, kept in this browser only (no upload), for side-by-side comparison. Small on purpose: three short entries.
   var RECENT_KEY = "foodscan.recent", RECENT_MAX = 3, RECENT_CHARS = 240;
