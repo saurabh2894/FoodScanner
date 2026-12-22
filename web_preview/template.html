@@ -84,6 +84,9 @@
   pre { margin: .5rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 .82rem/1.5 var(--font-mono); }
   @media (max-width: 480px) { .scale { grid-template-columns: repeat(2, 1fr); } .step span { font-size: .78rem; } }
   .what-means { font-size: 1.02rem; margin: .5rem 0 .9rem; }
+  /* review-ui-4: the result card is a grid, so a child's own margins were added to the grid gap and left a 29-43 px hole
+     between two paragraphs. Inside the result card the grid gap is the only spacing. */
+  #result .panel > * { margin-top: 0; margin-bottom: 0; }
   .shopper-summary { margin: .9rem 0 .5rem; }
   .actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 1rem 0 .6rem; }
   .actions .action-status { font-size: .8rem; color: var(--muted); }
@@ -298,7 +301,7 @@
     });
     var box = el("div", { "class": "ins" }, [
       el("h3", { text: "Additive codes (INS numbers)" }),
-      el("p", { "class": "hint", text: uses.length + (uses.length === 1 ? " code" : " codes") + " found: " + named + " with a usable decision rule, " + unknown + " without." })
+      el("p", { "class": "hint", text: uses.length + (uses.length === 1 ? " additive code found" : " additive codes found") + (unknown ? "; " + unknown + (unknown === 1 ? " has" : " have") + " no rule here yet." : ".") })
     ]);
     groups.forEach(function (g) {
       var title = g.ingredient.split("(")[0].replace(/[\s,;:*-]+$/, "").trim() || g.ingredient;
@@ -361,6 +364,12 @@
     $("photo-analyse").disabled = !photoFile;
     $("photo-status").textContent = photoFile ? "Photo reading stopped because you changed or analysed the text. Press Read photo and analyse to read the photo again." : "";
   }
+  // review-ui-4: a short, single-line echo of the analysed text for the result card header.
+  function sourceSnippet(t) {
+    var s = String(t || "").replace(/\s+/g, " ").trim();
+    if (s.length > 90) s = s.slice(0, 90).replace(/\s+\S*$/, "").replace(/[\s,;:.\-]+$/, "") + "…";
+    return s;
+  }
   function render(a, which) {
     which = which || "text";
     if (which !== shownResultTab) { detachShownResult(); shownResultTab = which; }
@@ -372,7 +381,9 @@
         return el("div", { "class": "step", "data-n": s[0], "data-on": String(a.answered && String(a.group) === s[0]) },
           [el("b", { text: s[0] }), el("span", { text: s[1] })]);
       }));
-    card.appendChild(el("p", { "class": "hint result-source", text: which === "photo" ? "This is the result for the text we read from this photo." : "This is the result for the last text you analysed." }));
+    // review-ui-4: on a phone the page scrolls the result to the top, so the analysed text is off-screen. The card now names the
+    // list it belongs to instead of only saying it is "the last text you analysed".
+    card.appendChild(el("p", { "class": "hint result-source", text: which === "photo" ? "This is the result for the text we read from this photo." : "This is the result for: \"" + sourceSnippet(a.text) + "\"" }));
     var det = el("details", { "class": "more" }, [el("summary", { text: "Show details" })]);
     card.appendChild(el("h2", { text: a.answered ? a.headline : holdHeadline(a) }));
     card.appendChild(scale);
