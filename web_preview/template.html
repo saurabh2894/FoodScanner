@@ -764,6 +764,9 @@
 
   function assetUrl(p) { return new URL(p, document.baseURI).href; }
   var STALL_MS = 45000;   // no progress message for this long: stop and say so
+  // photo-total-cap-1: the stall check above only fires when nothing reports progress. A reader that keeps reporting progress but never
+  // finishes would tick the seconds forever, which is what a "never finishes" report looks like. A whole read also gets a hard ceiling.
+  var READ_CAP_MS = 150000;
 
   // The preview is a small, self-contained thumbnail (a data: URL drawn once at selection time). It does not hold a blob URL to the live file and does not keep a full-resolution
   // decode alive for the life of the page, so a camera/cloud file that changes or goes away later, or memory pressure during the long reading, cannot turn it into a broken image.
@@ -848,6 +851,10 @@
       var secs = Math.round((Date.now() - t0) / 1000);
       if (Date.now() - lastEvent > STALL_MS) {
         fail("Reading stalled at “" + stage + "” after " + secs + " s" + (lastError ? " (" + lastError + ")" : "") + ".");
+        return;
+      }
+      if (Date.now() - t0 > READ_CAP_MS) {
+        fail("Reading took longer than " + Math.round(READ_CAP_MS / 1000) + " s and was stopped at “" + stage + "”. Take the photo again with the panel filling the picture, or paste the text in the Paste tab. We did not change your pasted text.");
         return;
       }
       say(stage + "… " + secs + " s");
