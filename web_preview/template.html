@@ -926,13 +926,27 @@
       if (over) return;
       over = true; btn.disabled = false; activeRun = null;
       resultBox("text").textContent = "";
-      if (retake === null) $("label-text").value = text;   // keep the paste field untouched when no ingredient list was read
+      // photo-keeps-paste-1: a read never replaces pasted text without saying so. When the paste field already holds different
+      // text, it stays as it is and the read text is offered with one button, so nothing a person typed is lost.
+      var priorPaste = $("label-text").value.trim(), keptPaste = retake === null && priorPaste && priorPaste !== text.trim();
+      if (retake === null && !keptPaste) $("label-text").value = text;   // keep the paste field untouched when no ingredient list was read
       var finalA = engine.analyseText(text, { source: "ocr" });
       finalA.retake = retake;
       finalA.reading_conflict = rotUsed ? null : readingConflict;
       ocrNotes.forEach(function (n) { finalA.warnings.push(n); });
       render(finalA, "photo");
       if (retake) status.textContent = "We cannot read an ingredient list in this photo. Take the photo again, or paste the text in the Paste tab. We did not change your pasted text.";
+      else if (keptPaste) {
+        status.textContent = "Done" + note + ". We left your pasted text as it was. ";
+        var useRead = document.createElement("button");
+        useRead.type = "button"; useRead.textContent = "Use the text we read";
+        useRead.addEventListener("click", function () {
+          $("label-text").value = text;
+          useRead.remove();
+          status.textContent = "Done" + note + ". The text we read is in the Paste tab. Check it, fix any mistakes and press Analyse again.";
+        });
+        status.appendChild(useRead);
+      }
       else status.textContent = "Done" + note + ". The text we read is in the Paste tab. Check it, fix any mistakes and press Analyse again.";
     } catch (e) {
       fail("Photo reading failed: " + String((e && e.message) || e).slice(0, 160) + ".");
