@@ -172,7 +172,7 @@ CORPUS = ['Ingredients: Mixed Spices (Clove, Cinnamon, Chilli) Preservative (INS
     # pmc-decisions-2 (tests/test_pmc_reresearch_2.py, SYNTHETIC)
     "Ingredients: Coconut fat", "Ingredients: Rice, coconut fat.", "Ingredients: Rice, hydrogenated coconut fat.", "Ingredients: Rice, glucose syrup.", "Ingredients: Rice, dehydrated onion, caster sugar, natural vinegar.",
     # dehydrated-policy-1 (tests/test_dehydrated_forms_1.py, SYNTHETIC)
-    "Ingredients: Dehydrated onion", "Ingredients: Rice, onion flakes, salt.", "Ingredients: Rice, onions flakes.", "Ingredients: Dehydrated vegetable, rice.", "Ingredients: Dehydrated potato flakes, rice.", "Ingredients: Rice, fried onion flakes.", "Ingredients: Rice, corn flakes, chilli flakes.",
+    "Ingredients: Dehydrated onion", "Ingredients: Dehydrated beef.", "Ingredients: Dehydrated chicken.", "Ingredients: Dehydrated crab.", "Ingredients: Rice, onion flakes, salt.",  # dehydrated-word-1: the animal dried-form scope "Ingredients: Rice, onions flakes.", "Ingredients: Dehydrated vegetable, rice.", "Ingredients: Dehydrated potato flakes, rice.", "Ingredients: Rice, fried onion flakes.", "Ingredients: Rice, corn flakes, chilli flakes.",
     # marker-rows-2 (tests/test_marker_rows_2.py, SYNTHETIC): whey powder / whey solids are strong markers; whey protein bars and look-alikes are not read as them
     "Ingredients: Rice, whey powder, salt.", "Ingredients: Rice, whey solids.", "Ingredients: Milk, whey.", "Ingredients: Rice, Whey Powder (from milk).", "Ingredients: Rice, whey protein.",
     # ampersand split (tests/test_ampersand_split_1.py, SYNTHETIC + the owner's acceptance label): shared modifier, shared percentage, negative controls
