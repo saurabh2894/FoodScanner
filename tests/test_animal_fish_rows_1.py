@@ -1,4 +1,4 @@
-"""animal-fish-rows-1 (SYNTHETIC): 68 fish and seafood rows as source-stated food labels, class-instance of the FAO Group 1 example 'meat, poultry, fish and seafood, whole or cut into steaks, fillets and similar pieces' (never NAMED, no
+"""animal-fish-rows-1 (SYNTHETIC): 68 fish and seafood rows as source-stated food labels, class-instance of the FAO Group 1 example 'meat, poultry, fish and seafood sold whole or cut into steaks, fillets and similar pieces (paraphrase)' (never NAMED, no
 aliases, no taxonomy). They sit on the animal guard of animal-guard-1: dried -> Group 3, any powder abstains, salted/smoked/cured/canned/breaded/battered/fried/minced/formed forms abstain. Labels follow the source spelling (queen crab,
 spot, pumpkin seed sunfish); generic names (salmon, tuna, fish, shrimp, crab, lobster) and aliases (snow crab, spot croaker, pumpkinseed sunfish) stay unrecognised."""
 from __future__ import annotations
@@ -91,4 +91,4 @@ def test_synthetic_generic_names_and_aliases_stay_unrecognised(t):
 def test_synthetic_row_provenance_is_class_instance_with_the_verified_example_only():
     for t in ROWS:
         s = LEX[t]
-        assert '"meat, poultry, fish and seafood, whole or cut into steaks, fillets and similar pieces"' in s and "never NAMED" in s and "no taxonomic resolution" in s and "no alias" in s and "FDC id" in s and "Unprocessed (or natural)" not in s, t
+        assert 'meat, poultry, fish and seafood sold whole or cut into steaks, fillets and similar pieces (paraphrase)' in s and "never NAMED" in s and "no taxonomic resolution" in s and "no alias" in s and "FDC id" in s and "Unprocessed (or natural)" not in s, t
