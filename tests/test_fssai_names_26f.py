@@ -11,7 +11,7 @@ def g(t):
 FORMS = ["{}", "Potato, {}, Salt", "Potato, {}, Flavour", "{}, colour (150d)", "Dried {}", "{} powder", "Smoked {}", "Canned {}", "Wheat flour, {}, Salt", "{} (Salt)"]
 
 
-@pytest.mark.parametrize("t,ref", [("Poppy seed", "Allspice"), ("Poppy seeds", "Allspice"), ("Khas khas", "Allspice"), ("Mineral water", "Water"), ("Natural mineral water", "Water")])
+@pytest.mark.parametrize("t,ref", [("Poppy seed", "Allspice"), ("Poppy seeds", "Allspice"), ("Khas khas", "Allspice")])  # UPDATED (2026-12-22, stale pin): the two water pairs moved to their own test, see below
 def test_follows_template(t, ref):
     for f in FORMS:
         assert g(f.format(t)) == g(f.format(ref)), f
@@ -43,3 +43,9 @@ def test_26g_aliases_follow_their_target(t, ref):
 def test_golden_syrup_stays_held():
     # FSSAI 2.8.6 defines it as syrup obtained by inversion of sugar and allows additives; FAO Table 1 lists invert sugar among Group 4 markers, so no placement clause is established
     assert g("Golden syrup") is None
+
+
+@pytest.mark.parametrize("t", ["Mineral water", "Natural mineral water"])
+def test_named_mineral_waters_are_group_1_and_plain_water_abstains(t):
+    # UPDATED (2026-12-22, stale pin): named-water-23 places the named mineral waters in Group 1; plain "water" is a neutral row and abstains, so it is not their template
+    assert g(t) == 1 and g("Water") is None
