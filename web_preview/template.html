@@ -285,11 +285,16 @@
   EFFECTS.weak_specific = EFFECTS.weak;
   EFFECTS.reference = { tone: "unknown", label: "Not used for the group", help: "A source page that was read names this code, but this project has no rule for it. So the code cannot decide a group. Unknown stays unknown. It does not show if the product is ultra-processed." };
   function effectOf(u) { if (u.declaration_only && !u.class_conflict) return {tone:"unknown",label:"Mentioned outside the ingredient list",help:"The label states this outside the ingredient list. Its code mapping alone cannot decide a group."}; if (u.class_conflict) return {tone:"unknown",label:"Label and code disagree",help:"We use no marker evidence from this entry until the mismatch is fixed."}; return u.name === null ? (u.ref_name ? EFFECTS.reference : EFFECTS.unknown) : (EFFECTS[u.strength] || EFFECTS.unlisted); }
+  // review-ui-8: the fallback used to cut the raw mapping text at 48 characters, so a reader saw "Project-maintained
+  // classification mapping; the c". The line now says whose mapping it is and keeps the citation when the row has one.
   function shortSource(src) {
     if (!src) return "";
     if (/^research\//.test(src)) return "Our own rule notes, not an outside source";
-    if (/Wikidata/i.test(src)) return "Project-maintained mapping (names and numbers from Wikidata)";
-    return src.slice(0, 48);
+    if (/Wikidata/i.test(src)) return "Our own mapping; names and numbers from Wikidata";
+    var url = /https?:\/\/[^\s;,)]+/.exec(src);
+    if (/Project-maintained/i.test(src)) return "Our own mapping" + (url ? "; " + url[0] : "");
+    if (url) return url[0];
+    return src.length > 48 ? src.slice(0, 48).replace(/\s+\S*$/, "") + "…" : src;
   }
   function insBlock(uses) {
     var named = uses.filter(function (u) { return u.name !== null && !u.class_conflict && !u.declaration_only; }).length, unknown = uses.length - named;
