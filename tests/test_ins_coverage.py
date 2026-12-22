@@ -54,9 +54,14 @@ def test_mapped_unlisted_code_does_not_decide_a_group(code):
 
 
 def test_unmapped_code_still_parses_without_crashing():
-    for t in ("Rice, INS 9999", "Rice, E999", "Rice, INS 415", "Rice, INS 412"):
+    # UPDATED (2026-12-22, ins-name-display-1): a code that ins_names.csv recognises is named in the reason, so 415 and 412 read
+    # as their substance instead of "not in local mapping". The group is unchanged: both still abstain, and their strength stays unlisted.
+    for t in ("Rice, INS 9999", "Rice, E999"):
         a = run(t)
         assert not a.answered and "not in local mapping" in a.reason
+    for code, name in (("415", "Xanthan Gum"), ("412", "Guar Gum")):
+        a = run(f"Rice, INS {code}")
+        assert not a.answered and f"INS {code} ({name})" in a.reason and "not in local mapping" not in a.reason
     assert [u.code for u in normalise_ingredient("Emulsifier (INS 9999)").ins] == ["9999"]
 
 
