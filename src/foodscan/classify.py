@@ -114,7 +114,7 @@ _CUT_PAIRS.update({"gizzard": frozenset(['chicken', 'turkey']), "gizzards": froz
 
 
 def _scoped_terms_for(word: str) -> frozenset:
-    return _scoped_animal_terms() if word in ("smoked", "cured", "steak", "steaks", "fillet", "fillets", "cut", "cuts", "mince") else _CUT_PAIRS.get(word) or _SCOPED_TERMS.get(word, frozenset())
+    return _scoped_animal_terms() if word in ("smoked", "cured", "dehydrated", "steak", "steaks", "fillet", "fillets", "cut", "cuts", "mince") else _CUT_PAIRS.get(word) or _SCOPED_TERMS.get(word, frozenset())  # dehydrated-word-1: the same animal rows the smoked/cured words are scoped to
 
 
 def _scoped_lookup(name: str, scoped: dict, lex: dict, idx: dict):
