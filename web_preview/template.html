@@ -143,10 +143,13 @@
     </div>
 
     <div id="pane-photo" class="pane" role="tabpanel" aria-labelledby="tab-photo" hidden>
-      <label class="field" for="photo">Photo of the ingredient panel (flat, well lit, English text)</label>
+      <label class="field" for="photo">Photo of the ingredient panel</label>
+      <p class="hint photo-cue">Fill the frame with the ingredient panel, flat and well lit. The reader reads English labels only.</p>
       <input type="file" id="photo" accept="image/*">
+      <input type="file" id="photo-camera" accept="image/*" capture="environment" hidden>
       <img id="photo-preview" alt="Selected label photo" hidden>
       <div class="row">
+        <button class="btn" id="take-photo" type="button">Take a photo</button>
         <button class="btn" id="photo-analyse" type="button" disabled>Read photo and analyse</button>
       </div>
       <p class="status" id="photo-status" role="status"></p>
@@ -205,6 +208,20 @@
   function vocabGapOnly(a) {
     return !!a && !a.answered && a.group === null && !a.retake && /^ingredients not in the local vocabulary/.test(String(a.reason || "")) && !!a.completeness &&
       (a.completeness.reasons || []).every(function (r) { return r === "the last item is not in the local vocabulary"; });
+  }
+  // review-ui-3 (owner decision, option B, 22 Dec): a list held only because of unknown words still shows what the words we
+  // DO know read on their own. The list keeps no group: the sentence says the reading is for the known words only, and the
+  // unknown words are named above it. Display only: the engine result and its reason are unchanged, and the reading comes
+  // from the same engine run on those words alone.
+  function knownWordsReading(a) {
+    if (!vocabGapOnly(a)) return "";
+    var unknown = a.unassessed || [], all = a.ingredients || [];
+    var known = all.filter(function (x) { return unknown.indexOf(x) < 0 && (a.unplaced || []).indexOf(x) < 0; });
+    if (!known.length || known.length === all.length) return "";
+    var part = null;
+    try { part = engine.analyseText(known.join(", "), { source: "text" }); } catch (e) { return ""; }
+    if (!part || !part.answered || part.group === null) return "";
+    return "On their own, the words we know read Group " + part.group + ": " + STEPS[part.group - 1][1] + ". That is not a group for the whole list.";
   }
   function holdHeadline(a) { return classLevel(a) ? "Class-level match: no NOVA group assigned" : "Not enough information to assign a NOVA group"; }
   function driverNames(a) {
@@ -330,7 +347,13 @@
   // Only the active input's result is mounted. The other tab's result is detached,
   // so it cannot look like a classification of the newly selected input.
   var activeResultTab = "text", savedResults = { text: document.createElement("div"), photo: document.createElement("div") };
-  function resultBox(which) { return which === activeResultTab ? $("result") : savedResults[which]; }
+  // review-ui-3: which tab's result is on screen. Switching tabs used to blank the page when the new tab had no result yet,
+  // so opening the Photo tab hid the result that was already there. The last result now stays visible, labelled with the
+  // input it belongs to, and the new tab's result replaces it when it arrives.
+  var shownResultTab = "text";
+  function detachShownResult() { var box = $("result"), owner = savedResults[shownResultTab]; if (box && owner) { while (box.firstChild) owner.appendChild(box.firstChild); } }
+  function attachResult(which) { var box = $("result"); while (savedResults[which].firstChild) box.appendChild(savedResults[which].firstChild); shownResultTab = which; }
+  function resultBox(which) { return which === shownResultTab ? $("result") : savedResults[which]; }
   function stopPhotoForText() {
     if (!activeRun) return;
     activeRun(); activeRun = null;
@@ -340,7 +363,8 @@
   }
   function render(a, which) {
     which = which || "text";
-    var box = resultBox(which);
+    if (which !== shownResultTab) { detachShownResult(); shownResultTab = which; }
+    var box = $("result");
     box.textContent = "";
     var card = el("div", { "class": "panel" + (a.answered ? "" : " abstain") });
     var scale = el("div", { "class": "scale", role: "img", "aria-label": a.answered ? "Level " + a.group + " of 4" : "No level assigned" },
@@ -354,12 +378,13 @@
     card.appendChild(scale);
     if (classLevel(a)) card.appendChild(el("p", { "class": "class-level-status", text: "Status: class-level match" }));
     card.appendChild(el("p", { "class": "what-means", text: "What this means: " + whatMeans(a) }));
+    var knownReading = knownWordsReading(a);
+    if (knownReading) card.appendChild(el("p", { "class": "known-words", text: knownReading }));
     var sum = shopperSummary(a);
     if (sum) card.appendChild(el("p", { "class": "shopper-summary", text: sum }));
-    det.appendChild(el("p", { "class": "classification-status", text: a.group === null ?
-      "Classification: no NOVA group assigned." : "Classification: NOVA group assigned." }));
+    // review-ui-3: the details panel no longer restates the verdict ("Classification: ...") or repeats a status line that the
+    // coverage section below already gives in plain words. The reason stays where it is, on the card itself.
     if (a.group === null) card.appendChild(el("p", { "class": "classification-reason", text: "Reason: " + a.reason }));
-    det.appendChild(el("p", { "class": "text-completeness", text: "Text completeness: " + a.completeness.status }));
     if (a.answered) det.appendChild(el("p", { "class": "hint", text: "This NOVA group comes from the ingredient text on the label. It does not show if an ingredient or product is safe or healthy." }));
     (a.warnings || []).forEach(function (w) { card.appendChild(el("p", { "class": "warn", text: "Warning: " + w })); });
     if (a.reading_conflict) {
@@ -434,11 +459,19 @@
     }
     if (a.completeness && a.completeness.words && a.completeness.words.in_list) {
       var c = a.completeness, w = c.words;
-      var assessmentCaption = a.group === null ? "We could not give this product a NOVA group."
-        : c.assessed.not_assessed + " of " + c.assessed.items + " items are not fully assessed.";
+      // review-ui-3: plain words, and only the counts that are not zero. "9 words read as ingredients (100% of the list
+      // region); 0 not read, 0 unaccounted..." read as internal bookkeeping, and the verdict sentence repeated the headline.
+      var plain = ["We read " + w.in_list + (w.in_list === 1 ? " word" : " words") + " as ingredients" + (c.list_share >= 0.995 ? ", which is the whole list." : ", about " + Math.round(c.list_share * 100) + "% of the words after the heading.")];
+      if (w.not_read) plain.push("We did not read " + w.not_read + (w.not_read === 1 ? " word" : " words") + ".");
+      if (w.unaccounted) plain.push("We cannot place " + w.unaccounted + (w.unaccounted === 1 ? " word" : " words") + ".");
+      if (w.excluded) plain.push(w.excluded + (w.excluded === 1 ? " word comes" : " words come") + " after the list.");
+      if (w.composition) plain.push(w.composition + " words describe the milk content, not ingredients.");
+      if (w.declared) plain.push(w.declared + " words name additives on a Contains line.");
+      if (a.answered && c.assessed.not_assessed) plain.push(c.assessed.not_assessed + " of " + c.assessed.items + " items are not fully assessed.");
+      plain.push("This does not prove the words or the list are exactly right.");
       det.appendChild(el("div", {}, [
         el("h3", { text: "How much of the text was read" }),
-        el("p", { "class": "hint coverage-caption", text: w.in_list + " words read as ingredients (" + Math.round(c.list_share * 100) + "% of the list region); " + w.not_read + " not read, " + w.unaccounted + " unaccounted, " + w.excluded + " set aside after the list, " + (w.composition ? w.composition + " identified as milk-composition metadata, " : "") + w.declared + " declared. " + assessmentCaption + " " + (c.status === "complete" ? "We accounted for all the text we know. This does not prove that the characters, digits or list are complete or correct." : "This shows how much text we read. It does not prove that the characters, digits or list are complete or correct.") }),
+        el("p", { "class": "hint coverage-caption", text: plain.join(" ") }),
         el("ul", { "class": "plain" }, c.reasons.map(function (r) { return el("li", { text: r }); }))
       ]));
     }
@@ -456,11 +489,16 @@
         el("ul", { "class": "plain" }, a.unplaced.map(function (u) { return el("li", { "class": "mono", text: u }); }))
       ]));
     }
-    if (a.unassessed && a.unassessed.length) {
-      det.appendChild(el("div", {}, [
+    // review-ui-3: on a hold these items are already named in "Why no group is assigned" and again in the reason line, so they
+    // are not listed a third time here. On an answered result every item stays listed.
+    var unassessedLeft = (a.unassessed || []).filter(function (u) {
+      return a.answered || !(openItems || []).some(function (x) { return x.item === u; });
+    });
+    if (unassessedLeft.length) {
+      det.appendChild(el("div", { "class": "unassessed-block" }, [
         el("h3", { text: "Items we could not judge" }),
         el("p", { "class": "hint", text: "Not in the vocabulary, or we did not assess them alone. We may have assessed the contents of a group name." }),
-        el("ul", { "class": "plain" }, a.unassessed.map(function (u) { return el("li", { "class": "mono", text: u }); }))
+        el("ul", { "class": "plain" }, unassessedLeft.map(function (u) { return el("li", { "class": "mono", text: u }); }))
       ]));
     }
     det.appendChild(el("details", {}, [el("summary", { text: "Raw text analysed" }), el("pre", { text: a.text })]));
@@ -518,6 +556,15 @@
     } catch (e) {}
   }
   function setInputStatus(msg) { var n = $("input-status"); if (n) n.textContent = msg || ""; }
+  // review-ui-3: on a phone the result sat below the fold, so pressing Analyse looked like nothing happened. Narrow screens
+  // now bring the result to the top of the screen once it exists. Only a deliberate run scrolls; live editing never moves it.
+  function revealResult() {
+    try {
+      if (!window.matchMedia || !window.matchMedia("(max-width: 560px)").matches) return;
+      var box = $("result");
+      if (box && box.scrollIntoView) box.scrollIntoView({ block: "start" });
+    } catch (e) {}
+  }
   function run(source) {
     stopPhotoForText();
     var text = $("label-text").value;
@@ -532,6 +579,7 @@
     render(engine.analyseText(text, { source: source || "text" }), "text");
     setResultLink(text);
     rememberScan(text);
+    revealResult();
   }
   // review-ui-2: editing the text keeps the result in step. It used to blank the result on every keystroke, so a one-character
   // correction looked like the analysis had failed. Once a result is on screen the panel follows the text (short debounce).
@@ -600,10 +648,10 @@
 
   function selectTab(which) {
     if (which !== activeResultTab) {
-      var box = $("result"), old = savedResults[activeResultTab], next = savedResults[which];
-      while (box.firstChild) old.appendChild(box.firstChild);
-      while (next.firstChild) box.appendChild(next.firstChild);
+      detachShownResult();                                    // the visible result goes back with the tab it belongs to
       activeResultTab = which;
+      if (savedResults[which].childNodes.length) attachResult(which);
+      else if (savedResults[shownResultTab].childNodes.length) attachResult(shownResultTab);   // nothing for this tab yet: keep the last result on screen
     }
     ["text", "photo"].forEach(function (t) {
       var on = t === which;
@@ -678,6 +726,7 @@
 
   // The result area is what people look at, so progress and failures show there, not only in the small status line.
   function showCard(title, lines, abstain) {
+    if (activeResultTab === "photo" && shownResultTab !== "photo") { detachShownResult(); shownResultTab = "photo"; }
     var box = resultBox("photo");
     box.textContent = "";
     var card = el("div", { "class": "panel" + (abstain ? " abstain" : "") }, [el("h2", { text: title })]);
@@ -737,6 +786,10 @@
     });
   }
   $("photo").addEventListener("change", function (ev) { applySelection(ev.target.files && ev.target.files[0] || null); });
+  // review-ui-3: the photo tab had no camera cue. This button opens the camera on a phone (capture="environment"); the plain
+  // file input above still lets anyone pick a photo already on the device.
+  $("take-photo").addEventListener("click", function () { $("photo-camera").click(); });
+  $("photo-camera").addEventListener("change", function (ev) { applySelection(ev.target.files && ev.target.files[0] || null); });
   // A picker that is dismissed fires "cancel". Browsers differ on whether they keep or clear the previous selection, so the input is the truth: nothing changes when it still
   // holds the photo already in use (this also makes a dispatched synthetic "cancel" harmless); an emptied input is a removal like any other.
   $("photo").addEventListener("cancel", function (ev) { var f = ev.target.files && ev.target.files[0] || null; if (f !== photoFile) applySelection(f); });
