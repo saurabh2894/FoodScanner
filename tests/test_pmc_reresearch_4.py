@@ -10,6 +10,9 @@ DEC = json.loads((ROOT / "data" / "ingest" / "pmc_decisions_4.json").read_text(e
 RES = ROOT / "src" / "foodscan" / "resources"
 
 
+KIND = {r["term"]: r["kind"] for r in csv.DictReader((RES / "lexicon.csv").open(encoding="utf-8-sig", newline=""))}  # UPDATED (2026-12-22): kind lets a parked term be recognised by name only
+
+
 def _col(name, col="term"):
     return {r[col] for r in csv.DictReader((RES / name).open(encoding="utf-8-sig", newline=""))}
 
@@ -51,10 +54,11 @@ def test_synthetic_approved_terms_are_shipped_and_parked_or_conflicted_terms_are
             assert t in lex, t
         elif k == "ACCEPT_SYNONYM":
             assert t in syn, t
-        elif t in ("glucose syrup", "liquid glucose", "malt extract"):
+        elif t in ("glucose syrup", "liquid glucose", "malt extract", "cereal extract"):  # UPDATED (2026-12-22): cereal extract shipped in derived-markers-3
             assert t in mk and t not in lex and t not in syn, t  # fardet-markers-24: shipped as markers on a second admissible source
         else:
-            assert t not in lex and t not in syn and t not in mk, t
+            # UPDATED (2026-12-22, stale pin): a PARK term may later be added as a recognition-only ('unplaced') entry by name (PR #49 named cocoa solids); no group effect, so the decision stays parked
+            assert (t not in lex or KIND.get(t) == "unplaced") and t not in syn and t not in mk, t
 
 
 def test_synthetic_the_three_withdrawn_marker_proposals_are_held_with_the_exact_gap_and_are_not_markers():
