@@ -64,8 +64,8 @@ def test_synthetic_row_provenance_has_clause_inference_and_no_purity_claim():
     for t in ROWS:
         s = rows[t]
         assert s.startswith("PROVISIONAL (fats-rows-1)") and "FDC id" in s and "NAMED" not in s and "pure" not in s.replace("purity", "") and "no purity or ingredient-list claim" in s, t
-    assert "exact-named" in rows["lard"] and "butter and lard obtained from milk and pork" in rows["lard"]
+    assert "exact-named" in rows["lard"] and "butter and lard made from milk and pork" in rows["lard"]  # UPDATED (2026-12-22, stale pin): the row quotes the current FAO paraphrase "butter and lard made from milk and pork"
     for t in ("wheat germ oil", "oat oil", "corn oil"):
         assert "general definition" in rows[t] and "class-instance of the definition" in rows[t], t
-    assert "notably olives" in rows["almond oil"] and "class-instance of vegetable oils" in rows["almond oil"]
+    assert "pressed from seeds, nuts or fruit" in rows["almond oil"] and "class-instance of vegetable oils" in rows["almond oil"]  # UPDATED (2026-12-22, stale pin): the row quotes the current FAO paraphrase, which no longer says "notably olives"
     assert "nutmeg butter" not in rows and "ucuhuba butter" not in rows
