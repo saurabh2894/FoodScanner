@@ -55,9 +55,13 @@ def _helper():
 
 
 def test_template_uses_the_helper_before_the_generic_hold_message():
-    assert TEMPLATE.index("if (vocabGapOnly(a))") < TEMPLATE.index("Make sure the whole ingredient list is there")
+    # UPDATED (review-ui-2, 2026-12-22): the generic hold line no longer blames the user. It used to read "Make sure the whole
+    # ingredient list is there", which accuses a complete list of being incomplete; it now says what stopped it. The order this
+    # test guards is unchanged: the vocabulary-gap sentence still comes first.
+    assert TEMPLATE.index("if (vocabGapOnly(a))") < TEMPLATE.index("We cannot give a group for this list yet")
     # UPDATED (vocab-gap-msg, owner copy 2026-12-18): the sentence was shortened and now ends "This is a gap in our word list, not in your list."
     assert "This is a gap in our word list, not in your list." in TEMPLATE
+    assert "Make sure the whole ingredient list is there" not in TEMPLATE
 
 
 GAP = "Ingredients: Oats, Cranberries, Sugar, Salt."
@@ -95,4 +99,6 @@ def test_browser_shows_the_gap_message_only_for_a_vocabulary_gap():
     assert r.returncode == 0, r.stderr[-400:]
     gap, cut = json.loads(r.stdout.strip().splitlines()[-1])
     assert "gap in our word list" in gap and "whole ingredient list" not in gap
-    assert "Make sure the whole ingredient list is there" in cut
+    # UPDATED (review-ui-2, 2026-12-22): the generic hold line no longer blames the user for a complete list, so the cut-off case
+    # now reads the neutral line. Both cases are pinned: the vocabulary-gap sentence still names the gap, the other says what stopped it.
+    assert "We cannot give a group for this list yet" in cut and "Make sure the whole ingredient list is there" not in cut
