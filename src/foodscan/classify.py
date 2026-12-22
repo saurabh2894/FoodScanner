@@ -19,7 +19,7 @@ import re
 from dataclasses import dataclass, field
 from functools import cache
 
-from .normalise import Ingredient, flatten, normalise_ingredient, normalise_list, _split_brackets, is_additive_absence_claim
+from .normalise import Ingredient, flatten, normalise_ingredient, normalise_list, _split_brackets, is_additive_absence_claim, _ins_reference, canonical_code  # ins-name-display-1: display names for a recognised code
 from .tables import load_table
 
 
@@ -851,7 +851,11 @@ def _hits_for(ing: Ingredient) -> list[_Hit]:
     for use in ing.ins:
         row = ins_table.get(use.code)
         if row is None:
-            hits.append(_Hit("unlisted", "unlisted_additive", f"INS {use.code} (not in local mapping)", "no source: code absent from ins_map.csv"))
+            # ins-name-display-1: a code that ins_names.csv recognises is named in the reason, so a person reads
+            # "INS 415 (xanthan gum)" instead of "not in local mapping". Display only: the strength stays unlisted and no group moves.
+            known = _ins_reference().get(canonical_code(use.code))
+            label = f"INS {use.code} ({known['name']})" if known else f"INS {use.code} (not in local mapping)"
+            hits.append(_Hit("unlisted", "unlisted_additive", label, "no source: code absent from ins_map.csv"))
         else:
             hits.append(_Hit(row["strength"], "ins", f"INS {use.code} ({row['name']})", row["source"]))
     # research/02: pectin (INS 440) is consistent with group 3 even though it can be
