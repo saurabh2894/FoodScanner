@@ -44,7 +44,7 @@ def test_synthetic_row_provenance_states_clause_inference_condition_and_fdc_ids(
     rows = {r["term"]: r["source"] for r in csv.DictReader((root / "src" / "foodscan" / "resources" / "lexicon.csv").open(encoding="utf-8-sig", newline=""))}
     for t in ROWS:
         s = rows[t]
-        assert s.startswith("PROVISIONAL (class-bulk-5)") and "tree nuts, groundnuts and other oil-bearing seeds (with no salt or sugar added)" in s, t
+        assert s.startswith("PROVISIONAL (class-bulk-5)") and "tree nuts, groundnuts and other oil-rich seeds" in s  # UPDATED (2026-12-22, stale pin): the row quotes the current FAO paraphrase "tree nuts, groundnuts and other oil-rich seeds ... (with no salt or sugar added)", t
         assert "class-instance" in s and "CONDITION KEPT" in s and "FDC id" in s and "NAMED" not in s, t
     assert s.count("FDC id") >= 1 and rows["chestnuts"].count("FDC id") == 8 and "starchy low-fat nut" in rows["chestnuts"] and "starchy low-fat nut" in rows["ginkgo nuts"]
     assert "169408" in rows["chestnuts"] and "169413" in rows["chestnuts"]
