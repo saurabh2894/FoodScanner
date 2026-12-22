@@ -300,7 +300,7 @@
       groups[index[key]].items.push(u);
     });
     var box = el("div", { "class": "ins" }, [
-      el("h3", { text: "Additive codes (INS numbers)" }),
+      el("h3", { text: "Additives on the label" }),
       el("p", { "class": "hint", text: uses.length + (uses.length === 1 ? " additive code found" : " additive codes found") + (unknown ? "; " + unknown + (unknown === 1 ? " has" : " have") + " no rule here yet." : ".") })
     ]);
     groups.forEach(function (g) {
@@ -311,7 +311,8 @@
         var eff = effectOf(u);
         var refOnly = u.name === null && !!u.ref_name;
         var name = el("span", { "class": "ins-name" + (u.name === null && !refOnly ? " missing" : ""), text: u.name !== null ? u.name : (refOnly ? u.ref_name : "Code not in the table") });
-        var roles = (u.classes || []).filter(function (c) { return c.toLowerCase() !== (u.name || "").toLowerCase(); });   // do not repeat the name as a role
+        // do not repeat the name as a role, and do not repeat the group heading above it (review-ui-7)
+        var roles = (u.classes || []).filter(function (c) { return c.toLowerCase() !== (u.name || "").toLowerCase() && c.toLowerCase() !== title.toLowerCase(); });
         if (roles.length) name.appendChild(el("span", { "class": "ins-roles" }, roles.map(function (c) { return el("span", { "class": "role", text: c }); })));
         var main = el("div", {}, [name]);
         if (refOnly) {      // display only: a recognised code with no processing rule; never a decision input
@@ -522,7 +523,7 @@
         el("ul", { "class": "plain" }, unassessedLeft.map(function (u) { return el("li", { "class": "mono", text: u }); }))
       ]));
     }
-    det.appendChild(el("details", {}, [el("summary", { text: "Raw text analysed" }), el("pre", { text: a.text })]));
+    det.appendChild(el("details", {}, [el("summary", { text: "The label text we read" }), el("pre", { text: a.text })]));
     var actions = el("div", { "class": "actions" });
     var actionStatus = el("span", { "class": "action-status", role: "status" });
     function resultText() {
