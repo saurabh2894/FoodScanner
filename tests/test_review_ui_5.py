@@ -25,6 +25,8 @@ out.headline=await p.locator('#result h2').first().innerText();
 await p.locator('#result details.more > summary').click();await p.waitForTimeout(300);
 out.details=await p.locator('#result details.more').innerText();
 out.unassessedBlocks=await p.locator('#result .unassessed-block').count();
+out.mainLandmark=await p.locator('main').count();
+out.resultRegion=await p.evaluate(()=>{const r=document.getElementById('result');return r.getAttribute('role')+'|'+r.getAttribute('aria-label');});
 out.roleChipsFirstRow=await p.evaluate(()=>{const r=document.querySelectorAll('#result .ins .ins-row')[0];return r?r.querySelectorAll('.role').length:-1;});
 out.card=await p.locator('#result').innerText();
 await b.close();srv.close();console.log(JSON.stringify(out));});
@@ -81,3 +83,7 @@ def test_review_ui_5_details_wording():
     # review-ui-8: the source line used to be the raw mapping text cut at 48 characters.
     assert "our own mapping; names and numbers from wikidata" in low
     assert "project-maintained classification mapping" not in low
+
+    # review-ui-9: a page-level landmark for screen readers, and a labelled result region
+    assert o["mainLandmark"] == 1, o["mainLandmark"]
+    assert o["resultRegion"] == "region|Result", o["resultRegion"]
