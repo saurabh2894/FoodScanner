@@ -13,7 +13,7 @@ from foodscan.pipeline import analyse_text
 ROOT = Path(__file__).resolve().parents[1]
 ONE = "Ingredients: Milk, spices"
 SEVERAL = "Ingredients: Milk & Milk Solids."
-NEIGHBOUR = "Ingredients: Coriander, Salt."
+NEIGHBOUR = "Ingredients: Sugar, salt."
 SCRIPT = r"""
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs');
 const dist=process.argv[2],lists=JSON.parse(process.argv[3]);
