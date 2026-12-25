@@ -145,11 +145,29 @@ def test_colon_quantity_in_cli_and_flask_driver():
 
 
 def test_browser_result_display_matches_python():
-    cases = [
-        [case[0], expected_display(*case)[1],
-         ["Rice flour", "(60 g)"] if case[0] == COLON_DRIVER_LABEL else None]
-        for case in CASES
-    ]
+    # UPDATED (review-ui-3): the browser uses shopper-facing reasons and coverage instead of CLI status lines.
+    mix = "We know the ingredients, but this mix does not fit our rules for group 1, 2 or 3."
+    reasons = {
+        "Ingredients: Rice 60%, jackfruit seed paste.": "We do not know these words yet: jackfruit seed paste.",
+        "Nutrition facts only: energy 450 kcal": "No ingredients found in this text.",
+        "Wheat flour 50%, Sugar 20%, Salt": "This list has flour, and the label alone does not tell if the food was made like fresh bakery food or in a factory.",
+        "Sugar 20%, Salt": mix,
+        "Ingredients: Sugar: 12%, salt.": mix,
+        "Rice brown:": "A section name may be joined to an ingredient, so we cannot be sure of the items.",
+        "Ingredients: Rice: 60% wheat, salt.": "We do not know these words yet: Rice: 60% wheat.",
+        "Rice 60% salt": "We do not know these words yet: Rice 60% salt.",
+    }
+    cases = []
+    for text, group, completeness, ingredients in CASES:
+        analysis, _ = expected_display(text, group, completeness, ingredients)
+        coverage = analysis.completeness
+        cases.append([text, {
+            "level": f"Level {group} of 4" if group else "No level assigned",
+            "reason": reasons[text] if group is None else None,
+            "ingredients": WEB_INGREDIENTS.get(text, ingredients),
+            "coverage": coverage,
+            "answered": analysis.answered,
+        }, ["Rice flour", "(60 g)"] if text == COLON_DRIVER_LABEL else None])
     result = subprocess.run(
         ["node", str(ROOT / "tests/js/result_display.js")],
         input=json.dumps(cases), capture_output=True, text=True, timeout=45,

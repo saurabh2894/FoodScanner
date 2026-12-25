@@ -48,7 +48,7 @@ def test_failed_browser_cannot_reuse_previous_passing_evidence(tmp_path, monkeyp
     out = tmp_path / 'out'
     out.mkdir()
     record = out / 'result-source-controls.json'
-    record.write_text(json.dumps({'checks': [{'passed': True}] * 22}))
+    record.write_text(json.dumps({'checks': [{'passed': True}] * 24}))
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
     import run_browser_acceptance_18

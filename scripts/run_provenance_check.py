@@ -1,6 +1,6 @@
 """Strict, local cross-input reliability gate. Never installs dependencies implicitly.
 
-Exit 0: all 22 mocked-reader controls passed; 1: check failed; 2: setup missing.
+Exit 0: all 24 mocked-reader controls passed; 1: check failed; 2: setup missing.
 This gate does not measure real photo/OCR accuracy or contact production.
 """
 from __future__ import annotations
@@ -65,10 +65,10 @@ def run(out_dir: Path, browser: str | None = None):
             return 1
         record = json.loads((out_dir / 'result-source-controls.json').read_text())
         checks = record.get('checks', [])
-        if len(checks) != 22 or not all(c.get('passed') is True for c in checks):
-            print('FAILED: expected exactly 22 passing source-provenance controls.', file=sys.stderr)
+        if len(checks) != 24 or not all(c.get('passed') is True for c in checks):
+            print('FAILED: expected exactly 24 passing source-provenance controls.', file=sys.stderr)
             return 1
-        print('22/22 cross-input browser controls passed (mocked OCR, not photo accuracy).')
+        print('24/24 cross-input browser controls passed (mocked OCR, not photo accuracy).')
         print('Evidence: ' + str(out_dir))
         return 0
     except (subprocess.TimeoutExpired, OSError, ValueError) as exc:
