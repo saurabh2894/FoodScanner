@@ -32,11 +32,6 @@ Historical note attributed the old round boundary to a reviewer. Original user-c
 - ins_map.csv rows whose source column still says "Codex reference data shown separately" (211, 627, 631, 102, 110, 150d, 171): standing rule says no Codex-derived data; licence question open in research/05.
 - Reference spot-checks (batches 2, 3, negation addendum) by the owner.
 
-## Display: duplicated hint parsing in template.html
-- Two functions parse the same engine detail string: `weakEntries` (added by #162, used by the reason line in `REASON_RULES`) and `weakHintLine` (added by d5902b0, used by the shopper summary hint line). Both split on "; ", split each entry on " -> ", split the facts on " and ", and drop a fact of the form `INS <code> (...)` when the item already shows that code. They produce different sentences on purpose.
-- Why it matters: any change to that parsing must be made twice, and the two can drift apart without a test noticing. The engine string they read is the one built in `classify.py` and `foodscan.js` for "only weak or unlisted markers present".
-- Next step, not done yet: fold one into the other with a test that pins both outputs, so the reason line and the hint line stay correct together.
-
 ## OCR
 - Dominant no-list cause is upright text damaged by blur, size or glare: image quality before and during recognition (sharpness, resolution, glare handling, cropping to the ingredients panel). Rotation was measured and switched off.
 - Tesseract is pinned only in the millet OCR job (Dockerfile.ocr pins 5.5.0). The general test job still runs with whatever Tesseract its runner image ships, so it is not pinned there.
