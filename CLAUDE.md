@@ -81,3 +81,6 @@ Preview deploys of other branches sit behind Vercel Authentication.
 - Small commits, tests passing before each commit. One task per branch.
 - OCR is behind an interface (foodscan.ocr.OcrEngine) so a vision model can replace it later.
 - Tests never require the tesseract binary except those marked `ocr` (auto-skipped if absent).
+
+## Rejected rules, do not write them again
+- Herb and spice lists as Group 1 (25 December 2026). Considered because FAO 2019 (ca5644en.pdf) Table 1 Group 1 places culinary herbs and spices, whole or ground, fresh or dried, in Group 1, and every herb_spice row cites that clause. Rejected: a label that lists "spices" inside a packaged food says nothing about how that food was made, so the abstention is the honest answer. The repo also pins it, for example test_sole_spice_does_not_take_a_group_by_itself (13 cases) and the star anise holds in the nalt name tests. A trial rule failed 35 assertions in 20 files; it was dropped and the abstention stays.
