@@ -228,68 +228,6 @@
     if (!part || !part.answered || part.group === null) return "";
     return "On their own, the words we know read Group " + part.group + ": " + STEPS[part.group - 1][1] + ". That is not a group for the whole list.";
   }
-  // reason-plain-1: the reason line in plain words. Display only: a.reason is never changed (vocabGapOnly and classLevel key on it). Every name the
-  // engine lists is carried over as written. A reason with no rule here is shown exactly as the engine wrote it.
-  var REASON_TAIL = [
-    ["not in the local vocabulary: ", "We also do not know these words: "],
-    ["recognised by name only, no source read places ", "We know these names, but nothing we have read says how to group them: "],
-    ["a named juice's processing and composition are not established: ", "We cannot tell how this juice was made or what is in it: "],
-    ["a named water's plain form or standalone scope is not established: ", "We cannot tell if this is plain water: "],
-    ["a powder is named and its composition is not established: ", "We do not know what is in this powder: "]];
-  var MIXES = [
-    [/^more than one /, "The list has more than one of these, and we cannot judge that mix."],
-    [/^the list holds something besides /, "The list has other things beside it, and we cannot judge that mix."],
-    [/^salt or sugar is not stated/, "The label does not say that salt or sugar is added."],
-    [/bracket or wording/, "It has extra words or a stated form that we cannot judge."]];
-  function mixed(food, detail) { var hit = MIXES.filter(function (m) { return m[0].test(detail); })[0]; return "We cannot give a group for this " + food + ". " + (hit ? hit[1] : detail); }
-  var REASON_RULES = [
-    [/^ingredients not in the local vocabulary, so processing level cannot be judged: (.*)$/, function (m) { return "We do not know these words yet: " + m[1] + "."; }],
-    [/^only weak or unlisted markers present \((.*)\); not enough to call a group$/, function (m) { return "We saw some hints, but they are not enough to give a group: " + plainDetail(m[1]).replace(/ -> /g, ": ") + "."; }],
-    [/^a colour note on a named ingredient \((.*)\) leaves open whether a colour is added, and no other marker decides the group$/, function (m) { return "We cannot tell if a colour is added here: " + m[1] + ". Nothing else on the list decides the group."; }],
-    [/^a sweetener entry whose bracket names only foods \((.*)\) leaves open whether a sweetener additive is added, and no other marker decides the group$/, function (m) { return "This sweetener entry names only foods, so we cannot tell if a sweetener additive is added: " + m[1] + ". Nothing else on the list decides the group."; }],
-    [/^recognised by name only, and no source read places (.*), so the processing level cannot be judged \(recognition is vocabulary, not classification\)$/, function (m) { return "We know these names, but nothing we have read says how to group them: " + m[1] + "."; }],
-    [/^a canned fish is named: (.*), so no group is asserted$/, function (m) { return mixed("canned fish", m[1]); }],
-    [/^a tomato concentrate is named: (.*), so no group is asserted$/, function (m) { return mixed("tomato paste or concentrate", m[1]); }],
-    [/^a named fruit juice \((.*)\): FAO Group 1 covers /, function (m) { return "We cannot tell how this fruit juice was made or what is in it: " + m[1] + "."; }],
-    [/^a named water's plain form or standalone scope is not established: (.*); the source names plain /, function (m) { return "We cannot tell if this is plain water: " + m[1] + "."; }],
-    [/^a bracket on [^(]*?(?:adds content beyond the plain food the source names|names content[^(]*) \((.*)\), so [^()]*$/, function (m) { return "We cannot judge what is in the brackets here: " + m[1] + "."; }],
-    [/^a powder of an animal food is named \((.*)\): no source read /, function (m) { return "We cannot judge this powdered animal food: " + m[1] + "."; }],
-    [/^the word dry is used on an animal food \((.*)\): it can mean /, function (m) { return "The label says \"dry\" but does not say if that means dried or dry-aged: " + m[1] + "."; }],
-    [/^a dried or salted form of an animal food is named \((.*)\): the FAO /, function (m) { return "We cannot judge this dried or salted animal food: " + m[1] + "."; }],
-    [/^a powder of an oil or fat is named \((.*)\): a powder is named /, function (m) { return "We do not know what is in this oil or fat powder: " + m[1] + "."; }],
-    [/^a bracket names a different food inside the item \((.*)\): no rule or source /, function (m) { return "The brackets name a different food inside this item, and we cannot tell how the two are combined: " + m[1] + "."; }],
-    [/^an item whose own text names an added or preserving condition \((.*)\): the general Group 3 /, function (m) { return "This item says something was added or done to preserve it, but we cannot tell enough to group it: " + m[1] + "."; }],
-    [/^a nested powder's form or composition is not established \((.*)\), so it cannot /, function (m) { return "We do not know what is in this powder inside another item: " + m[1] + "."; }],
-    [/^a (cheese|smoked fish|cured meat) is named \((.*)\) inside a longer list, /, function (m) { return "We can only group a " + m[1] + " when it is listed alone and plain. Here we cannot: " + m[2] + "."; }],
-    [/^yoghurt is named \((.*)\) inside a longer list, /, function (m) { return "We can only group yoghurt when it is listed alone and plain. Here we cannot: " + m[1] + "."; }],
-    [/^a canned, bottled or preserved (?:legume, vegetable or fruit|nut or seed|food) \((.*)\): (?:FAO Group 3 names|the FAO Group 3 definition) /, function (m) { return "The label does not say if anything is added to this canned or preserved food: " + m[1] + "."; }],
-    [/^a powder of a food \((.*)\) is named without its composition: /, function (m) { return "We do not know if this powder is only the food or has other things added: " + m[1] + "."; }],
-    [/^flour-based list: /, function () { return "This list has flour, and the label alone does not tell if the food was made like fresh bakery food or in a factory."; }],
-    [/^recognised ingredients, but the combination does not match /, function () { return "We know the ingredients, but this mix does not fit our rules for group 1, 2 or 3."; }],
-    [/^ingredient list looks truncated \(unclosed bracket\)$/, function () { return "The list looks cut off: a bracket is not closed."; }],
-    [/^ingredient list looks truncated \(the list ends with /, function () { return "The list ends with \"...\" or \"etc\". Send the rest of the ingredient list."; }],
-    [/^ingredient list looks truncated \(ends mid-word: "(.*)"\)$/, function (m) { return "The list looks cut off in the middle of a word: " + m[1] + "."; }],
-    [/^text after a full stop looks like more ingredients and was not read: "(.*)"$/, function (m) { return "We did not read some text after a full stop, and it looks like more ingredients: " + m[1]; }],
-    [/^the "Ingredients" heading was read as "(.*)" \(the photo may be cut off/, function (m) { return "We read the heading as \"" + m[1] + "\", so the start of the list may be missing. Take the photo again with the whole ingredient list and its heading in view."; }],
-    [/^no "Ingredients" heading was found, so the text block used /, function () { return "We found no \"Ingredients\" heading, so the text we used may not be the ingredient list. Take the photo again with the whole ingredient list and its heading in view."; }],
-    [/^(\d+) word\(s\) after the heading were neither read nor set aside/, function (m) { return "We did not read " + m[1] + (m[1] === "1" ? " word" : " words") + " after the heading, so some text may be missing."; }],
-    [/^a section label may not have been split from an ingredient$/, function () { return "A section name may be joined to an ingredient, so we cannot be sure of the items."; }],
-    [/^a bracketed label and its contents were not assessed separately$/, function () { return "We did not judge a bracketed name and the things inside it one by one."; }],
-    [/^an additive-class bracket follows a closed food bracket without a separator/, function () { return "A comma may be missing between two items, so an additive may be missed."; }],
-    [/^OCR produced little text;/, function () { return "We could read only a little text. Take the photo again, closer and in focus."; }],
-    [/^extracted text looks like noise/, function () { return "The text we read does not look like a label. Take a clearer photo."; }],
-    [/^no ingredient list found in the text;/, function () { return "We did not find an ingredient list. Take the photo again with the ingredient list and its \"Ingredients\" heading in view."; }],
-    [/^(No text to analyse|No ingredients found in this text)$/, function (m) { return m[1] + "."; }]];
-  function reasonLine(reason) {
-    var parts = String(reason || "").split("; other open items: "), head = parts[0], line = "";
-    for (var i = 0; i < REASON_RULES.length && !line; i++) { var m = REASON_RULES[i][0].exec(head); if (m) line = REASON_RULES[i][1](m); }
-    if (!line) return "Reason: " + reason;
-    if (parts.length > 1) parts[1].split(/; (?=not in the local vocabulary: |recognised by name only, |a named juice's |a named water's |a powder is named )/).forEach(function (t) {
-      var hit = REASON_TAIL.filter(function (x) { return t.indexOf(x[0]) === 0; })[0];
-      line += " " + (hit ? hit[1] + t.slice(hit[0].length) : t) + ".";
-    });
-    return line;
-  }
   function holdHeadline(a) { return classLevel(a) ? "Class-level match: no NOVA group assigned" : "Not enough information to assign a NOVA group"; }
   function driverNames(a) {
     var seen = [];
@@ -465,7 +403,7 @@
     if (sum) card.appendChild(el("p", { "class": "shopper-summary", text: sum }));
     // review-ui-3: the details panel no longer restates the verdict ("Classification: ...") or repeats a status line that the
     // coverage section below already gives in plain words. The reason stays where it is, on the card itself.
-    if (a.group === null) card.appendChild(el("p", { "class": "classification-reason", text: reasonLine(a.reason) }));
+    if (a.group === null) card.appendChild(el("p", { "class": "classification-reason", text: "Reason: " + a.reason }));
     if (a.answered) det.appendChild(el("p", { "class": "hint", text: "This NOVA group comes from the ingredient text on the label. It does not show if an ingredient or product is safe or healthy." }));
     (a.warnings || []).forEach(function (w) { card.appendChild(el("p", { "class": "warn", text: "Warning: " + w })); });
     if (a.reading_conflict) {
@@ -824,6 +762,26 @@
     });
   }
 
+  // photo-invert-1: the photo with its colours reversed, for white print on a dark panel. Gives null when the copy cannot be made.
+  function invertImage(src) {
+    return new Promise(function (resolve) {
+      var url = URL.createObjectURL(src), img = new Image(), settled = false;
+      function finish(v) { if (!settled) { settled = true; URL.revokeObjectURL(url); resolve(v); } }
+      setTimeout(function () { finish(null); }, 10000);   // never hang here: the extra reading is skipped
+      img.onload = function () {
+        try {
+          var c = document.createElement("canvas"), g = c.getContext("2d");
+          c.width = img.width; c.height = img.height;
+          g.drawImage(img, 0, 0);
+          g.globalCompositeOperation = "difference"; g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+          c.toBlob(function (b) { finish(b); }, "image/png");
+        } catch (e) { finish(null); }
+      };
+      img.onerror = function () { finish(null); };
+      img.src = url;
+    });
+  }
+
   // The result area is what people look at, so progress and failures show there, not only in the small status line.
   function showCard(title, lines, abstain) {
     if (activeResultTab === "photo" && shownResultTab !== "photo") { detachShownResult(); shownResultTab = "photo"; }
@@ -997,7 +955,23 @@
           var aR = engine.analyseText(resR.data.text, { source: "ocr" });
           if (yieldOf(aR) > bestY) { bestY = yieldOf(aR); text = resR.data.text; rotUsed = rots[ri]; if (bestY >= 3) break; }
         }
+        // photo-invert-1: white print on a dark panel. One more reading with the colours reversed. It is used only when it finds a list.
+        var invUsed = false;
+        if (!rotUsed) {
+          stage = "Retry with the colours reversed"; lastEvent = Date.now();
+          var prepI = await invertImage(file);
+          if (over) return;
+          if (prepI) {
+            prepI = await prepare(prepI);
+            if (over) return;
+            stage = "Recognising text in the reversed photo"; lastEvent = Date.now();
+            var resI = await worker.recognize(prepI);
+            if (over) return;
+            if (engine.analyseText(resI.data.text, { source: "ocr" }).ingredients.length) { text = resI.data.text; invUsed = true; readingConflict = null; }
+          }
+        }
         if (rotUsed) { ocrNotes.push("The text was read after turning the photo " + rotUsed + " degrees clockwise (the text was sideways or upside down). Check the ingredients we read against the pack."); note = " (read after turning the photo " + rotUsed + " degrees)"; }
+        else if (invUsed) { ocrNotes.push("The text was read after reversing the colours of the photo (white print on a dark panel). Check the ingredients we read against the pack."); note = " (read after reversing the colours of the photo)"; }
         else retake = "We cannot read an ingredient list in this photo. Take the photo again. Put the pack on a flat surface, or hold it still. Use good, even light. Do not let glare or shadow cover the text. Hold the camera straight and close, so that the ingredient panel fills the picture. Keep the text upright. Or paste the label text.";
       }
       // Still cancellable while the reader is released: the run is only finished (over, activeRun cleared) after this await, and only if the selection did not change meanwhile.
