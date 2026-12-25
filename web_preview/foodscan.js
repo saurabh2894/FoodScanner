@@ -302,6 +302,27 @@
       const kept = parts.filter(Boolean);
       return kept.length > 1 && kept.length === parts.length ? [kept, connectors] : [[raw], []];
     }
+    // mirrors parser.split_unclosed_code_bracket
+    const FIRST_CODE = /^\s*(?:ins|e)\s*[-:.]?\s*\d{3,4}\s*[a-z]?(?:\s*\([ivx]+\))*\s*$/i;
+    const MORE_CODE = /^\s*(?:(?:ins|e)\s*[-:.]?\s*)?\d{3,4}\s*[a-z]?(?:\s*\([ivx]+\))*\s*$/i;
+    function splitUnclosedCodeBracket(item) {
+      const stack = [];
+      for (let i = 0; i < item.length; i++) { if (OPEN.includes(item[i])) stack.push(i); else if (CLOSE.includes(item[i]) && stack.length) stack.pop(); }
+      if (stack.length !== 1 || item.slice(stack[0]).includes(";")) return [item];
+      const pieces = []; let depth = 0, last = stack[0] + 1;
+      for (let i = last; i < item.length; i++) {
+        if (OPEN.includes(item[i])) depth++;
+        else if (CLOSE.includes(item[i])) depth--;
+        else if (item[i] === "," && depth === 0) { pieces.push([last, i]); last = i + 1; }
+      }
+      pieces.push([last, item.length]);
+      if (!FIRST_CODE.test(item.slice(...pieces[0]))) return [item];
+      let k = 1;
+      while (k < pieces.length && MORE_CODE.test(item.slice(...pieces[k]))) k++;
+      const rest = pieces.slice(k).map(([a, b]) => stripChars(item.slice(a, b).trim(), " ."));
+      if (!rest.length || !rest.every((r) => /[A-Za-z]/.test(r) && !/\d{3}/.test(r))) return [item];
+      return [item.slice(0, pieces[k - 1][1]).trim(), ...rest];
+    }
     const countWords = (t) => (t.match(/[\p{L}\p{N}]+/gu) || []).length;
     const MILK_COMPOSITION = /^\s*((?:(?:pasteurized|pasteurised)\s+)?(?:buffalo milk|cow milk|goat milk|toned milk|double toned milk|milk))\s+(Fat\s*\d+(?:\.\d+)?\s*%\s*Min(?:imum)?\.?\s*,\s*SNF\s*\d+(?:\.\d+)?\s*%\s*Min(?:imum)?\.?)\s*$/i;
     function parseIngredientList(text, opts) {
@@ -1237,6 +1258,22 @@
         return namesTwoOils(parts) ? [[raw], 0] : [parts, connectors.reduce((n, c) => n + countWords(c), 0)];     // culinary-guard-1: 'Corn and Canola Oil' names two oils, kept whole
       return [[raw], 0];
     }
+    // mirrors pipeline._split_echoed_pair (pasted text only). NARROW ON PURPOSE: written for one record with a stray trailing "Milk" (fresh_batch_3 Q07). Do not generalise it.
+    function splitEchoedPair(raw) {
+      const [parts, connectors] = splitTopLevelAndEx(raw);
+      if (parts.length === 2 && !/[(\[{)\]}]/.test(raw)) {
+        const [left, right] = parts;
+        const head = right.slice(0, -left.length - 1).trim();
+        if (head && right.toLowerCase().endsWith(" " + left.toLowerCase()) && !recognisableIng(normaliseIngredient(right))
+            && [left, head].every((p) => recognisableIng(normaliseIngredient(p))))
+          return [parts, connectors.reduce((n, c) => n + countWords(c), 0)];
+      }
+      return [[raw], 0];
+    }
+    function strongGroup4(sections, declarations) {
+      const ings = expand(sections.flat().flatMap((raw) => splitPairs(raw).map((p) => [p, null])), 0, [], []);
+      return classifyIngredients(ings, declarations).group === 4;
+    }
     function namesTwoOils(parts) {
       if (parts.length !== 2) return false;
       const first = normaliseIngredient(parts[0]), second = normaliseIngredient(parts[1]);
@@ -1382,9 +1419,22 @@
         }
       }
       const provenanceWords = stripProvenance(parsed);
+      const recovered = new Map();   // pasted text: item ending in an unclosed code bracket -> the snippet its warning quotes
+      if (source === "text" && parsed.unbalanced) {
+        const opened = parsed.sections.map((sec) => sec.items.map((raw) => (isAdditiveAbsenceClaim(raw) ? [raw] : splitUnclosedCodeBracket(raw))));
+        const after = opened.map((sec) => sec.flat());
+        // only a strong-marker Group 4 can be answered on an unbalanced list: apply the split only if it leaves that outcome as it was
+        if (strongGroup4(parsed.sections.map((sec) => sec.items), parsed.declarations) === strongGroup4(after, parsed.declarations)) {
+          parsed.sections.forEach((sec, s) => {
+            sec.items.forEach((raw, i) => { if (opened[s][i].length > 1) recovered.set(opened[s][i][0], unclosedOpeners(raw)[0]); });
+            sec.items = after[s];
+          });
+        }
+      }
       let joiners = 0;
       const sections = parsed.sections.map((sec) => ({ label: sec.label, items: sec.items.flatMap((raw) => {
-        const [parts, j] = splitPairsEx(raw);
+        let [parts, j] = splitPairsEx(raw);
+        if (source === "text" && parts.length === 1) [parts, j] = splitEchoedPair(raw);
         joiners += j;          // only the joiner words; any other word a split dropped stays "unaccounted"
         return parts;
       }) }));
@@ -1419,7 +1469,9 @@
       const implausible = source === "ocr" && isImplausible(ings);
       if (implausible) sectionWarnings.push("Few of the items were recognised, so this text may not be the ingredient list");
       sectionWarnings.push(...possibleMisreads(ings));
-      if (parsed.unbalanced) sectionWarnings.push(...items.flatMap((it) => unclosedOpeners(it)).map((snip) => `A bracket near "${snip}" was never closed, so the text after it was kept together as one item instead of being split (where it should close cannot be known)`));
+      if (parsed.unbalanced) sectionWarnings.push(...items.flatMap((it) => unclosedOpeners(it).map((snip) => recovered.has(it)
+        ? `A bracket near "${recovered.get(it)}" was never closed. The additive code(s) in it were kept with that item, and the entries after them were read as separate ingredients`
+        : `A bracket near "${snip}" was never closed, so the text after it was kept together as one item instead of being split (where it should close cannot be known)`)));
       const common = { ingredients: items, ins: ings.flatMap((i) => i.ins).concat(declarationEvidence.flatMap((i) => i.ins.map((u) => ({...u,declaration_only:true})))), warnings: [...sectionWarnings], unassessed, unplaced, ignored: [...parsed.ignored], declared, heading: { kind: parsed.headingKind, text: parsed.headingText }, sections: sections.map((sec) => [sec.label, sec.items]) };
       let truncation = null, vocabLast = false;      // vocabLast: the last item is not in the vocabulary but does not look cut off (a vocabulary gap, not a truncation)
       if (parsed.unbalanced) truncation = "ingredient list looks truncated (unclosed bracket)";
