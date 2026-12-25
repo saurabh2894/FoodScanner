@@ -934,7 +934,12 @@ def classify_ingredients(ings: list[Ingredient], declarations: list[str] | None 
         return Classification(None, drivers=weak, reason="a sweetener entry whose bracket names only foods (" + "; ".join(sweet) + ") leaves open whether a sweetener additive is added, and no other marker decides the group" + other_open_items(ings, set(sweet) | {d.ingredient for d in weak}))
 
     if weak:
-        names = "; ".join(sorted({f"{d.ingredient} -> {d.detail}" for d in weak}))
+        by_item: dict[str, list[str]] = {}
+        for d in weak:
+            by_item.setdefault(d.ingredient, []).append(d.detail)
+        names = "; ".join(
+            f"{ing} -> " + " and ".join(dict.fromkeys(details)) for ing, details in sorted(by_item.items())
+        )
         return Classification(None, drivers=weak, reason=f"only weak or unlisted markers present ({names}); not enough to call a group" + other_open_items(ings, {d.ingredient for d in weak}))
 
     unrecognised = [i.raw for i in ings if not is_recognised(i.name)]
