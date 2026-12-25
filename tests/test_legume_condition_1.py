@@ -23,6 +23,7 @@ LEGUME_ROWS = ["beans", "peas", "chickpea", "lentil", "rajma", "moong", "soybean
 LEGUME_ROWS += ['greengram', 'blackgram', 'mungo beans', 'mungobeans', 'catjang peas', 'haricot beans']
 # pulses-24: horse gram (FSSAI 2.4.6(2)(VI) naming + FAO legumes class-instance), added additively.
 LEGUME_ROWS += ['horse gram']
+LEGUME_ROWS += ['bambara groundnut', 'tepary bean']
 
 
 def g(text):
@@ -30,7 +31,7 @@ def g(text):
     return (a.group if a.answered else None), a
 
 
-def test_synthetic_exactly_the_39_source_reviewed_legume_rows_have_the_legume_kind():
+def test_synthetic_exactly_the_source_reviewed_legume_rows_have_the_legume_kind():
     assert {t for t, r in LEX.items() if r["kind"] == "legume"} == set(LEGUME_ROWS)
 
 
