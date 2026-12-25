@@ -29,7 +29,7 @@ def test_engine_reason_is_unchanged():
         "recognised by name only: Curry powder is a spice blend. No source read gives its recipe, so the group cannot be set from the name alone")
 
 
-def test_card_shows_the_spice_blend_reason_in_plain_english():
+def card_reason(text):
     dist = ROOT / "web_preview" / "dist"
     if not (dist / "index.html").exists():
         pytest.skip("build web_preview first")
@@ -39,10 +39,23 @@ def test_card_shows_the_spice_blend_reason_in_plain_english():
     f = ROOT / "tests" / "_reason_blend_tmp.js"
     f.write_text(SCRIPT)
     try:
-        r = subprocess.run(["node", str(f), str(dist), json.dumps(["Curry powder"])], capture_output=True, text=True, timeout=120)
+        r = subprocess.run(["node", str(f), str(dist), json.dumps([text])], capture_output=True, text=True, timeout=120)
     finally:
         f.unlink()
     assert r.returncode == 0, r.stderr[-600:]
     [reason] = json.loads(r.stdout.strip().splitlines()[-1])
+    return reason
+
+
+def test_card_shows_the_spice_blend_reason_in_plain_english():
+    reason = card_reason("Curry powder")
     assert "Reason: recognised by name only:" not in reason
     assert reason == "We know this is a spice blend, but nothing we have read gives its recipe, so we cannot give a group: Curry powder."
+
+
+def test_card_shows_the_plural_spice_blend_reason_in_plain_english():
+    text = "Curry powder, Curry Powder"  # one row carries the spice-blend note, so naming it twice is what reaches the plural form
+    assert analyse_text(text, source="text").reason.startswith("recognised by name only: Curry powder and Curry Powder are spice blends.")
+    reason = card_reason(text)
+    assert "Reason: recognised by name only:" not in reason
+    assert reason == "We know these are spice blends, but nothing we have read gives their recipes, so we cannot give a group: Curry powder and Curry Powder."
