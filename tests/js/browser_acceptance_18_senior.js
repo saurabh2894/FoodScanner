@@ -23,9 +23,11 @@ async function resultOf(pg) {
     const m = headline.match(/NOVA\s+group\s+(\d)/i), drivers = [];
     res.querySelectorAll('h3').forEach(h3 => { if (/Driven by|What drove this group|Weak evidence seen|Hints seen/i.test(h3.textContent)) { const ul = h3.nextElementSibling; if (ul && ul.tagName === 'UL') ul.querySelectorAll('li').forEach(li => drivers.push(li.textContent.trim())); } });
     const text = res.textContent;
-    const c = res.querySelector('.text-completeness')?.textContent.match(/^Text completeness:\s*(complete|uncertain)$/i);
+    // UPDATED (review-ui-3): the page no longer prints a status line. "How much of the text was read" lists one line per reason for doubt, so
+    // a section with no reason is complete and one with reasons is uncertain; no section at all stays null and fails the check.
+    const cap = res.querySelector('.coverage-caption'), doubts = cap ? cap.parentElement.querySelectorAll('li').length : null;
     const reason = res.querySelector('p.classification-reason')?.textContent.trim() || '';
-    return { headline, reason, group: m ? +m[1] : null, abstain: /not enough information/i.test(headline) || !!res.querySelector('.panel.abstain'), drivers, text, completeness: c ? c[1].toUpperCase() : null };
+    return { headline, reason, group: m ? +m[1] : null, abstain: /not enough information/i.test(headline) || !!res.querySelector('.panel.abstain'), drivers, text, completeness: cap ? (doubts ? 'UNCERTAIN' : 'COMPLETE') : null };
   });
 }
 function judge(label, which, r, exp, extracted) {          // item-level checks; completeness is its own check, never folded into the group check
