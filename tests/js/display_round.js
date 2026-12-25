@@ -53,7 +53,7 @@ async function main() {
       const reason = await page.locator("#result .classification-reason").textContent();
       assert.equal(reason, "We know the ingredients, but this mix does not fit our rules for group 1, 2 or 3.");
       const recent = page.locator("#recent-row button");
-      assert.ok((await recent.textContent()).includes("No group · Ingredients: Sugar, salt. · " + reason));
+      assert.ok((await recent.textContent()).includes("No group · Ingredients: Sugar, salt… · " + reason));
       assert.equal(await recent.evaluate((button) => getComputedStyle(button).whiteSpace), "nowrap");
     } else {
       throw new Error(`unknown test mode: ${mode}`);
