@@ -284,6 +284,22 @@
   }
   // reason-plain-1: the reason line in plain words. Display only: a.reason is never changed (vocabGapOnly and classLevel key on it). Every name the
   // engine lists is carried over as written. A reason with no rule here is shown exactly as the engine wrote it.
+  // reason-plain-1b: one entry per item. The engine now groups an item's hints, and a code fact that only repeats the
+  // code already shown on the item ("Pectin (INS 440)" ... "INS 440 (pectin)") is dropped. Every other fact stays.
+  function weakEntries(detail) {
+    var out = [];
+    String(detail).split("; ").forEach(function (entry) {
+      var cut = entry.indexOf(" -> ");
+      if (cut < 0) { out.push(plainDetail(entry)); return; }
+      var term = entry.slice(0, cut), facts = entry.slice(cut + 4).split(" and ").filter(function (f) {
+        var c = f.match(/^INS (\w+) \(/);
+        return !(c && new RegExp("INS " + c[1] + "\\b").test(term));
+      });
+      if (!facts.length) facts = [entry.slice(cut + 4).split(" and ")[0]];
+      out.push(term + ": " + plainDetail(facts.join(" and ")));
+    });
+    return out.join("; ");
+  }
   var REASON_TAIL = [
     ["not in the local vocabulary: ", "We also do not know these words: "],
     ["recognised by name only, no source read places ", "We know these names, but nothing we have read says how to group them: "],
@@ -298,7 +314,7 @@
   function mixed(food, detail) { var hit = MIXES.filter(function (m) { return m[0].test(detail); })[0]; return "We cannot give a group for this " + food + ". " + (hit ? hit[1] : detail); }
   var REASON_RULES = [
     [/^ingredients not in the local vocabulary, so processing level cannot be judged: (.*)$/, function (m) { return "We do not know these words yet: " + m[1] + "."; }],
-    [/^only weak or unlisted markers present \((.*)\); not enough to call a group$/, function (m) { return "We saw some hints, but they are not enough to give a group: " + plainDetail(m[1]).replace(/ -> /g, ": ") + "."; }],
+    [/^only weak or unlisted markers present \((.*)\); not enough to call a group$/, function (m) { return "We saw some hints, but they are not enough to give a group: " + weakEntries(m[1]) + "."; }],
     [/^a colour note on a named ingredient \((.*)\) leaves open whether a colour is added, and no other marker decides the group$/, function (m) { return "We cannot tell if a colour is added here: " + m[1] + ". Nothing else on the list decides the group."; }],
     [/^a sweetener entry whose bracket names only foods \((.*)\) leaves open whether a sweetener additive is added, and no other marker decides the group$/, function (m) { return "This sweetener entry names only foods, so we cannot tell if a sweetener additive is added: " + m[1] + ". Nothing else on the list decides the group."; }],
     [/^recognised by name only, and no source read places (.*), so the processing level cannot be judged \(recognition is vocabulary, not classification\)$/, function (m) { return "We know these names, but nothing we have read says how to group them: " + m[1] + "."; }],
@@ -1326,4 +1342,4 @@
   });
 
 })();
-</script>
+                              </script>
