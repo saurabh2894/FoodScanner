@@ -30,7 +30,10 @@ def test_unplaced_items_render_distinctly_and_no_level_is_assigned():
         out = json.loads(r.stdout)
         secs = out["secs"]
         # UPDATED (ux): section headings renamed to plain words.
-        assert [x.lower() for x in secs["Names we know but could not place"]] == ["vitamins", "minerals", "sprouted ragi"]
+        # UPDATED (vitamin-neutral): "vitamins" and "minerals" are neutral rows by owner decision, so only the unplaced name is left in this section;
+        # the two must still be shown as extracted ingredients, and must not appear as unknown words.
+        assert [x.lower() for x in secs["Names we know but could not place"]] == ["sprouted ragi"]
+        assert [x.lower() for x in secs["Extracted ingredients"]] == ["rice", "salt", "vitamins", "minerals", "sprouted ragi", "zorbium"]
         assert secs["Items we could not judge"] == ["Zorbium"]                                      # unknown word stays in its own section
         assert "No level assigned" in (out["scale"] or "")                              # never presented as a classification
     finally:
