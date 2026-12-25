@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
   await pg.click('#analyse'); await pg.waitForTimeout(500);
   const out = await pg.evaluate(() => {
     const r = document.getElementById('result'); const secs = {};
-    r.querySelectorAll('h3').forEach(h => { const ul = h.parentElement.querySelector('ul'); secs[h.textContent] = ul ? Array.from(ul.querySelectorAll('li')).map(l => l.textContent) : []; });
+    r.querySelectorAll('h3').forEach(h => { const ul = h.parentElement.querySelector('ul, ol'); secs[h.textContent] = ul ? Array.from(ul.querySelectorAll('li')).map(l => l.textContent) : []; });
     return { text: r.innerText.slice(0, 600), secs, scale: (r.querySelector('[role=img]') || {}).getAttribute ? r.querySelector('[role=img]').getAttribute('aria-label') : null };
   });
   console.log(JSON.stringify(out)); await b.close();

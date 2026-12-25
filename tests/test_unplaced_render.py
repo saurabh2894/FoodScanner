@@ -34,7 +34,11 @@ def test_unplaced_items_render_distinctly_and_no_level_is_assigned():
         # the two must still be shown as extracted ingredients, and must not appear as unknown words.
         assert [x.lower() for x in secs["Names we know but could not place"]] == ["sprouted ragi"]
         assert [x.lower() for x in secs["Extracted ingredients"]] == ["rice", "salt", "vitamins", "minerals", "sprouted ragi", "zorbium"]
-        assert secs["Items we could not judge"] == ["Zorbium"]                                      # unknown word stays in its own section
+        # UPDATED (review-ui-3): an item the explanation list already covers is not listed a second time, so the unknown word is told apart there
+        unknown = [x for x in secs["Why no group is assigned"] if x.startswith("Zorbium")]
+        assert len(unknown) == 1 and "We do not know this word yet" in unknown[0]                  # unknown word, with its own reason
+        assert [x for x in secs["Why no group is assigned"] if x.startswith("Sprouted Ragi") and "We know the name" in x]
+        assert "Items we could not judge" not in secs
         assert "No level assigned" in (out["scale"] or "")                              # never presented as a classification
     finally:
         srv.terminate()
