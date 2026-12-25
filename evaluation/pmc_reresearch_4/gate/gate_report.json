@@ -49,7 +49,7 @@
   {
    "term": "roasted gram",
    "kind": "whole_food",
-   "source": "PROVISIONAL: FAO 2019 (ca5644en.pdf) Table 1 Group 1 p.11 pulses such as beans, lentils and chickpeas (paraphrase); exact term not named (class-instance inference: gram is a pulse; FDC names 'bengal gram' as chickpea; roasting is a process named in the Group 1 definition on p.6); every pulse is Group 1, so the ambiguity between bengal, green and black gram does not change the placement; demand-driven row (pmc-decisions-4)",
+   "source": "PROVISIONAL: FAO 2019 (ca5644en.pdf) Table 1 Group 1 p.11 legumes such as beans, lentils and chickpeas (paraphrase); exact term not named (class-instance inference: gram is a pulse; FDC names 'bengal gram' as chickpea; roasting is a process named in the Group 1 definition on p.6); every pulse is Group 1, so the ambiguity between bengal, green and black gram does not change the placement; demand-driven row (pmc-decisions-4)",
    "demand_term": "roasted gram"
   },
   {
