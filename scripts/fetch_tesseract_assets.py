@@ -2,7 +2,7 @@
 
 Why: by default tesseract.js downloads its worker, engine and English data from a CDN at runtime,
 and the artifact viewer blocks such fetches (and refuses .gz files), so photo reading stalled. The page now loads everything
-from its own published files. All three packages are Apache-2.0.
+from its own published files. See NOTICE for the package and model licences.
 
 Usage: python scripts/fetch_tesseract_assets.py     (needs npm; writes web_preview/vendor/tess/, git-ignored)
 """
@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DEST = ROOT / "web_preview" / "vendor" / "tess"
-PACKAGES = ["tesseract.js@5.1.1", "tesseract.js-core@5.1.1", "@tesseract.js-data/eng@1.0.0"]
+PACKAGES = ["tesseract.js@5.1.1", "tesseract.js-core@5.1.1", "@tesseract.js-data/eng@1.0.0", "@tesseract.js-data/hin@1.0.0"]
 # (package tarball prefix, path inside package, destination under DEST)
 WANTED = [
     ("tesseract.js-5.1.1.tgz", "package/dist/tesseract.min.js", "tesseract.min.js"),
@@ -23,6 +23,7 @@ WANTED = [
     ("tesseract.js-core-5.1.1.tgz", "package/tesseract-core-simd-lstm.wasm.js", "tesseract-core-simd-lstm.wasm.js"),
     ("tesseract.js-core-5.1.1.tgz", "package/tesseract-core-lstm.wasm.js", "tesseract-core-lstm.wasm.js"),
     ("tesseract.js-data-eng-1.0.0.tgz", "package/4.0.0_best_int/eng.traineddata.gz", "eng.traineddata.b64.txt"),
+    ("tesseract.js-data-hin-1.0.0.tgz", "package/4.0.0_best_int/hin.traineddata.gz", "hin.traineddata.b64.txt"),
 ]
 
 

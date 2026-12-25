@@ -220,8 +220,14 @@
     </div>
 
     <div id="pane-photo" class="pane" role="tabpanel" aria-labelledby="tab-photo" hidden>
+      <label class="field" for="label-language">Label language</label>
+      <select id="label-language">
+        <option value="eng" selected>English</option>
+        <option value="hin">Hindi</option>
+      </select>
+      <p class="hint">Hindi downloads a second text reader the first time you use it.</p>
       <label class="field" for="photo">Photo of the ingredient panel</label>
-      <p class="hint photo-cue">Fill the frame with the ingredient panel, flat and well lit. The reader reads English labels only.</p>
+      <p class="hint photo-cue">Fill the frame with the ingredient panel, flat and well lit. The reader reads English labels. Choose Hindi above if the label is in Hindi.</p>
       <input type="file" id="photo" accept="image/*">
       <input type="file" id="photo-camera" accept="image/*" capture="environment" hidden>
       <img id="photo-preview" alt="Selected label photo" hidden>
@@ -1314,6 +1320,7 @@
     var status = $("photo-status"), btn = $("photo-analyse");
     if (!photoFile) { status.textContent = "Choose a photo first."; return; }
     var file = photoFile;   // this run reads only the photo it started with, even if the selection changes meanwhile
+    var langSel = $("label-language"); var lang = langSel && langSel.value === "hin" ? "hin" : "eng";
     var t0 = Date.now(), lastEvent = Date.now(), stage = "Preparing photo", over = false, worker = null, lastError = "";
     function say(text) { status.textContent = text; showCard("Reading photo…", [text, "We upload nothing. This runs in your browser."], false); }
     function fail(msg) {
@@ -1324,6 +1331,35 @@
       showReadText($("photo-text").value);
       $("ocr-edit-hint").textContent = "We could not read this photo. Type or fix the text here, then press Analyse the corrected text.";
       if (worker) { try { worker.terminate(); } catch (e) {} }
+    }
+    async function stopForHindi(text) {
+      var devanagari = (text.match(/[\u0900-\u097f]/g) || []).length;
+      var latin = (text.match(/[a-z]/gi) || []).length;
+      if (lang !== "eng" || devanagari < 8 || devanagari * 5 <= latin) return false;
+      clearInterval(tick);
+      try { await worker.terminate(); } catch (e) {}
+      if (over) return true;
+      over = true; btn.disabled = false; activeRun = null;
+      resultBox("text").textContent = "";
+      var message = "This label is in Hindi, not English. Choose Hindi as the label language above and read the photo again.";
+      showCard("Not enough information", [message], true);
+      showReadText(text);
+      $("ocr-edit-hint").textContent = message;
+      var priorPaste = $("label-text").value.trim();
+      if (!priorPaste || priorPaste === text.trim()) $("label-text").value = text;
+      status.textContent = message;
+      if (priorPaste && priorPaste !== text.trim()) {
+        status.appendChild(document.createTextNode(" We left your pasted text as it was. "));
+        var useRead = document.createElement("button");
+        useRead.type = "button"; useRead.textContent = "Use the text we read";
+        useRead.addEventListener("click", function () {
+          $("label-text").value = text;
+          useRead.remove();
+          status.textContent = message + " The text we read is in the Paste tab.";
+        });
+        status.appendChild(useRead);
+      }
+      return true;
     }
     if (typeof Tesseract === "undefined") {
       status.textContent = "";
@@ -1351,7 +1387,7 @@
       var img = await prepare(file);
       if (over) return;
       stage = "Starting the text reader"; lastEvent = Date.now();
-      worker = await Tesseract.createWorker("eng", 1, {
+      worker = await Tesseract.createWorker(lang, 1, {
         // everything comes from this page's own files: the viewer blocks runtime downloads from other sites
         workerPath: assetUrl("tess/worker-boot.js"),
         corePath: assetUrl("tess"),
@@ -1370,6 +1406,8 @@
       stage = "Recognising text"; lastEvent = Date.now();
       var res = await worker.recognize(img);
       if (over) return;
+      if (await stopForHindi(res.data.text)) return;
+      if (over) return;
       // Yield of a reading = ingredients found minus those not fully assessed (0 when no list was found).
       function yieldOf(a) { return a.ingredients.length ? Math.max(0, a.ingredients.length - a.unassessed.length - (a.unplaced ? a.unplaced.length : 0)) : 0; }
       var text = res.data.text, a1 = engine.analyseText(text, { source: "ocr" }), note = "";
@@ -1380,6 +1418,8 @@
         var prep2 = await prepare(file, "flat");
         if (over) return;                                   // replaced during preparation: the reader is already released, do not start it
         var res2 = await worker.recognize(prep2);
+        if (over) return;
+        if (await stopForHindi(res2.data.text)) return;
         if (over) return;
         var a2 = engine.analyseText(res2.data.text, { source: "ocr" });
         if (yieldOf(a2) > yieldOf(a1)) { text = res2.data.text; note = " (the second reading, with lighting correction, gave more and was used)"; }
@@ -1409,6 +1449,8 @@
           if (over) return;
           var resR = await worker.recognize(prepR);
           if (over) return;
+          if (await stopForHindi(resR.data.text)) return;
+          if (over) return;
           var aR = engine.analyseText(resR.data.text, { source: "ocr" });
           if (yieldOf(aR) > bestY) { bestY = yieldOf(aR); text = resR.data.text; rotUsed = rots[ri]; if (bestY >= 3) break; }
         }
@@ -1421,6 +1463,8 @@
           if (over) return;
           stage = "Recognising text in the colour photo"; lastEvent = Date.now();
           var resC = await worker.recognize(prepC);
+          if (over) return;
+          if (await stopForHindi(resC.data.text)) return;
           if (over) return;
           if (engine.analyseText(resC.data.text, { source: "ocr" }).ingredients.length) { text = resC.data.text; colourUsed = true; readingConflict = null; }
         }
@@ -1435,6 +1479,8 @@
             if (over) return;
             stage = "Recognising text in the reversed photo"; lastEvent = Date.now();
             var resI = await worker.recognize(prepI);
+            if (over) return;
+            if (await stopForHindi(resI.data.text)) return;
             if (over) return;
             if (engine.analyseText(resI.data.text, { source: "ocr" }).ingredients.length) { text = resI.data.text; invUsed = true; readingConflict = null; }
           }
@@ -1456,6 +1502,7 @@
       var finalA = engine.analyseText(text, { source: "ocr" });
       finalA.retake = retake;
       finalA.reading_conflict = rotUsed ? null : readingConflict;
+      if (lang === "hin") ocrNotes.push("The Hindi text was read. This version has no Hindi ingredient rules yet, so it gives no group for Hindi terms.");
       ocrNotes.forEach(function (n) { finalA.warnings.push(n); });
       render(finalA, "photo");
       showReadText(text, retake !== null);
