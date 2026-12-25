@@ -588,6 +588,45 @@ def unclosed_openers(text: str) -> list[str]:
     return [re.sub(r"\s+", " ", text[max(0, i - 15): i + 45]).strip() for i in stack]
 
 
+# A code bracket that was opened and never closed: "Acidity Regulator [INS 339 (ii), Salt, Vitamin A". The first code must carry the INS/E prefix.
+_FIRST_CODE = re.compile(r"\s*(?:ins|e)\s*[-:.]?\s*\d{3,4}\s*[a-z]?(?:\s*\([ivx]+\))*\s*", re.IGNORECASE)
+_MORE_CODE = re.compile(r"\s*(?:(?:ins|e)\s*[-:.]?\s*)?\d{3,4}\s*[a-z]?(?:\s*\([ivx]+\))*\s*", re.IGNORECASE)
+
+
+def split_unclosed_code_bracket(item: str) -> list[str]:
+    """Where an unclosed bracket holds additive codes and then plain words, end the item after the last code and return the following
+    comma-separated entries as items of their own. No bracket is added and no word changes, so the list still reads as unbalanced.
+    Returns [item] for any other shape: no single unclosed opener, no prefixed code first, a ";" or another code among the later entries."""
+    stack: list[int] = []
+    for i, ch in enumerate(item):
+        if ch in _OPEN:
+            stack.append(i)
+        elif ch in _CLOSE and stack:
+            stack.pop()
+    if len(stack) != 1 or ";" in item[stack[0]:]:
+        return [item]
+    start = stack[0] + 1
+    pieces, depth, last = [], 0, start           # (begin, end) of each comma-separated entry inside the unclosed bracket
+    for i in range(start, len(item)):
+        if item[i] in _OPEN:
+            depth += 1
+        elif item[i] in _CLOSE:
+            depth -= 1
+        elif item[i] == "," and depth == 0:
+            pieces.append((last, i))
+            last = i + 1
+    pieces.append((last, len(item)))
+    if not _FIRST_CODE.fullmatch(item[slice(*pieces[0])]):
+        return [item]
+    k = 1
+    while k < len(pieces) and _MORE_CODE.fullmatch(item[slice(*pieces[k])]):
+        k += 1
+    rest = [item[a:b].strip(" .") for a, b in pieces[k:]]
+    if not rest or not all(re.search(r"[A-Za-z]", r) and not re.search(r"\d{3}", r) for r in rest):
+        return [item]
+    return [item[: pieces[k - 1][1]].strip(), *rest]
+
+
 def split_top_level_and(raw: str) -> list[str]:
     """Split "a and b" / "a & b" at bracket depth 0. Always returns at least [raw]; whether both sides are really
     ingredients is for the caller to decide (it needs the vocabulary)."""
