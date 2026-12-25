@@ -102,7 +102,9 @@ async function setPaste(pg, text) { await pg.click('#tab-text'); await pg.fill('
     const ip = path.join(ROOT, f.imagePath);
     if (!fs.existsSync(ip)) { missing('fixture image ' + f.imagePath); check(f.key + ': fixture image present', false, f.imagePath); continue; }
     const bytes = fs.readFileSync(ip); check(f.key + ': fixture image is the recorded file (sha256)', sha(bytes) === f.imageSha256, { observed: sha(bytes), expected: f.imageSha256 });
-    await pg.reload(); await pg.click('#tab-photo'); await pg.setInputFiles('#photo', ip);
+    // Start each photo as a new visitor: a reload keeps the #q= link, which refills the paste box, and the page then (by design) keeps that text
+    // instead of putting the photo's text there. Opening the address without the link leaves the box empty.
+    await pg.goto('about:blank'); await pg.goto(target); await pg.click('#tab-photo'); await pg.setInputFiles('#photo', ip);
     const t0 = Date.now(); await pg.click('#photo-analyse');
     let timedOut = false; try { await pg.waitForFunction(() => /Done|failed|stalled/.test(document.getElementById('photo-status').textContent), null, { timeout: 120000 }); } catch (e) { timedOut = true; }
     const dur = Date.now() - t0, status = await pg.textContent('#photo-status'), extracted = await pg.inputValue('#label-text'), r = await resultOf(pg);
