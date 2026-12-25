@@ -91,7 +91,8 @@ async function setPaste(pg, text) { await pg.click('#tab-text'); await pg.fill('
     report.controls.synthetic_edit_reanalyse = { kind: 'SYNTHETIC_MUTATION_CONTROL', action: 'appended ", Sugar, Maltodextrin." to the L01 reference text', beforeGroup: before.group, afterGroup: after.group, afterDrivers: after.drivers, screenshot: await shot(pg, 'control_edit_reanalyse.png') };
   }
   // ---- negative controls (synthetic) ----
-  { await setPaste(pg, ''); const r = await resultOf(pg); check('CONTROL empty input: abstains with "No text to analyse" and no stale group', r.abstain && r.group === null && /No text to analyse/i.test(r.reason), r.reason); report.controls.empty = { kind: 'SYNTHETIC_CONTROL', headline: r.headline, reason: r.reason }; }
+  // UPDATED (review-ui-2): an empty box mounts no result card at all; the page says so beside the button.
+  { await setPaste(pg, ''); const r = await resultOf(pg), said = (await pg.textContent('#input-status')).trim(); check('CONTROL empty input: abstains with "There is no text to read yet" and no stale group', r.group === null && r.headline === '' && r.text.trim() === '' && /There is no text to read yet/i.test(said), said); report.controls.empty = { kind: 'SYNTHETIC_CONTROL', headline: r.headline, reason: said }; }
   { await setPaste(pg, 'Ingredients: SyntheticChemicalX999, FakeCompoundZ404.'); const r = await resultOf(pg); check('CONTROL unknown compounds: abstain and name them', r.abstain && r.group === null && r.text.includes('SyntheticChemicalX999') && r.text.includes('FakeCompoundZ404'), r.headline.slice(0, 120)); report.controls.unknown = { kind: 'SYNTHETIC_CONTROL', headline: r.headline.slice(0, 160) }; }
 
   // ---- photo flows: real local OCR ----
