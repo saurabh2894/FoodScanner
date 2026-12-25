@@ -824,6 +824,27 @@
     });
   }
 
+  // photo-colour-1: the photo enlarged with its colours kept. Thin white print on a coloured panel survives here and is lost in grey.
+  function prepareColor(file) {
+    return new Promise(function (resolve) {
+      var url = URL.createObjectURL(file), img = new Image(), settled = false;
+      function finish(v) { if (!settled) { settled = true; URL.revokeObjectURL(url); resolve(v); } }
+      setTimeout(function () { finish(file); }, 10000);   // never hang here: the reader falls back to the original file
+      img.onload = function () {
+        try {
+          var factor = img.width >= 1000 ? 1 : Math.min(4, Math.max(2, Math.round(1000 / img.width)));
+          var c = document.createElement("canvas"), g = c.getContext("2d");
+          c.width = Math.round(img.width * factor); c.height = Math.round(img.height * factor);
+          g.imageSmoothingQuality = "high";
+          g.drawImage(img, 0, 0, c.width, c.height);
+          c.toBlob(function (b) { finish(b || file); }, "image/png");
+        } catch (e) { finish(file); }
+      };
+      img.onerror = function () { finish(file); };
+      img.src = url;
+    });
+  }
+
   // photo-invert-1: the photo with its colours reversed, for white print on a dark panel. Gives null when the copy cannot be made.
   function invertImage(src) {
     return new Promise(function (resolve) {
@@ -1017,9 +1038,21 @@
           var aR = engine.analyseText(resR.data.text, { source: "ocr" });
           if (yieldOf(aR) > bestY) { bestY = yieldOf(aR); text = resR.data.text; rotUsed = rots[ri]; if (bestY >= 3) break; }
         }
+        // photo-colour-1: one more reading with the colours kept. The grey conversion loses thin white print on a coloured panel.
+        // It is used only when it finds a list.
+        var colourUsed = false;
+        if (!rotUsed) {
+          stage = "Retry with the colours kept"; lastEvent = Date.now();
+          var prepC = await prepareColor(file);
+          if (over) return;
+          stage = "Recognising text in the colour photo"; lastEvent = Date.now();
+          var resC = await worker.recognize(prepC);
+          if (over) return;
+          if (engine.analyseText(resC.data.text, { source: "ocr" }).ingredients.length) { text = resC.data.text; colourUsed = true; readingConflict = null; }
+        }
         // photo-invert-1: white print on a dark panel. One more reading with the colours reversed. It is used only when it finds a list.
         var invUsed = false;
-        if (!rotUsed) {
+        if (!rotUsed && !colourUsed) {
           stage = "Retry with the colours reversed"; lastEvent = Date.now();
           var prepI = await invertImage(file);
           if (over) return;
@@ -1033,6 +1066,7 @@
           }
         }
         if (rotUsed) { ocrNotes.push("The text was read after turning the photo " + rotUsed + " degrees clockwise (the text was sideways or upside down). Check the ingredients we read against the pack."); note = " (read after turning the photo " + rotUsed + " degrees)"; }
+        else if (colourUsed) { note = " (read from the photo with its colours kept)"; }
         else if (invUsed) { ocrNotes.push("The text was read after reversing the colours of the photo (white print on a dark panel). Check the ingredients we read against the pack."); note = " (read after reversing the colours of the photo)"; }
         else retake = "We cannot read an ingredient list in this photo. Take the photo again. Put the pack on a flat surface, or hold it still. Use good, even light. Do not let glare or shadow cover the text. Hold the camera straight and close, so that the ingredient panel fills the picture. Keep the text upright. Or paste the label text.";
       }
