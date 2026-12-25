@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
 (async () => {
   const base = process.argv[2], dir = process.argv[3];
   // 600x400 gradient PNG built in the page itself, so no image library is needed here
-  const b = await chromium.launch(); const pg = await b.newPage();
+  const b = await chromium.launch({ executablePath: process.env.FOODSCAN_BROWSER }); const pg = await b.newPage();
   await pg.goto(base + '/index.html'); await pg.click('#tab-photo');
   const png = await pg.evaluate(() => { const c = document.createElement('canvas'); c.width = 1600; c.height = 1000; const g = c.getContext('2d'); g.fillStyle = '#ddd'; g.fillRect(0,0,1600,1000); g.fillStyle = '#000'; g.font = '60px sans-serif'; g.fillText('Ingredients: Rice, salt.', 100, 500); return c.toDataURL('image/png').split(',')[1]; });
   const good = path.join(dir, 'good.png'), bad = path.join(dir, 'bad.jpg');
