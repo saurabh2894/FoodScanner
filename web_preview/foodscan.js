@@ -1127,6 +1127,13 @@
         const [si] = substantive[0];
         return { group: 1, drivers: [{ ingredient: si.raw, detail: "single recognised unprocessed food; the remaining items are neutral (no processing signal)", source: lookup(si.name).source, section: si.section ?? null }], reason: null };
       }
+      // curry-blend-reason-1: a row whose own lexicon entry calls the name a spice blend gets its own reason. Mirrors classify.py.
+      const blendFlags = substantive.map(([i, k]) => k === "herb_spice" && /\bspice blend\b/i.test(lookup(i.name).source));
+      if (blendFlags.some(Boolean) && substantive.every(([, k], n) => blendFlags[n] || ["culinary", "neutral", "culture"].includes(k))) {
+        const blendNames = substantive.filter((_, n) => blendFlags[n]).map(([i]) => i.raw), one = blendNames.length === 1;
+        return { group: null, drivers: [], reason: "recognised by name only: " + blendNames.join(" and ") + (one ? " is a spice blend" : " are spice blends")
+          + ". No source read gives " + (one ? "its recipe" : "their recipes") + ", so the group cannot be set from the name alone" };
+      }
       return { group: null, drivers: [], reason: "recognised ingredients, but the combination does not match a group 1, 2 or 3 pattern" };
     }
 
