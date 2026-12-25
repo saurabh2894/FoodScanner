@@ -11,6 +11,8 @@ Product-name prefix remains unresolved. A synthetic exact heading followed by TH
 
 Other sourcing/OCR/family-code holds below are unchanged. No new OCR tie-break or source admission.
 
+Known test debt: on main (ab02588) 9 tests fail in a container even with tesseract and a built preview (test_browser_acceptance_18 three, test_item_explanation_review, test_millet_puff_photo, test_photo_preview, test_result_display, test_result_source_provenance, test_unplaced_render); at least four use no real OCR, so this is not missing OCR alone but likely stale assertions plus environment-only gates (not diagnosed test by test).
+
 ## Historical backlog snapshot (not instructions)
 
 Historical note attributed the old round boundary to a reviewer. Original user-channel research found no direct instruction forbidding a future diagnostic completeness review; the old attribution itself supplies no authority.
