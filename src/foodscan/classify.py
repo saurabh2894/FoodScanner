@@ -1107,6 +1107,11 @@ def classify_ingredients(ings: list[Ingredient], declarations: list[str] | None 
         one = len(blend_names) == 1
         return Classification(None, reason="recognised by name only: " + " and ".join(blend_names) + (" is a spice blend" if one else " are spice blends")
                               + ". No source read gives " + ("its recipe" if one else "their recipes") + ", so the group cannot be set from the name alone")
+    # animal-mix-reason-1: an animal or dairy food beside other items reaches this fallback because the Group 1 rules exclude animal
+    # rows on purpose. The reason names the food that blocked the answer instead of the general sentence. No group changes.
+    animal_names = [i.raw for i, _ in substantive if is_animal_row(lookup(i.name)) or re.search(r"\b(egg|eggs|milk|whey|casein|curd|yoghurt|yogurt|dahi|cheese|cream|paneer|khoa|khoya)\b", i.name)]
+    if animal_names:
+        return Classification(None, reason="recognised ingredients, but the list has an animal or dairy food (" + "; ".join(animal_names) + ") beside other items, and no source read says how that food was processed, so the group cannot be set")
     return Classification(None, reason="recognised ingredients, but the combination does not match a group 1, 2 or 3 pattern")
 
 

@@ -1134,6 +1134,10 @@
         return { group: null, drivers: [], reason: "recognised by name only: " + blendNames.join(" and ") + (one ? " is a spice blend" : " are spice blends")
           + ". No source read gives " + (one ? "its recipe" : "their recipes") + ", so the group cannot be set from the name alone" };
       }
+      // animal-mix-reason-1: an animal or dairy food beside other items gets a reason that names it. Mirrors classify.py.
+      const animalNames = substantive.filter(([i]) => isAnimalRow(lookup(i.name)) || /\b(egg|eggs|milk|whey|casein|curd|yoghurt|yogurt|dahi|cheese|cream|paneer|khoa|khoya)\b/.test(i.name)).map(([i]) => i.raw);
+      if (animalNames.length)
+        return { group: null, drivers: [], reason: "recognised ingredients, but the list has an animal or dairy food (" + animalNames.join("; ") + ") beside other items, and no source read says how that food was processed, so the group cannot be set" };
       return { group: null, drivers: [], reason: "recognised ingredients, but the combination does not match a group 1, 2 or 3 pattern" };
     }
 
