@@ -36,7 +36,7 @@ rank,term,paste_inputs,disposition,code_or_kind,reason_or_clause
 35,tomato paste,1,PARK,form_not_named,"the pulp or puree form is not named by the fruit/vegetable clause (fresh, squeezed, chilled, frozen or dried); canned or pureed forms sit in other groups by the label"
 36,active lactic culture and probiotic culture,1,PARK,existing_decision,standing decision: yeast extract is NOT a marker and stays outside the vocabulary (in no research/ file; adding needs a cited source); research/04: probiotic culture is NOT a starter culture; cow milk is not covered by the two-part dairy basis
 37,anlioxidant,1,PARK,additive_table,"an additive or nutrient: handled by the additive/INS tables, not by lexicon rows; no Codex-derived data may be used"
-38,beans,1,ACCEPT_ROW,whole_food,pulses such as beans, lentils and chickpeas (paraphrase)
+38,beans,1,ACCEPT_ROW,whole_food,legumes such as beans, lentils and chickpeas (paraphrase)
 39,brown rice flakes,1,PARK,form_not_named,"flakes are named only 'made from corn, wheat, oats, or cassava'; this grain is not named, and breakfast 'cereals' are Group 4 products"
 40,cabbage,1,ACCEPT_ROW,whole_food,fruits and leafy or root vegetables that are fresh, chilled, frozen, dried or plain-squeezed (paraphrase)
 41,caster sugar,1,PARK,no_source_names,"an Indian trade or regional name, or a form, with no source read that equates it (FSSAI or another Indian source would be needed)"
