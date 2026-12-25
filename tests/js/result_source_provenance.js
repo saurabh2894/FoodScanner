@@ -72,6 +72,11 @@ const assert = require("assert");
   ok((await text()).includes("NOVA group 1"), "photo uses its own OCR text");
   ok((await value()) === biscuit, "photo does not overwrite existing paste");
   await p.getByRole("button", { name: "Use the text we read" }).click();
+  assert.strictEqual(
+    await p.locator("#photo-status").innerText(),
+    "Done. The result is above. The text we read is in the Paste tab, where you can edit it. If you change the text, press Analyse again.",
+    "handoff identifies the existing result and only requests reanalysis after an edit",
+  );
   await p.click("#tab-text");
   ok((await source()) === photoSource, "OCR handoff keeps the photo attribution until reanalysis");
   ok((await value()) === answer, "explicit handoff copies the OCR text");

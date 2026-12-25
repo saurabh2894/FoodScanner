@@ -753,7 +753,7 @@
           if (d.section) li.appendChild(el("em", { text: " (" + d.section + ")" }));
           li.appendChild(document.createTextNode(": " + d.details.map(plainDetail).join("; ")));
           if (d.sources.length) li.appendChild(el("details", { "class": "driver-evidence" }, [
-            el("summary", { text: "Source" })].concat(d.sources.map(function (s) { return el("span", { "class": "src", text: isUncited(s) ? UNCITED.charAt(0).toUpperCase() + UNCITED.slice(1) : s }); }))));
+            el("summary", { text: "Source" })].concat(d.sources.map(function (s) { return el("span", { "class": "src", text: isUncited(s) ? UNCITED.charAt(0).toUpperCase() + UNCITED.slice(1) : shortSource(s) }); }))));
           return li;
         }))
       ]));
@@ -1467,7 +1467,7 @@
         useRead.addEventListener("click", function () {
           $("label-text").value = text;
           useRead.remove();
-          status.textContent = "Done" + note + ". The text we read is in the Paste tab. Check it, fix any mistakes and press Analyse again.";
+          status.textContent = "Done" + note + ". The result is above. The text we read is in the Paste tab, where you can edit it. If you change the text, press Analyse again.";
         });
         status.appendChild(useRead);
       }
