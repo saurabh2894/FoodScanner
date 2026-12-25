@@ -727,10 +727,11 @@
     while (row.children.length > 1) row.removeChild(row.lastChild);
     if (!list.length) { row.hidden = true; return; }
     list.forEach(function (x) {
-      var label = (x.g ? "Group " + x.g + " · " : "No group · ") + x.t.slice(0, 48) + (x.t.length > 48 ? "…" : "");
+      var preview = x.t.replace(/^ingredients:\s*/i, "");
+      var cut = x.g === null ? 12 : 48;
+      var text = x.g === null ? preview : x.t;
+      var label = (x.g ? "Group " + x.g + " · " : "No group · ") + text.slice(0, cut) + (text.length > cut ? "…" : "");
       if (x.g === null) label += " · " + reasonLine(engine.analyseText(x.t, { source: "text" }).reason);
-            // A phone shows one clipped line: a no-group row gives the reason the room instead of the whole ingredient preview.
-            if (x.g === null) label = "No group · " + x.t.slice(0, 24) + (x.t.length > 24 ? "…" : "") + " · " + reasonLine(engine.analyseText(x.t, { source: "text" }).reason);
       var b = el("button", { "class": "chip recent-scan", type: "button", text: label, title: x.t });
       b.addEventListener("click", function () { $("label-text").value = x.t; run("text"); });
       row.appendChild(b);
