@@ -1006,7 +1006,12 @@
       const sweetFoodEntries = ings.filter(sweetenerFoodsOnly).map((i) => i.raw);
       if (sweetFoodEntries.length) return { group: null, drivers: weak, reason: `a sweetener entry whose bracket names only foods (${sweetFoodEntries.join("; ")}) leaves open whether a sweetener additive is added, and no other marker decides the group${otherOpenItems(ings, new Set([...sweetFoodEntries, ...weak.map((d) => d.ingredient)]))}` };
       if (weak.length) {
-        const names = [...new Set(weak.map((d) => `${d.ingredient} -> ${d.detail}`))].sort().join("; ");
+        const byItem = new Map();
+        for (const d of weak) {
+          if (!byItem.has(d.ingredient)) byItem.set(d.ingredient, []);
+          byItem.get(d.ingredient).push(d.detail);
+        }
+        const names = [...byItem.keys()].sort().map((ing) => `${ing} -> ${[...new Set(byItem.get(ing))].join(" and ")}`).join("; ");
         return { group: null, drivers: weak, reason: `only weak or unlisted markers present (${names}); not enough to call a group${otherOpenItems(ings, new Set(weak.map((d) => d.ingredient)))}` };
       }
       const unrecognised = ings.filter((i) => !isRecognised(i.name)).map((i) => i.raw);
