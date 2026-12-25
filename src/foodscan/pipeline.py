@@ -16,7 +16,7 @@ from .normalise import Ingredient, InsUse, normalise_list
 from .ocr import OcrEngine, TesseractOcr
 from .normalise import _ins_reference, is_additive_absence_claim
 from .tables import load_table
-from .parser import (_class_word_re, _flat, _COLLECTIVE_TERMS, is_group_head, _unit_quantity_colon_prefix, bracket_colon_contents, count_words, parse_ingredient_list, split_compound, split_items, split_top_level_and, split_top_level_and_ex, starts_with_denied_label,
+from .parser import (_class_word_re, _flat, _COLLECTIVE_TERMS, is_group_head, _unit_quantity_colon_prefix, bracket_colon_contents, count_words, parse_ingredient_list, split_compound, split_items, split_top_level_and, split_unclosed_code_bracket, split_top_level_and_ex, starts_with_denied_label,
                      suspect_section_items, suspect_adjacent_class_items, unclosed_openers)
 
 NOT_ENOUGH = "Not enough information"
@@ -251,6 +251,24 @@ def _split_pairs(raw: str) -> list[str]:
     return _split_pairs_ex(raw)[0]
 
 
+def _split_echoed_pair(raw: str) -> tuple[list[str], int]:
+    """Pasted text only. "Milk & Milk Solids Milk": the right side is a recognised entry followed by a stray repeat of the left side, which
+    made the pair rule see one unrecognised item. Split at the joiner; both sides keep every word, so the right side stays unrecognised."""
+    parts, connectors = split_top_level_and_ex(raw)
+    if len(parts) == 2 and not re.search(r"[(\[{)\]}]", raw):
+        left, right = parts
+        head = right[: -len(left) - 1].strip()
+        if (head and right.lower().endswith(" " + left.lower()) and not _recognisable(normalise_list([right])[0])
+                and all(_recognisable(normalise_list([p])[0]) for p in (left, head))):
+            return parts, sum(count_words(c) for c in connectors)
+    return [raw], 0
+
+
+def _strong_group4(sections: list[list[str]], declarations: list[str]) -> bool:
+    ings = _expand([(p, None) for sec in sections for raw in sec for p in _split_pairs(raw)])
+    return classify_ingredients(ings, declarations).group == 4
+
+
 def _declared_additives(declarations: list[str], ings: list[Ingredient]) -> list[dict]:
     """Additive/flavour clauses of the "Contains ..." lines, each marked as present in or missing from the list.
     A clause with no additive class word and no INS code (an allergen, "37% millets") is not an additive: dropped."""
@@ -466,7 +484,21 @@ def analyse_text(text: str, *, source: str = "ocr") -> Analysis:
             parsed.heading_kind = "inferred"
 
     provenance_words = _strip_provenance(parsed)
-    split = [[(raw, *_split_pairs_ex(raw)) for raw in sec.items] for sec in parsed.sections]
+    recovered: dict[str, str] = {}                  # pasted text: item ending in an unclosed code bracket -> the snippet its warning quotes
+    if source == "text" and parsed.unbalanced_brackets:
+        opened = [[[raw] if is_additive_absence_claim(raw) else split_unclosed_code_bracket(raw) for raw in sec.items] for sec in parsed.sections]
+        after = [[p for pieces in sec for p in pieces] for sec in opened]
+        # Only a strong-marker Group 4 can be answered on an unbalanced list: apply the split only if it leaves that outcome as it was.
+        if _strong_group4([sec.items for sec in parsed.sections], parsed.declarations) == _strong_group4(after, parsed.declarations):
+            for sec, groups, items_after in zip(parsed.sections, opened, after):
+                recovered.update({pieces[0]: unclosed_openers(raw)[0] for raw, pieces in zip(sec.items, groups) if len(pieces) > 1})
+                sec.items[:] = items_after
+
+    def split_entry(raw: str) -> tuple[list[str], int]:
+        parts, joined = _split_pairs_ex(raw)
+        return _split_echoed_pair(raw) if source == "text" and len(parts) == 1 else (parts, joined)
+
+    split = [[(raw, *split_entry(raw)) for raw in sec.items] for sec in parsed.sections]
     sections = [(sec.label, [p for _, parts, _j in grp for p in parts]) for sec, grp in zip(parsed.sections, split)]
     items = [raw for _, its in sections for raw in its]
     joiners = sum(j for grp in split for _raw, _parts, j in grp)       # only the joiner words; any other word a split dropped stays "unaccounted"
@@ -514,7 +546,9 @@ def analyse_text(text: str, *, source: str = "ocr") -> Analysis:
     section_warnings += misreads
     if parsed.unbalanced_brackets:
         # No auto-close: any close point would be a guess. The text after the stray bracket stays together, in the item that holds it.
-        section_warnings += [f'A bracket near "{snip}" was never closed, so the text after it was kept together as one item instead of being split (where it should close cannot be known)'
+        section_warnings += [f'A bracket near "{recovered[it]}" was never closed. The additive code(s) in it were kept with that item, and the entries after them were read as separate ingredients'
+                             if it in recovered else
+                             f'A bracket near "{snip}" was never closed, so the text after it was kept together as one item instead of being split (where it should close cannot be known)'
                              for it in items for snip in unclosed_openers(it)]
     common = dict(ingredients=items, ins_mappings=uses, warnings=list(section_warnings), unassessed=unassessed, unplaced=unplaced,
                   ignored=list(parsed.ignored), declared=declared, heading={"kind": parsed.heading_kind, "text": parsed.heading_text},
