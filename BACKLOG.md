@@ -44,3 +44,10 @@ Historical note attributed the old round boundary to a reviewer. Original user-c
   - EFSA 2018 re-evaluation: https://efsa.onlinelibrary.wiley.com/doi/full/10.2903/j.efsa.2018.5238
   - Marinalg monograph (industry source, use with care): https://www.marinalg.org/wp-content/uploads/2012/09/CGN-PES-monograph-November-2006.pdf. Note: US labels may use "carrageenan" for PES.
 - Gate: the design and its tests are independently reviewed before shipping.
+
+
+## Measured and closed: Hindi ingredient reading (26 December 2026)
+- Twenty Indian packs, ingredient panel read from the pack's own photograph: 18 print the ingredient list in English only, 0 in Hindi, 0 mixed, and 2 have no ingredient list on the panel at all (Amul Taaza toned milk and a cooking oil, counted as unknown). The twenty barcodes are recorded in the closing comment on #176.
+- FSSAI allows the declarations in English or Hindi (https://fssai.gov.in/faqs/?p=1676), so an English-only ingredient list is legal and, on this sample, normal.
+- Decision: no Hindi reader and no Hindi lexicon. Keep the honest state instead: the app says plainly when it cannot read a photo, and never guesses a group from text it cannot read. A Devanagari-specific "this label is not in English" line is the only piece worth adding on its own.
+- Do not reopen this without a new measurement showing Hindi or mixed ingredient lists are common.
