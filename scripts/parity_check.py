@@ -1773,6 +1773,13 @@ PAIRS += [("Ingredients: Rice, " + i + ", salt.", s) for i in _peel_pf for s in 
 TOTAL = len(PAIRS)
 
 
+# paste-path section label: the text before "label:" is compared against EXACT vocabulary terms (parser._lexicon_terms). The JS port used its looser lookup() there
+# (descriptor stripping, plurals, "pulp"), so it kept "Dried Moong Dal: Roasted" as one item where Python opens a section. Parity pins only; they assert no expected group.
+_label_exact_term = ["Dried Moong Dal: Roasted, Salt.", "Moong Dals: Roasted, Salt.", "Dried Corn Syrup: Salt.", "Rice. Dried Moong Dal: Roasted, Salt."]
+PAIRS += [("Ingredients: " + t, s) for t in _label_exact_term for s in ["ocr", "text"]]
+TOTAL = len(PAIRS)
+
+
 def run_js(pairs):
     """Run the browser engine (web_preview/foodscan.js, under node) on [(text, source), ...]; returns one result dict per pair. Raises RuntimeError if node fails."""
     with tempfile.TemporaryDirectory() as td:

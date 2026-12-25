@@ -153,10 +153,11 @@
       if (DENY.test(label)) return null;
       if (!/^\p{L}/u.test(seg.slice(m[0].length))) return null;
       const flat = flatten(label);
-      if (isRecognised(flat) && !m[4] && !isProductFormName(flat)) return null;   // mirrors parser._label_info: a recognised name still opens a section with a percentage or when every word is a product-form word
+      if (isLexiconTerm(flat) && !m[4] && !isProductFormName(flat)) return null;   // mirrors parser._label_info (exact term only, never lookup()): a recognised name still opens a section with a percentage or when every word is a product-form word
       const shown = label + (m[2] ? " " + m[2].trim() : "") + ((m[3] || m[4]) ? " " + (m[3] || m[4]).replace(/\s+/g, "") : "");   // "Sprinkler Mix (Topping)", "Seasoning 12%", "Noodles (88.5%):"
       return { label: shown, off: m[0].length, strip: !CLASS_WORD_RE.test(flat) };
     }
+    const isLexiconTerm = (flat) => Object.prototype.hasOwnProperty.call(lexicon, flat);   // mirrors parser._lexicon_terms
     const MARKER_TERMS = new Set(T.markers.map((r) => flatten(r.term)));
     const knownPhrase = (flat) => isRecognised(flat) || MARKER_TERMS.has(flat);
     function colonAtDepth0(item) {
@@ -204,7 +205,7 @@
         const labelWords = words.slice(k);
         if (labelWords.length > 4 || !labelWords.every((w) => /^[A-Za-z&'\u2019\/\-]+$/.test(w))) continue;
         const label = labelWords.join(" "), flat = flatten(label);
-        if (DENY.test(label) || isRecognised(flat) || CLASS_WORD_RE.test(flat) || labelHasFormWord(label) || !tailIsPeelable(labelWords)) continue;
+        if (DENY.test(label) || isLexiconTerm(flat) || CLASS_WORD_RE.test(flat) || labelHasFormWord(label) || !tailIsPeelable(labelWords)) continue;
         const prefix = words.slice(0, k).join(" ");
         if (knownPhrase(flatten(prefix))) return [prefix, label + (pct ? " " + pct : ""), rest];
       }
