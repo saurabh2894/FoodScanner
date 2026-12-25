@@ -4,6 +4,7 @@ Regression for the review finding: the page was served without them, so phones l
 in quirks mode. The artifact host adds a skeleton itself; an ordinary static host does not.
 """
 import importlib.util
+import re
 import sys
 from pathlib import Path
 
@@ -39,4 +40,7 @@ def test_artifact_only_tag_is_left_out_of_the_static_page():
 
 
 def test_body_margin_is_reset_by_the_page_itself():
-    assert "body { margin: 0;" in TEMPLATE
+    # UPDATED (kitchen wall chart restyle, commit 3c5b4db): the body rule now opens on its own line, so the pin
+    # matches the reset with any whitespace instead of one exact formatting. The behaviour pinned is the same:
+    # the page resets the body margin itself, so a host's default margin never shows.
+    assert re.search(r"body\s*\{\s*margin:\s*0;", TEMPLATE)
