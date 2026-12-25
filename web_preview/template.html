@@ -416,11 +416,28 @@
     var parts = String(reason || "").split("; other open items: "), head = parts[0], line = "";
     for (var i = 0; i < REASON_RULES.length && !line; i++) { var m = REASON_RULES[i][0].exec(head); if (m) line = REASON_RULES[i][1](m); }
     if (!line) return "Reason: " + reason;
-    if (parts.length > 1) parts[1].split(/; (?=not in the local vocabulary: |recognised by name only, |a named juice's |a named water's |a powder is named )/).forEach(function (t) {
+    return parts.length > 1 ? [line].concat(tailSentences(parts[1])).join(" ") : line;
+  }
+  function tailSentences(tail) {
+    return String(tail).split(/; (?=not in the local vocabulary: |recognised by name only, |a named juice's |a named water's |a powder is named )/).map(function (t) {
       var hit = REASON_TAIL.filter(function (x) { return t.indexOf(x[0]) === 0; })[0];
-      line += " " + (hit ? hit[1] + t.slice(hit[0].length) : t) + ".";
+      return (hit ? hit[1] + t.slice(hit[0].length) : t) + ".";
     });
-    return line;
+  }
+  // The sentence under the hint block: every blocker stays on the card; only a hint the block already names is left out of it.
+  // A block of ordinary additives names them all, any other block names the first four (see shopperSummary).
+  function cardReason(a, sum) {
+    var parts = String(a.reason || "").split("; other open items: ");
+    var weak = /^only weak or unlisted markers present \((.*)\); not enough to call a group$/.exec(parts[0]);
+    if (!sum || !weak) return reasonLine(a.reason);
+    var names = driverNames(a);
+    if (!weakHintLine(weak[1])) names = names.slice(0, 4);
+    var named = names.map(function (n) { return n.toLowerCase(); });
+    var left = weak[1].split("; ").filter(function (entry) {
+      return named.indexOf(entry.split(" -> ")[0].replace(/\s+/g, " ").trim().toLowerCase()) < 0;
+    });
+    var out = left.length ? [reasonLine("only weak or unlisted markers present (" + left.join("; ") + "); not enough to call a group")] : [];
+    return out.concat(parts.length > 1 ? tailSentences(parts[1]) : []).join(" ");
   }
   function holdHeadline(a) { return classLevel(a) ? "Class-level match: no NOVA group assigned" : "Not enough information to assign a NOVA group"; }
   function driverNames(a) {
@@ -638,15 +655,10 @@
     if (sum) card.appendChild(el("p", { "class": "shopper-summary", text: sum }));
     // review-ui-3: the details panel no longer restates the verdict ("Classification: ...") or repeats a status line that the
     // coverage section below already gives in plain words. The reason stays where it is, on the card itself.
-    // One statement of the fact, not two: when the tinted block above already names the item that stopped the call,
-    // the sentence under it said the same thing again. The block is the better home, so the sentence is dropped.
+    // One statement of each fact: the tinted block names the hint, the sentence under it carries whatever else stopped the call.
     if (a.group === null) {
-      var reasonText = reasonLine(a.reason), sumText = sum || "";
-      var saidTwice = !!sum && driverNames(a).some(function (n) {
-        var k = String(n || "").toLowerCase();
-        return k && sumText.toLowerCase().indexOf(k) >= 0 && reasonText.toLowerCase().indexOf(k) >= 0;
-      });
-      if (!saidTwice) card.appendChild(el("p", { "class": "classification-reason", text: reasonText }));
+      var reasonText = cardReason(a, sum);
+      if (reasonText) card.appendChild(el("p", { "class": "classification-reason", text: reasonText }));
     }
     if (a.answered) det.appendChild(el("p", { "class": "hint", text: "This NOVA group comes from the ingredient text on the label. It does not show if an ingredient or product is safe or healthy." }));
     (a.warnings || []).forEach(function (w) { card.appendChild(el("p", { "class": "warn", text: "Warning: " + w })); });
