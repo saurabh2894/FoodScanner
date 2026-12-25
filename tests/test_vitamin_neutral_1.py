@@ -57,3 +57,27 @@ def test_the_neutral_rule_is_not_read_as_a_group_for_a_list_of_vitamins_only():
 def test_the_other_lettered_vitamins_stay_unplaced(term):
     r = row(term)
     assert r["kind"] == "unplaced" and "abstention reason" in r["source"]
+
+
+def test_retinyl_palmitate_has_an_unplaced_foodon_recognition_row():
+    r = row("retinyl palmitate")
+    assert r["kind"] == "unplaced"
+    assert "UNPLACED (recognition only, no group effect)" in r["source"]
+    assert "abstention reason: no source places" in r["source"]
+    assert "FoodOn" in r["source"] and "CHEBI_15040" in r["source"]
+
+
+@pytest.mark.parametrize("term", ["Vitamin A Palmitate", "Vitamin A (Retinyl Palmitate)"])
+@pytest.mark.parametrize("prefix", ["", "Milk, "])
+def test_vitamin_a_palmitate_forms_are_recognised_but_not_placed(term, prefix):
+    a = run(prefix + term)
+    assert not a.answered and a.group is None
+    assert a.unplaced and "palmitate" in " ".join(a.unplaced).lower()
+    assert "recognised by name only" in a.reason
+    assert not a.unassessed
+
+
+def test_retinyl_palmitate_does_not_change_neutral_vitamin_a_or_strong_markers():
+    assert run("Milk, Vitamin A").group == 1
+    a = run("Milk, Vitamin A (Retinyl Palmitate), maltodextrin")
+    assert a.group == 4 and a.unplaced

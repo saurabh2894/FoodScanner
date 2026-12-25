@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = r"""
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs');
 const dist=process.argv[2];
-const LIST='Ingredients: Whole wheat flour (atta), edible vegetable oil (palmolein), salt, sugar, raising agent (INS 500(ii)), emulsifier (INS 322), retinyl palmitate.';
+const LIST='Ingredients: Whole wheat flour (atta), edible vegetable oil (palmolein), salt, sugar, raising agent (INS 500(ii)), emulsifier (INS 322), zorbium.';
 const srv=http.createServer((q,r)=>{r.end(fs.readFileSync(dist+'/index.html'))});
 srv.listen(0,async()=>{const b=await chromium.launch();const out={};
 const p=await b.newPage({viewport:{width:390,height:844}});
