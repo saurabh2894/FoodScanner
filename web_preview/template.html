@@ -81,6 +81,21 @@
   .ingredient-quantity { display: inline-block; margin-left: .35em; padding: 0 .35em; border: 1px solid currentColor; border-radius: .35em; }
   .driver-evidence { margin-top: .5rem; }
   .src { display: block; color: var(--muted); font-size: .75rem; }
+  .link-btn { appearance: none; background: none; border: 0; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+  /* f3-recover: the crop box and the editable reading sit beside the photo; on a phone they stack. */
+  .photo-tools { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+  @media (min-width: 700px) { .photo-tools { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .crop-stage { position: relative; display: block; max-width: 100%; line-height: 0; touch-action: none; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #000; -webkit-user-select: none; user-select: none; }
+  .crop-stage img { display: block; width: 100%; height: auto; }
+  .crop-box { position: absolute; border: 2px solid var(--accent); box-shadow: 0 0 0 9999px rgba(0, 0, 0, .35); cursor: move; touch-action: none; }
+  .crop-box .handle { position: absolute; width: 18px; height: 18px; background: var(--accent); border: 2px solid #fff; border-radius: 3px; }
+  .crop-box .handle[data-h="nw"] { left: -9px; top: -9px; cursor: nwse-resize; }
+  .crop-box .handle[data-h="ne"] { right: -9px; top: -9px; cursor: nesw-resize; }
+  .crop-box .handle[data-h="sw"] { left: -9px; bottom: -9px; cursor: nesw-resize; }
+  .crop-box .handle[data-h="se"] { right: -9px; bottom: -9px; cursor: nwse-resize; }
+  .deskew-row { align-items: center; }
+  .deskew-row input[type="range"] { flex: 1 1 8rem; min-width: 6rem; }
+  .ocr-edit textarea { min-height: 9rem; font-family: var(--font-mono); font-size: .82rem; }
   .twocol { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
   details summary { cursor: pointer; color: var(--muted); font-size: .85rem; }
   pre { margin: .5rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 .82rem/1.5 var(--font-mono); }
@@ -144,6 +159,7 @@
         <button class="chip" data-example="jam">Jam with pectin (no group)</button>
         <button class="chip" data-example="truncated">Cut-off list (no group)</button>
       </div>
+      <p class="hint example-hint">An example runs as soon as you pick it. The result in brackets is what it gives.</p>
       <div class="row"><button class="btn" id="analyse" type="button">Analyse</button></div>
       <p class="status" id="input-status" role="status"></p>
       <div class="row" id="recent-row" aria-label="Recent scans" hidden><span class="hint">Recent scans:</span></div>
@@ -160,7 +176,40 @@
         <button class="btn" id="photo-analyse" type="button" disabled>Read photo and analyse</button>
       </div>
       <p class="status" id="photo-status" role="status"></p>
-      <p class="hint">Text is read in your browser (nothing is uploaded); small photos are enlarged first, and the first read takes a few seconds while the reader loads. If photo reading fails, paste the text instead. The text it reads is copied into the Paste tab so you can fix mistakes and press Analyse again.</p>
+      <!-- f3-recover: crop and straighten before reading, and the full text the reader got, editable beside the image. -->
+      <div id="photo-tools" class="photo-tools" hidden>
+        <div class="crop-wrap">
+          <h3>Crop and straighten</h3>
+          <p class="hint">Drag the box to the ingredient panel. Drag a corner to resize it. Use the slider if the text is tilted.</p>
+          <div id="crop-stage" class="crop-stage">
+            <img id="crop-img" alt="The photo you chose, with a crop box on it">
+            <div id="crop-box" class="crop-box">
+              <span class="handle" data-h="nw"></span><span class="handle" data-h="ne"></span>
+              <span class="handle" data-h="sw"></span><span class="handle" data-h="se"></span>
+            </div>
+          </div>
+          <div class="row deskew-row">
+            <label class="field" for="deskew">Straighten</label>
+            <input type="range" id="deskew" min="-15" max="15" step="0.5" value="0">
+            <span class="hint" id="deskew-value">0°</span>
+          </div>
+          <div class="row">
+            <button class="btn" id="apply-crop" type="button">Use this crop</button>
+            <button class="btn" id="reset-crop" type="button">Use the whole photo</button>
+          </div>
+        </div>
+        <div class="ocr-edit" id="ocr-edit" hidden>
+          <h3>The text we read</h3>
+          <p class="hint" id="ocr-edit-hint">Fix any wrong word here, then press Analyse the corrected text.</p>
+          <label class="field" for="photo-text">Text from this photo</label>
+          <textarea id="photo-text" spellcheck="false"></textarea>
+          <div class="row">
+            <button class="btn" id="analyse-photo-text" type="button">Analyse the corrected text</button>
+            <button class="btn" id="retry-photo" type="button">Read the photo again</button>
+          </div>
+        </div>
+      </div>
+      <p class="hint">Text is read in your browser (nothing is uploaded); small photos are enlarged first, and the first read takes a few seconds while the reader loads. If photo reading fails, paste the text instead. The whole text it reads is shown below the photo, where you can fix any word and analyse it again.</p>
     </div>
   </section>
 
@@ -466,6 +515,23 @@
     card.appendChild(scale);
     if (classLevel(a)) card.appendChild(el("p", { "class": "class-level-status", text: "Status: class-level match" }));
     card.appendChild(el("p", { "class": "what-means", text: "What this means: " + whatMeans(a) }));
+    // f5-sources: the sources sat only at the bottom of Show details, below the fold. A short line beside the explanation
+    // now names them, with a button that opens the full wording where it is written out.
+    var srcList = [];
+    (a.drivers || []).forEach(function (d) { if (d.source && srcList.indexOf(d.source) < 0) srcList.push(d.source); });
+    var srcNames = srcList.map(shortSource).filter(function (v, i, arr) { return v && arr.indexOf(v) === i; });
+    if (srcNames.length) {
+      var srcLine = el("p", { "class": "hint result-sources" }, [el("strong", { text: "Sources: " }),
+        document.createTextNode(srcNames.slice(0, 3).join("; ") + (srcNames.length > 3 ? "; and " + (srcNames.length - 3) + " more" : "") + ". ")]);
+      var openSources = el("button", { "class": "link-btn", type: "button", text: "Show the sources" });
+      openSources.addEventListener("click", function () {
+        det.open = true;
+        var target = det.querySelector(".driver-evidence") || det;
+        if (target.scrollIntoView) target.scrollIntoView({ block: "center" });
+      });
+      srcLine.appendChild(openSources);
+      card.appendChild(srcLine);
+    }
     var knownReading = knownWordsReading(a);
     if (knownReading) card.appendChild(el("p", { "class": "known-words", text: knownReading }));
     var sum = shopperSummary(a);
@@ -561,19 +627,36 @@
           var li = el("li", { "class": "mono", text: d.text + "  " });
           li.appendChild(el("span", { "class": "src", text: d.in_list ? "also in the ingredient list" : "NOT in the ingredient list" }));
           return li;
-        }))
+        })),
+        el("p", { "class": "hint", text: "If the pack says something different, correct the text and press Analyse." })
+      ]));
+    }
+    // f2-statements: the allergen and factory lines are kept apart from the ingredients, shown in the pack's own words, and
+    // never counted as additives or used to decide the group.
+    var packStatements = (a.allergen || []).concat(a.facility || []);
+    if (packStatements.length) {
+      det.appendChild(el("div", { "class": "pack-statements" }, [
+        el("h3", { text: "Allergen and factory statements" }),
+        el("p", { "class": "hint", text: "These are statements about the pack, not ingredients. We did not count them as ingredients or as additives, and they did not decide the group. The words are as the label wrote them." }),
+        el("ul", { "class": "plain" }, packStatements.map(function (t) { return el("li", { "class": "mono", text: t }); })),
+        el("p", { "class": "hint", text: "If the pack says something different, correct the text and press Analyse." })
       ]));
     }
     if (a.completeness && a.completeness.words && a.completeness.words.in_list) {
       var c = a.completeness, w = c.words;
       // review-ui-3: plain words, and only the counts that are not zero. "9 words read as ingredients (100% of the list
       // region); 0 not read, 0 unaccounted..." read as internal bookkeeping, and the verdict sentence repeated the headline.
-      var plain = ["We read " + w.in_list + (w.in_list === 1 ? " word" : " words") + " as ingredients" + (c.list_share >= 0.995 ? ", which is the whole list." : ", about " + Math.round(c.list_share * 100) + "% of the words after the heading.")];
+      // f2-whole-list: "the whole list" is only claimed when no word after the list was set aside, unread or unaccounted.
+      var wholeList = !!c.whole_list;
+      var plain = ["We read " + w.in_list + (w.in_list === 1 ? " word" : " words") + " as ingredients" + (wholeList ? ", which is the whole list." : ", which is part of the list.")];
+      if (!wholeList && c.list_share < 0.995) plain.push("That is about " + Math.round(c.list_share * 100) + "% of the words after the heading.");
       if (w.not_read) plain.push("We did not read " + w.not_read + (w.not_read === 1 ? " word" : " words") + ".");
       if (w.unaccounted) plain.push("We cannot place " + w.unaccounted + (w.unaccounted === 1 ? " word" : " words") + ".");
-      if (w.excluded) plain.push(w.excluded + (w.excluded === 1 ? " word comes" : " words come") + " after the list.");
+      if (w.excluded) plain.push(w.excluded + (w.excluded === 1 ? " word comes" : " words come") + " after the list and " + (w.excluded === 1 ? "is" : "are") + " not part of it.");
       if (w.composition) plain.push(w.composition + " words describe the milk content, not ingredients.");
-      if (w.declared) plain.push(w.declared + " words name additives on a Contains line.");
+      if (w.declared) plain.push(w.declared + (w.declared === 1 ? " word names" : " words name") + " additives on a Contains line.");
+      if (w.allergen) plain.push(w.allergen + (w.allergen === 1 ? " word names" : " words name") + " allergens on a Contains line.");
+      if (w.facility) plain.push(w.facility + (w.facility === 1 ? " word states" : " words state") + " where the food was made or what it may contain.");
       if (a.answered && c.assessed.not_assessed) plain.push(c.assessed.not_assessed + " of " + c.assessed.items + " items are not fully assessed.");
       plain.push("This does not prove the words or the list are exactly right.");
       det.appendChild(el("div", {}, [
@@ -932,22 +1015,147 @@
     var pv = $("photo-preview"), token = previewToken;
     pv.onerror = function () { if (token !== previewToken) return; pv.hidden = true; pv.removeAttribute("src"); if (photoFile) $("photo-status").textContent = "Photo ready (we cannot show a preview). Press Read photo and analyse."; };
     pv.hidden = true; pv.removeAttribute("src");
-    if (!file) { $("photo-status").textContent = ""; return; }
+    if (!file) { $("photo-status").textContent = ""; $("photo-tools").hidden = true; return; }
     $("photo-status").textContent = "Photo ready. Press Read photo and analyse.";
     makeThumb(file).then(function (dataUrl) {
       if (token !== previewToken) return;                       // a newer selection replaced or removed this one
       if (dataUrl) { pv.src = dataUrl; pv.hidden = false; }
       else { pv.hidden = true; pv.removeAttribute("src"); $("photo-status").textContent = "Photo ready (we cannot show a preview). Press Read photo and analyse."; }
+      showPhotoTools(file, dataUrl);
     });
   }
-  $("photo").addEventListener("change", function (ev) { applySelection(ev.target.files && ev.target.files[0] || null); });
+  $("photo").addEventListener("change", function (ev) { photoOriginal = ev.target.files && ev.target.files[0] || null; applySelection(photoOriginal); });
   // review-ui-3: the photo tab had no camera cue. This button opens the camera on a phone (capture="environment"); the plain
   // file input above still lets anyone pick a photo already on the device.
   $("take-photo").addEventListener("click", function () { $("photo-camera").click(); });
-  $("photo-camera").addEventListener("change", function (ev) { applySelection(ev.target.files && ev.target.files[0] || null); });
+  $("photo-camera").addEventListener("change", function (ev) { photoOriginal = ev.target.files && ev.target.files[0] || null; applySelection(photoOriginal); });
   // A picker that is dismissed fires "cancel". Browsers differ on whether they keep or clear the previous selection, so the input is the truth: nothing changes when it still
   // holds the photo already in use (this also makes a dispatched synthetic "cancel" harmless); an emptied input is a removal like any other.
   $("photo").addEventListener("cancel", function (ev) { var f = ev.target.files && ev.target.files[0] || null; if (f !== photoFile) applySelection(f); });
+
+  // ---------- f3-recover: crop, straighten, and the full reading editable beside the photo ----------
+  // The box is held as fractions of the picture, so the same numbers crop the full-resolution file the reader gets.
+  var photoOriginal = null;                       // the file as chosen, before any crop (for "Use the whole photo")
+  var cropRect = { x: 0, y: 0, w: 1, h: 1 };
+  var deskewAngle = 0;
+  function paintCropBox() {
+    var box = $("crop-box");
+    if (!box) return;
+    box.style.left = (cropRect.x * 100) + "%"; box.style.top = (cropRect.y * 100) + "%";
+    box.style.width = (cropRect.w * 100) + "%"; box.style.height = (cropRect.h * 100) + "%";
+  }
+  function clampCrop(r) {
+    var min = 0.08;
+    r.w = Math.max(min, Math.min(1, r.w)); r.h = Math.max(min, Math.min(1, r.h));
+    r.x = Math.max(0, Math.min(1 - r.w, r.x)); r.y = Math.max(0, Math.min(1 - r.h, r.y));
+    return r;
+  }
+  function showPhotoTools(file, thumb) {
+    var tools = $("photo-tools");
+    if (!file) { tools.hidden = true; return; }
+    tools.hidden = false;
+    if (thumb) $("crop-img").src = thumb;
+    cropRect = { x: 0, y: 0, w: 1, h: 1 }; deskewAngle = 0;
+    $("deskew").value = "0"; $("deskew-value").textContent = "0°"; $("crop-img").style.transform = "";
+    paintCropBox();
+  }
+  (function cropDragging() {
+    var drag = null;
+    function frac(ev) {
+      var st = $("crop-stage").getBoundingClientRect();
+      return { x: (ev.clientX - st.left) / Math.max(1, st.width), y: (ev.clientY - st.top) / Math.max(1, st.height) };
+    }
+    $("crop-box").addEventListener("pointerdown", function (ev) {
+      var h = (ev.target.getAttribute && ev.target.getAttribute("data-h")) || "move";
+      drag = { h: h, start: frac(ev), rect: { x: cropRect.x, y: cropRect.y, w: cropRect.w, h: cropRect.h } };
+      if (ev.target.setPointerCapture) { try { ev.target.setPointerCapture(ev.pointerId); } catch (e) {} }
+      ev.preventDefault();
+    });
+    document.addEventListener("pointermove", function (ev) {
+      if (!drag) return;
+      var p = frac(ev), dx = p.x - drag.start.x, dy = p.y - drag.start.y;
+      var r = { x: drag.rect.x, y: drag.rect.y, w: drag.rect.w, h: drag.rect.h };
+      if (drag.h === "move") { r.x += dx; r.y += dy; }
+      else {
+        if (drag.h.indexOf("w") >= 0) { r.x += dx; r.w -= dx; }
+        if (drag.h.indexOf("e") >= 0) { r.w += dx; }
+        if (drag.h.indexOf("n") >= 0) { r.y += dy; r.h -= dy; }
+        if (drag.h.indexOf("s") >= 0) { r.h += dy; }
+      }
+      cropRect = clampCrop(r); paintCropBox();
+      ev.preventDefault();
+    });
+    document.addEventListener("pointerup", function () { drag = null; });
+    document.addEventListener("pointercancel", function () { drag = null; });
+  })();
+  $("deskew").addEventListener("input", function () {
+    deskewAngle = parseFloat(this.value) || 0;
+    $("deskew-value").textContent = (deskewAngle > 0 ? "+" : "") + deskewAngle + "°";
+    $("crop-img").style.transform = deskewAngle ? "rotate(" + deskewAngle + "deg)" : "";
+  });
+  // The crop is cut from the full-resolution file, then turned by the straighten angle on a white background.
+  function croppedFile(file, rect, angle) {
+    return new Promise(function (resolve) {
+      var url = URL.createObjectURL(file), img = new Image(), done = false;
+      function finish(v) { if (!done) { done = true; URL.revokeObjectURL(url); resolve(v); } }
+      setTimeout(function () { finish(file); }, 10000);          // never hang here: fall back to the file itself
+      img.onload = function () {
+        try {
+          var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+          var sx = Math.round(rect.x * iw), sy = Math.round(rect.y * ih);
+          var sw = Math.max(1, Math.round(rect.w * iw)), sh = Math.max(1, Math.round(rect.h * ih));
+          var base = document.createElement("canvas"); base.width = sw; base.height = sh;
+          base.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+          var out = base;
+          if (angle) {
+            var rad = angle * Math.PI / 180, cos = Math.abs(Math.cos(rad)), sin = Math.abs(Math.sin(rad));
+            out = document.createElement("canvas");
+            out.width = Math.round(sw * cos + sh * sin); out.height = Math.round(sw * sin + sh * cos);
+            var g = out.getContext("2d");
+            g.fillStyle = "#fff"; g.fillRect(0, 0, out.width, out.height);
+            g.translate(out.width / 2, out.height / 2); g.rotate(rad); g.drawImage(base, -sw / 2, -sh / 2);
+          }
+          out.toBlob(function (b) {
+            finish(b ? new File([b], (file.name || "photo") + "-crop.png", { type: "image/png" }) : file);
+          }, "image/png");
+        } catch (e) { finish(file); }
+      };
+      img.onerror = function () { finish(file); };
+      img.src = url;
+    });
+  }
+  $("apply-crop").addEventListener("click", async function () {
+    if (!photoOriginal && !photoFile) return;
+    var btn = this; btn.disabled = true;
+    $("photo-status").textContent = "Cropping the photo…";
+    var used = deskewAngle;
+    var f = await croppedFile(photoOriginal || photoFile, cropRect, deskewAngle);
+    btn.disabled = false;
+    applySelection(f);
+    $("photo-status").textContent = "Photo cropped" + (used ? " and straightened by " + used + "°" : "") + ". Press Read photo and analyse.";
+  });
+  $("reset-crop").addEventListener("click", function () {
+    if (!photoOriginal) return;
+    applySelection(photoOriginal);
+    $("photo-status").textContent = "Photo reset to the whole picture. Press Read photo and analyse.";
+  });
+  // The full text the reader got, editable beside the image: a wrong word can be fixed and analysed again without retyping the list.
+  function showReadText(text, noList) {
+    $("photo-text").value = String(text || "");
+    $("ocr-edit").hidden = false;
+    var hint;
+    if (!String(text || "").trim()) hint = "We read no text from this photo, so there was nothing to give a group for. Type what the ingredient panel says, then press Analyse the corrected text.";
+    else if (noList) hint = "We read these words but found no ingredient list in them, so no group is given rather than guessing. Fix the words here, or type the panel, then press Analyse the corrected text.";
+    else hint = "This is the whole text the reader got, not a summary. Fix any wrong word here, then press Analyse the corrected text.";
+    $("ocr-edit-hint").textContent = hint;
+  }
+  $("analyse-photo-text").addEventListener("click", function () {
+    var t = $("photo-text").value;
+    if (!String(t || "").trim()) { $("photo-status").textContent = "There is no text to analyse yet. Type the ingredient list above."; return; }
+    render(engine.analyseText(t, { source: "text" }), "photo");
+    $("photo-status").textContent = "Analysed the text you corrected. If it is right, this is the result for this photo.";
+  });
+  $("retry-photo").addEventListener("click", function () { $("photo-analyse").click(); });
 
   $("photo-analyse").addEventListener("click", async function () {
     var status = $("photo-status"), btn = $("photo-analyse");
@@ -960,6 +1168,8 @@
       over = true; clearInterval(tick); btn.disabled = false;
       status.textContent = msg;
       showCard("Photo could not be read", [msg, "Paste the label text into the Paste tab instead; the rest of the page works without the photo."], true);
+      showReadText($("photo-text").value);
+      $("ocr-edit-hint").textContent = "We could not read this photo. Type or fix the text here, then press Analyse the corrected text.";
       if (worker) { try { worker.terminate(); } catch (e) {} }
     }
     if (typeof Tesseract === "undefined") {
@@ -1095,6 +1305,7 @@
       finalA.reading_conflict = rotUsed ? null : readingConflict;
       ocrNotes.forEach(function (n) { finalA.warnings.push(n); });
       render(finalA, "photo");
+      showReadText(text, retake !== null);
       if (retake) status.textContent = "We cannot read an ingredient list in this photo. Take the photo again, or paste the text in the Paste tab. We did not change your pasted text.";
       else if (keptPaste) {
         status.textContent = "Done" + note + ". We left your pasted text as it was. ";
@@ -1107,7 +1318,7 @@
         });
         status.appendChild(useRead);
       }
-      else status.textContent = "Done" + note + ". The text we read is in the Paste tab. Check it, fix any mistakes and press Analyse again.";
+      else status.textContent = "Done" + note + ". The text we read is below the photo. Fix any mistake there and press Analyse the corrected text.";
     } catch (e) {
       fail("Photo reading failed: " + String((e && e.message) || e).slice(0, 160) + ".");
     }

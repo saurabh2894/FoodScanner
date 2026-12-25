@@ -127,6 +127,7 @@ class ParsedList:
     unbalanced_brackets: bool = False
     open_ended: bool = False          # the list region ends on "...", an ellipsis or "etc": the rest of the panel was not shown
     declarations: list[str] = field(default_factory=list)  # "Contains ..." sentences after the list
+    tail: str = ""                    # the text after the list as written (for the allergen and facility statements)
     sections: list[Section] = field(default_factory=list)
     # Text after the list that was NOT read as ingredients (unlabelled text after a full stop). Never dropped
     # silently: it is kept here so the result can show it and, if it looks like more ingredients, say so.
@@ -532,9 +533,10 @@ def _read_sections(body: str) -> tuple[list[tuple[str | None, str]], bool, str]:
 _ALLERGEN_LABEL = re.compile(r"^(?:allerg(?:en|y)[a-z ]*|note)\s*:\s*", re.IGNORECASE)
 
 
-def _contains_sentences(tail: str) -> list[str]:
-    """The "Contains ..." sentences of the text after the list: sentences end at a full stop outside brackets or at a
-    line break; a leading "Allergen information:" label is dropped; "May contain" does not match."""
+def tail_sentences(tail: str) -> list[str]:
+    """The sentences of the text after the list: a sentence ends at a full stop outside brackets or at a line break.
+    Collapsed, in order, empty segments dropped. Used for the "Contains" sentences and for the allergen and facility
+    statements that are shown as such instead of as ingredients."""
     out, buf, depth = [], [], 0
     for i, ch in enumerate(tail):
         if ch in _OPEN:
@@ -548,9 +550,15 @@ def _contains_sentences(tail: str) -> list[str]:
         else:
             buf.append(ch)
     out.append("".join(buf))
+    return [seg for seg in (_collapse(s) for s in out) if seg]
+
+
+def _contains_sentences(tail: str) -> list[str]:
+    """The "Contains ..." sentences of the text after the list; a leading "Allergen information:" label is dropped;
+    "May contain" does not match."""
     found = []
-    for seg in out:
-        found.extend(_positive_spans(_ALLERGEN_LABEL.sub("", _collapse(seg))))
+    for seg in tail_sentences(tail):
+        found.extend(_positive_spans(_ALLERGEN_LABEL.sub("", seg)))
     return found
 
 
@@ -750,6 +758,7 @@ def parse_ingredient_list(text: str, *, assume_list: bool = False) -> ParsedList
         region_words=region_words,
         kept_words=kept_words,
         tail_words=region_words - kept_words,
+        tail=_collapse(body_with_tail),
     )
 
 

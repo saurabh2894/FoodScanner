@@ -17,7 +17,7 @@ from .ocr import OcrEngine, TesseractOcr
 from .normalise import _ins_reference, is_additive_absence_claim
 from .tables import load_table
 from .parser import (_class_word_re, _flat, _COLLECTIVE_TERMS, is_group_head, _unit_quantity_colon_prefix, bracket_colon_contents, count_words, parse_ingredient_list, split_compound, split_items, split_top_level_and, split_unclosed_code_bracket, split_top_level_and_ex, starts_with_denied_label,
-                     suspect_section_items, suspect_adjacent_class_items, unclosed_openers)
+                     suspect_section_items, suspect_adjacent_class_items, tail_sentences, unclosed_openers)
 
 NOT_ENOUGH = "Not enough information"
 GROUP_NAMES = {
@@ -55,6 +55,11 @@ class Analysis:
     # additive / flavour declarations from "Contains ..." lines: [{"text", "in_list"}]. in_list False: stated there but
     # missing from the ingredient list. They count as evidence but are never added to the list; allergens are dropped.
     declared: list[dict] = field(default_factory=list)
+    # Statements about the pack that are not ingredients and never decide a group: the "Contains ..." sentences whose
+    # clauses name no additive class and no INS code (allergen statements), and sentences about where the pack was made or
+    # what it may contain (facility statements). Exact source wording, shown so a reader can correct it.
+    allergen: list[str] = field(default_factory=list)
+    facility: list[str] = field(default_factory=list)
     heading: dict = field(default_factory=lambda: {"kind": "none", "text": ""})   # how the list was located
     # Completeness signal. Text-span coverage over the words after the heading plus explicit reasons for doubt; it never
     # claims exact completeness (the true item count is unknown): {"status": complete|uncertain, "heading", "words":
@@ -62,7 +67,8 @@ class Analysis:
     retake: str | None = None            # photo path only: concrete retake guidance when no list could be read even after the rotated retries
     completeness: dict = field(default_factory=lambda: {
         "status": "uncertain", "heading": "none", "reasons": ["no ingredient list was read"], "list_share": 0.0,
-        "words": {"region": 0, "in_list": 0, "declared": 0, "excluded": 0, "not_read": 0, "unaccounted": 0},
+        "whole_list": False,
+        "words": {"region": 0, "in_list": 0, "declared": 0, "allergen": 0, "facility": 0, "excluded": 0, "not_read": 0, "unaccounted": 0},
         "assessed": {"items": 0, "not_assessed": 0}})
 
     @property
@@ -292,6 +298,66 @@ def _declared_additives(declarations: list[str], ings: list[Ingredient]) -> list
     return out
 
 
+_FACILITY = re.compile(r"\b(?:manufactur\w*|produced\s+in|packed\s+(?:in|at|by)|made\s+in|facility|factory|may\s+contain|processed\s+in)\b", re.IGNORECASE)
+
+
+def _declaration_clauses(decl: str) -> list[tuple[str, bool]]:
+    """The clauses of a "Contains ..." sentence, each with True when it names an additive class or an INS code.
+    "Contains wheat and milk, permitted natural colour (160c)" gives two allergens and one additive."""
+    body = re.sub(r"^contains\s*:?\s*", "", decl, flags=re.IGNORECASE)
+    out: list[tuple[str, bool]] = []
+    for part in split_items(body):
+        for clause in split_top_level_and(part):
+            ing = normalise_list([clause])[0]
+            out.append((clause.strip(" ."), bool(marker_terms(ing.text) or ing.ins)))
+    return out
+
+
+def _tail_statements(parsed) -> dict:
+    """Split what follows the ingredient list three ways: additive declarations, allergen statements (the clauses of a
+    "Contains" sentence that name no additive) and facility statements (where the pack was made, what it may contain).
+    The last two are evidence about the pack, never ingredients, and neither decides a group. Source wording is kept.
+
+    Every word of every "Contains" sentence is counted once, in the side that owns its clause, so the words after the
+    list add up exactly and "the whole list" is only claimed when nothing was left over."""
+    additive: list[str] = []
+    allergen: list[str] = []
+    declared_w = allergen_w = 0
+    for decl in parsed.declarations:
+        clauses = _declaration_clauses(decl)
+        adds = [c for c, is_additive in clauses if is_additive]
+        others = [c for c, is_additive in clauses if not is_additive]
+        additive += adds
+        total = count_words(decl)
+        if adds and not others:
+            declared_w += total
+            continue
+        if others and not adds:
+            allergen.append(decl.strip(" ."))           # a Contains sentence with no additive: kept whole, as written
+            allergen_w += total
+            continue
+        if not others:
+            continue
+        keyword = decl.split()[0].rstrip(":")             # a mixed line: the allergen clauses are shown on their own
+        allergen += [f"{keyword} {c}" for c in others]
+        add_w = sum(count_words(c) for c in adds)
+        other_w = sum(count_words(c) for c in others)
+        declared_w += add_w + max(0, total - add_w - other_w)   # the label's own keyword and joiners belong to the line
+        allergen_w += other_w
+    declared_texts = {re.sub(r"\s+", " ", d.strip().lower()).strip(" .") for d in parsed.declarations}
+    facility: list[str] = []
+    for seg in tail_sentences(parsed.tail):
+        text = seg.strip(" .")
+        if not text or not _FACILITY.search(text):
+            continue
+        if re.sub(r"\s+", " ", text.lower()) in declared_texts:
+            continue                                  # already reported as a "Contains" statement
+        if text not in facility:
+            facility.append(text)
+    return {"additive": additive, "allergen": allergen, "facility": facility,
+            "declared_words": declared_w, "allergen_words": allergen_w}
+
+
 _NUTRITION = ("kcal", "energy", "carbohydrate", "per 100", "serving size", "cholesterol", "nutrition", "rda", "calories", "total fat", "trans fat")
 _MARKETING = ("buy", "offer", "free", "mrp", "enjoy", "tasty", "crunchy", "delicious", "limited", "new!", "gift", "price", "taste", "extra")
 RETAKE = 'retake the photo with the ingredient panel (and its "Ingredients" heading) in frame'
@@ -510,7 +576,11 @@ def analyse_text(text: str, *, source: str = "ocr") -> Analysis:
     ings = _expand([(raw, label) for label, its in sections for raw in its], heads=heads, notes=amp_notes)
     bracket_colons = [(i.raw, content) for i in ings for content in bracket_colon_contents(i.raw)]
     bracket_colon_items = {raw for raw, _ in bracket_colons}
-    declared = _declared_additives(parsed.declarations, ings)
+    statements = _tail_statements(parsed)
+    additive_decls = statements["additive"]
+    allergen_statements = statements["allergen"]
+    facility_statements = statements["facility"]
+    declared = _declared_additives(additive_decls, ings)
     unassessed = list(dict.fromkeys(
         [i.raw for i in ings if not _recognisable(i)]
         + [f"{h} (group name; its contents were assessed separately)" for h in heads]
@@ -554,7 +624,8 @@ def analyse_text(text: str, *, source: str = "ocr") -> Analysis:
                              f'A bracket near "{snip}" was never closed, so the text after it was kept together as one item instead of being split (where it should close cannot be known)'
                              for it in items for snip in unclosed_openers(it)]
     common = dict(ingredients=items, ins_mappings=uses, warnings=list(section_warnings), unassessed=unassessed, unplaced=unplaced,
-                  ignored=list(parsed.ignored), declared=declared, heading={"kind": parsed.heading_kind, "text": parsed.heading_text},
+                  ignored=list(parsed.ignored), declared=declared, allergen=allergen_statements, facility=facility_statements,
+                  heading={"kind": parsed.heading_kind, "text": parsed.heading_text},
                   sections=[(label, list(its)) for label, its in sections])
 
     # Truncation: brackets left open, or the list runs off the end of the text
@@ -585,7 +656,9 @@ def analyse_text(text: str, *, source: str = "ocr") -> Analysis:
 
     in_list = sum(count_words(label or "") + sum(count_words(i) for i in its) for label, its in sections) + joiners
     not_read = sum(count_words(x) for x in parsed.ignored)
-    declared_w = sum(count_words(d) for d in parsed.declarations)
+    declared_w = statements["declared_words"]
+    allergen_w = statements["allergen_words"]
+    facility_w = sum(count_words(d) for d in facility_statements)
     unaccounted = max(0, parsed.kept_words - in_list - not_read - provenance_words)
     reasons = []
     if source == "ocr" and parsed.heading_kind == "fuzzy":
@@ -613,16 +686,23 @@ def analyse_text(text: str, *, source: str = "ocr") -> Analysis:
     if implausible:
         reasons.append("few of the items were recognised: this text may not be an ingredient list")
     denom = in_list + not_read + unaccounted
+    # "the whole list" is a claim about the text as a whole, so it needs an empty tail: a Contains, allergen or facility
+    # line is accounted for on its own, but words set aside after the list, unread words or unaccounted words mean the
+    # ingredient text read is a subset, and the page says so instead.
+    excluded_w = max(0, parsed.tail_words - declared_w - allergen_w - facility_w) + provenance_words
+    whole_list = (not reasons) and excluded_w == 0 and not_read == 0 and unaccounted == 0
     completeness = {
         "status": "uncertain" if reasons else "complete", "heading": parsed.heading_kind, "reasons": reasons,
-        "list_share": round(in_list / denom, 3) if denom else 0.0,
-        "words": {"region": parsed.region_words, "in_list": in_list, "declared": declared_w,
-                  "excluded": max(0, parsed.tail_words - declared_w) + provenance_words, "not_read": not_read, "unaccounted": unaccounted},
+        "list_share": round(in_list / denom, 3) if denom else 0.0, "whole_list": whole_list,
+        "words": {"region": parsed.region_words, "in_list": in_list, "declared": declared_w, "allergen": allergen_w,
+                  "facility": facility_w, "excluded": excluded_w, "not_read": not_read, "unaccounted": unaccounted},
         "assessed": {"items": len(ings), "not_assessed": sum(1 for i in ings if i.raw in bracket_colon_items or not _recognisable(i) or any(u.class_conflict for u in i.ins) or (_lookup(i.name) or {}).get("kind") == "unplaced" or nested_unplaced(i) or ((_lookup(i.name) or {}).get("kind") == "fruit_juice" and not (len(ings) == 1 and plain_juice_stated(i))) or nested_juice_unresolved(i) or named_water_unresolved(i, len(ings) == 1))}}
     if parsed.composition:
         composition_words = sum(count_words(x) for x in parsed.composition)
         completeness["words"]["composition"] = composition_words
         completeness["words"]["excluded"] -= composition_words
+        whole_list = whole_list and completeness["words"]["excluded"] == 0
+        completeness["whole_list"] = whole_list
         section_warnings.append("Existing milk mappings may be PROVISIONAL: NOVA names milk, not each species or standardised class. The composition note supplies no new placement evidence; see full source evidence.")
         common["warnings"] = list(section_warnings)
     common["completeness"] = completeness
