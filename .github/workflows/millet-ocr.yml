@@ -1,0 +1,17 @@
+name: Millet photo OCR
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  millet-photo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f Dockerfile.ocr -t foodscan-ocr .
+      - run: docker run --rm foodscan-ocr
