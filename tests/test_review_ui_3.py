@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = r"""
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs');
 const dist=process.argv[2];
-const LIST='Ingredients: Oats, dried fruit, sugar, salt, dairy cultures.';
+const LIST='Ingredients: Oats, dried fruit, sugar, salt, retinyl palmitate.';
 const srv=http.createServer((q,r)=>{r.end(fs.readFileSync(dist+'/index.html'))});
 srv.listen(0,async()=>{const b=await chromium.launch();const out={};
 const p=await b.newPage({viewport:{width:390,height:844}});
@@ -63,7 +63,7 @@ def test_review_ui_3_display_items():
     assert o["headline"].startswith("Not enough information")
     assert o["stepsOn"] == 0
     assert o["known"] and "read Group" in o["known"] and "not a group for the whole list" in o["known"]
-    assert "dairy cultures" in o["cardText"]
+    assert "retinyl palmitate" in o["cardText"]
 
     # (b) details panel: no internal status lines, no jargon, and the unknown word is not listed a third time
     assert o["classificationStatus"] == 0
