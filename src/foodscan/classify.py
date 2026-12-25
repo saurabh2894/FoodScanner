@@ -1112,6 +1112,13 @@ def classify_ingredients(ings: list[Ingredient], declarations: list[str] | None 
     animal_names = [i.raw for i, _ in substantive if is_animal_row(lookup(i.name)) or re.search(r"\b(egg|eggs|milk|whey|casein|curd|yoghurt|yogurt|dahi|cheese|cream|paneer|khoa|khoya)\b", i.name)]
     if animal_names:
         return Classification(None, reason="recognised ingredients, but the list has an animal or dairy food (" + "; ".join(animal_names) + ") beside other items, and no source read says how that food was processed, so the group cannot be set")
+    # herb-only-reason-1: a list of only culinary herbs and spices, with or without water, salt, sugar or oil, gets a reason that says
+    # what the list is. The group stays unset: a label that names spices inside a packaged food says nothing about how that food was made.
+    inner_parts = lambda i: [p.strip() for p in re.split(r"\s*(?:,|;|&|\band\b)\s*", i.inner or "") if p.strip()]
+    herb_only = any(k == "herb_spice" for _, k in substantive) and all(k in ("herb_spice", "culinary") for _, k in substantive) \
+        and all(all((lookup(n) or {}).get("kind") in ("herb_spice", "culinary", "neutral") for n in inner_parts(i)) for i, _ in substantive)
+    if herb_only:
+        return Classification(None, reason="recognised ingredients, but the list holds only herbs or spices, with or without water, salt, sugar or oil, and that tells us nothing about how the food was made, so the group cannot be set")
     return Classification(None, reason="recognised ingredients, but the combination does not match a group 1, 2 or 3 pattern")
 
 
