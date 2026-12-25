@@ -37,8 +37,10 @@ def test_tapioca_flour_is_unchanged():
 @pytest.mark.parametrize("t", ["Turmeric", "Turmeric, salt", "Chilli powder"])
 def test_a_plain_spice_is_never_called_a_blend(t):
     # The bare word "blend" is not the flag: only a row whose own entry says "spice blend" (curry powder) gets the blend reason.
+    # UPDATED (herb-only-reason-1, 2026-12-25): the expected reason changed. A list of only herbs and spices, with or without salt,
+    # now says what the list is instead of the general sentence. The group is still None, which is what this test is about.
     r = a(t)
-    assert r.group is None and r.reason == "recognised ingredients, but the combination does not match a group 1, 2 or 3 pattern"
+    assert r.group is None and r.reason == "recognised ingredients, but the list holds only herbs or spices, with or without water, salt, sugar or oil, and that tells us nothing about how the food was made, so the group cannot be set"
 
 
 def test_only_curry_powder_is_flagged_as_a_spice_blend():

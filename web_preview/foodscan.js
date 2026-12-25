@@ -1138,6 +1138,12 @@
       const animalNames = substantive.filter(([i]) => isAnimalRow(lookup(i.name)) || /\b(egg|eggs|milk|whey|casein|curd|yoghurt|yogurt|dahi|cheese|cream|paneer|khoa|khoya)\b/.test(i.name)).map(([i]) => i.raw);
       if (animalNames.length)
         return { group: null, drivers: [], reason: "recognised ingredients, but the list has an animal or dairy food (" + animalNames.join("; ") + ") beside other items, and no source read says how that food was processed, so the group cannot be set" };
+      // herb-only-reason-1: a list of only culinary herbs and spices gets a reason that says what the list is. Mirrors classify.py.
+      const innerParts = (i) => (i.inner || "").split(/\s*(?:,|;|&|\band\b)\s*/).map((p) => p.trim()).filter(Boolean);
+      const herbOnly = substantive.some(([, k]) => k === "herb_spice") && substantive.every(([, k]) => k === "herb_spice" || k === "culinary")
+        && substantive.every(([i]) => innerParts(i).every((n) => ["herb_spice", "culinary", "neutral"].includes((lookup(n) || {}).kind)));
+      if (herbOnly)
+        return { group: null, drivers: [], reason: "recognised ingredients, but the list holds only herbs or spices, with or without water, salt, sugar or oil, and that tells us nothing about how the food was made, so the group cannot be set" };
       return { group: null, drivers: [], reason: "recognised ingredients, but the combination does not match a group 1, 2 or 3 pattern" };
     }
 
