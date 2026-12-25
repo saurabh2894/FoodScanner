@@ -266,6 +266,7 @@
     [/^a canned, bottled or preserved (?:legume, vegetable or fruit|nut or seed|food) \((.*)\): (?:FAO Group 3 names|the FAO Group 3 definition) /, function (m) { return "The label does not say if anything is added to this canned or preserved food: " + m[1] + "."; }],
     [/^a powder of a food \((.*)\) is named without its composition: /, function (m) { return "We do not know if this powder is only the food or has other things added: " + m[1] + "."; }],
     [/^flour-based list: /, function () { return "This list has flour, and the label alone does not tell if the food was made like fresh bakery food or in a factory."; }],
+    [/^recognised ingredients, but the list has an animal or dairy food \((.*)\) beside other items, and no source read says how that food was processed, so the group cannot be set$/, function (m) { return "We know every word, but this list has " + m[1] + " beside other items, and nothing we have read says how that food was processed, so we cannot give a group."; }],
     [/^recognised ingredients, but the combination does not match /, function () { return "We know the ingredients, but this mix does not fit our rules for group 1, 2 or 3."; }],
     [/^ingredient list looks truncated \(unclosed bracket\)$/, function () { return "The list looks cut off: a bracket is not closed."; }],
     [/^ingredient list looks truncated \(the list ends with /, function () { return "The list ends with \"...\" or \"etc\". Send the rest of the ingredient list."; }],
