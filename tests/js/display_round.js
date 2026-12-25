@@ -55,6 +55,14 @@ async function main() {
       const recent = page.locator("#recent-row button");
       assert.ok((await recent.textContent()).includes("No group · Ingredients: Sugar, salt. · " + reason));
       assert.equal(await recent.evaluate((button) => getComputedStyle(button).whiteSpace), "nowrap");
+      const overflow = await page.evaluate(() => ({
+        scroll: document.documentElement.scrollWidth,
+        client: document.documentElement.clientWidth,
+        chipRight: Math.round(document.querySelector("#recent-row button").getBoundingClientRect().right),
+        rowRight: Math.round(document.querySelector("#recent-row").getBoundingClientRect().right),
+      }));
+      assert.equal(overflow.scroll, overflow.client);
+      assert.ok(overflow.chipRight <= overflow.rowRight);
     } else {
       throw new Error(`unknown test mode: ${mode}`);
     }
