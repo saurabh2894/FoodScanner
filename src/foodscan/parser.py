@@ -194,7 +194,10 @@ def _label_info(seg: str) -> tuple[str, int, bool] | None:
     #     Without this the contents of "Seasoning (11.5%): Mixed spices (...)" were left as unread text after a full stop.
     #  2. every word of the name is a product-form word (_PRODUCT_FORM_WORDS: seasoning, sauce, mix, ...): a section header by the evidence recorded at that set
     #     ("Seasoning:" is a genuine header), not a food that could be one list item. Today only the "seasoning" row qualifies.
-    if flat in _lexicon_terms() and not m.group("pctb") and not _is_product_form_name(flat):
+    # colon-known-phrase-1: recognition here is lookup(), the same rule the JS port uses (knownPhrase). An exact lexicon-term test let
+    # "Dried Moong Dal:" open a section, drop the dal and leave "Salt" to answer Group 2 on its own.
+    from .classify import lookup          # lazy: same import the _known_phrase helper uses
+    if lookup(flat) is not None and not m.group("pctb") and not _is_product_form_name(flat):
         return None
     shown = label + (" " + m.group("qual").strip() if m.group("qual") else "")                 # "Sprinkler Mix (Topping)"
     pct = m.group("pct") or m.group("pctb")
