@@ -29,6 +29,12 @@ out.mainLandmark=await p.locator('main').count();
 out.resultRegion=await p.evaluate(()=>{const r=document.getElementById('result');return r.getAttribute('role')+'|'+r.getAttribute('aria-label');});
 out.roleChipsFirstRow=await p.evaluate(()=>{const r=document.querySelectorAll('#result .ins .ins-row')[0];return r?r.querySelectorAll('.role').length:-1;});
 out.card=await p.locator('#result').innerText();
+await p.fill('#label-text','Ingredients: maltodextrin, glucose syrup.');
+await p.click('#analyse');
+out.sources=await p.locator('#result .driver-evidence .src').allTextContents();
+await p.fill('#label-text','Ingredients: rice, preservative.');
+await p.click('#analyse');
+out.uncited=await p.locator('#result .driver-evidence .src').allTextContents();
 await b.close();srv.close();console.log(JSON.stringify(out));});
 """
 
@@ -59,7 +65,7 @@ def test_review_ui_5_details_wording():
         assert gone not in d, gone
 
     # the facts that change what a reader does stay: the source, the group-4 link, the plain gap sentence
-    assert "Monteiro et al. 2019" in d
+    assert "Our own rule notes, not an outside source" in d
     assert "So naming it on the label counts towards Group 4." in d
     assert "We do not know this word yet, so we could not judge it." in d
     assert "This is not proof of ultra-processing" in o["card"] or "not about health or safety" in o["card"]
@@ -83,6 +89,11 @@ def test_review_ui_5_details_wording():
     # review-ui-8: the source line used to be the raw mapping text cut at 48 characters.
     assert "our own mapping; names and numbers from wikidata" in low
     assert "project-maintained classification mapping" not in low
+    assert o["sources"] == [
+        "Our own rule notes, not an outside source",
+        "https://creativecommons.org/licenses/by/4.0/",
+    ]
+    assert o["uncited"] == ["No open source we can cite for this word, so it stays uncertain."]
 
     # review-ui-9: a page-level landmark for screen readers, and a labelled result region
     assert o["mainLandmark"] == 1, o["mainLandmark"]
