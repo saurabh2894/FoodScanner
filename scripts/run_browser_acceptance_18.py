@@ -84,6 +84,7 @@ def build_provenance() -> dict:
 
 def run_gate(out_dir: Path, browser: str | None = None, skip_photo: bool = False, allow_unknown_build: bool = False, smoke_live: str | None = None,
              expected_parity: int | None = None, fixtures: Path = FIXTURES, provenance: dict | None = None, timeout: int = 600) -> tuple[int, Path, str]:
+    browser = browser or os.environ.get("FOODSCAN_BROWSER")
     out_dir.mkdir(parents=True, exist_ok=True)
     prov = provenance if provenance is not None else build_provenance()
     (out_dir / "provenance.json").write_text(json.dumps(prov, indent=2), encoding="utf-8")
@@ -116,7 +117,7 @@ def run_gate(out_dir: Path, browser: str | None = None, skip_photo: bool = False
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out-dir", default=None, help="where results.json, provenance.json and screenshots go (default: a new temp directory; tracked evidence is not touched)")
-    ap.add_argument("--browser", default=os.environ.get("FOODSCAN_BROWSER"), help="Chrome/Chromium executable (default: playwright's bundled Chromium)")
+    ap.add_argument("--browser", help="Chrome/Chromium executable (defaults to FOODSCAN_BROWSER, then Playwright Chromium)")
     ap.add_argument("--skip-photo", action="store_true", help="paste flows only; exit code 2, not an acceptance")
     ap.add_argument("--allow-unknown-build", action="store_true", help="accept a dist whose identity cannot be established (still fails on a mismatch)")
     ap.add_argument("--smoke-live", default=None, metavar="URL", help="explicit opt-in: read the footer stamp of this deployed URL")

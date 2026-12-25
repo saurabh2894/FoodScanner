@@ -1,7 +1,7 @@
 // Renders a pasted list holding an unplaced item and prints the section headings and the list items under them (run by tests/test_unplaced_render.py).
 const { chromium } = require('playwright');
 (async () => {
-  const b = await chromium.launch(); const pg = await b.newPage();
+  const b = await chromium.launch({ executablePath: process.env.FOODSCAN_BROWSER }); const pg = await b.newPage();
   await pg.goto(process.argv[2] + '/index.html');
   await pg.fill('#label-text', 'Ingredients: Rice, salt, Vitamins and Minerals, Sprouted Ragi, Zorbium.');
   await pg.click('#analyse'); await pg.waitForTimeout(500);

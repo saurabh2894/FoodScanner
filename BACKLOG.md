@@ -11,7 +11,7 @@ Product-name prefix remains unresolved. A synthetic exact heading followed by TH
 
 Other sourcing/OCR/family-code holds below are unchanged. No new OCR tie-break or source admission.
 
-Known test debt: on main (ab02588) 9 tests fail in a container even with tesseract and a built preview (test_browser_acceptance_18 three, test_item_explanation_review, test_millet_puff_photo, test_photo_preview, test_result_display, test_result_source_provenance, test_unplaced_render); at least four use no real OCR, so this is not missing OCR alone but likely stale assertions plus environment-only gates (not diagnosed test by test).
+The nine container failures reported at ab02588 are resolved. All 32 tests in the seven affected files passed in Docker with Tesseract 5.5.0, system Chromium and a freshly built preview. See [container regression checks](BROWSER_TESTING.md#container-regression-checks) for the command.
 
 ## Historical backlog snapshot (not instructions)
 

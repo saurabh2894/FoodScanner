@@ -31,3 +31,16 @@ Exit codes: 0 means exactly 24 checks passed; 1 means a check failed or executio
 ## Limits
 
 This is a narrow deterministic gate, not the entire browser acceptance suite. It does not settle the known millet photo section/code tradeoff. The broader real-label acceptance runner remains `scripts/run_browser_acceptance_18.py` and retains its own build-identity and actual-OCR checks. No CI workflow is enabled here, avoiding assumptions about private-repository runner billing. Nothing about application runtime behavior or ingredient placement changes in this batch.
+
+## Container regression checks
+
+For the seven files covering the nine reported failures, also provide Tesseract 5.5.0 with English data for the real millet photo and Beautiful Soup (beautifulsoup4) for HTML assertions. Follow the setup above to build the preview. If the container already has Chromium, omit the Playwright browser download and export `FOODSCAN_BROWSER` with the executable's absolute path before running pytest. The acceptance runner gives an explicit `--browser` path priority over this variable.
+
+```sh
+python -m pytest -ra tests/test_browser_acceptance_18.py \
+  tests/test_item_explanation_review.py tests/test_millet_puff_photo.py \
+  tests/test_photo_preview.py tests/test_result_display.py \
+  tests/test_result_source_provenance.py tests/test_unplaced_render.py
+```
+
+Check the summary for skips. The acceptance tests use the built preview and local OCR assets, and the millet photo test runs the native Tesseract binary.
