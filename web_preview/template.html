@@ -343,21 +343,34 @@
   }
   // reason-plain-1: the reason line in plain words. Display only: a.reason is never changed (vocabGapOnly and classLevel key on it). Every name the
   // engine lists is carried over as written. A reason with no rule here is shown exactly as the engine wrote it.
-  // reason-plain-1b: one entry per item. The engine now groups an item's hints, and a code fact that only repeats the
-  // code already shown on the item ("Pectin (INS 440)" ... "INS 440 (pectin)") is dropped. Every other fact stays.
-  function weakEntries(detail) {
-    var out = [];
-    String(detail).split("; ").forEach(function (entry) {
+  // hint-parse-1: the engine's hint detail is read once, here, and both the reason line (weakEntries) and the shopper
+  // hint line (weakHintLine) are built from that one reading, so the two sentences cannot drift apart. An entry is
+  // "item -> fact and fact"; an entry with no arrow is plain text. A fact of the form "INS <code> (...)" is dropped
+  // when the item already shows that code ("Pectin (INS 440)" ... "INS 440 (pectin)").
+  function hintEntries(detail) {
+    return String(detail).split("; ").map(function (entry) {
       var cut = entry.indexOf(" -> ");
-      if (cut < 0) { out.push(plainDetail(entry)); return; }
-      var term = entry.slice(0, cut), facts = entry.slice(cut + 4).split(" and ").filter(function (f) {
-        var c = f.match(/^INS (\w+) \(/);
-        return !(c && new RegExp("INS " + c[1] + "\\b").test(term));
-      });
-      if (!facts.length) facts = [entry.slice(cut + 4).split(" and ")[0]];
-      out.push(term + ": " + plainDetail(facts.join(" and ")));
+      if (cut < 0) return { plain: true, text: entry };
+      var term = entry.slice(0, cut), raw = entry.slice(cut + 4).split(" and ");
+      return {
+        plain: false,
+        term: term,
+        first: raw[0],
+        facts: raw.filter(function (f) {
+          var c = f.match(/^INS (\w+) \(/);
+          return !(c && new RegExp("INS " + c[1] + "\\b").test(term));
+        })
+      };
     });
-    return out.join("; ");
+  }
+  // reason-plain-1b: one entry per item. The engine groups an item's hints, and a code fact that only repeats the code
+  // already shown on the item is dropped. Every other fact stays; when every fact is dropped the first one is kept.
+  function weakEntries(detail) {
+    return hintEntries(detail).map(function (e) {
+      if (e.plain) return plainDetail(e.text);
+      var facts = e.facts.length ? e.facts : [e.first];
+      return e.term + ": " + plainDetail(facts.join(" and "));
+    }).join("; ");
   }
   var REASON_TAIL = [
     ["not in the local vocabulary: ", "We also do not know these words: "],
@@ -446,18 +459,14 @@
     return seen;
   }
   // A no-group hint line has to carry the reason it did not decide, not only what was seen. When the engine tags a
-  // hint as an ordinary additive, that reason goes into the line: "pectin (INS 440), an ordinary additive".
+  // hint as an ordinary additive, that reason goes into the line: "pectin (INS 440), an ordinary additive". It reads the
+  // same parse as weakEntries (hint-parse-1), so the two lines cannot disagree about what an entry says.
   function weakHintLine(detail) {
     var out = [], plain = false;
-    String(detail).split("; ").forEach(function (entry) {
-      var cut = entry.indexOf(" -> ");
-      if (cut < 0) { plain = true; return; }
-      var term = entry.slice(0, cut), facts = entry.slice(cut + 4).split(" and ").filter(function (f) {
-        var c = f.match(/^INS (\w+) \(/);
-        return !(c && new RegExp("INS " + c[1] + "\\b").test(term));
-      });
-      var kind = (facts[0] || "").match(/\((\w+)\)\s*$/);
-      if (kind && kind[1] === "ordinary_additive") out.push(term + ", an ordinary additive");
+    hintEntries(detail).forEach(function (e) {
+      if (e.plain) { plain = true; return; }
+      var kind = (e.facts[0] || "").match(/\((\w+)\)\s*$/);
+      if (kind && kind[1] === "ordinary_additive") out.push(e.term + ", an ordinary additive");
       else plain = true;
     });
     return plain || !out.length ? "" : out.join("; ");
