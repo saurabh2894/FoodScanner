@@ -1098,6 +1098,15 @@ def classify_ingredients(ings: list[Ingredient], declarations: list[str] | None 
             and not is_animal_row(lookup(substantive[0][0].name)):
         i, k = substantive[0]
         return Classification(1, drivers=[Driver(i.raw, "single recognised unprocessed food; the remaining items are neutral (no processing signal)", lookup(i.name)["source"], i.section)])
+    # curry-blend-reason-1: a row whose own lexicon entry calls the name a spice blend gets its own reason. The bare word "blend" is not
+    # used: 30 other herb and spice rows carry it only to rule blends out. A blend that stands beside other substantive items keeps the
+    # general fallback, because the blend's own recipe is not the whole list.
+    blend_flags = [k == "herb_spice" and bool(re.search(r"\bspice blend\b", lookup(i.name)["source"], re.IGNORECASE)) for i, k in substantive]
+    if any(blend_flags) and all(b or k in ("culinary", "neutral", "culture") for b, (_, k) in zip(blend_flags, substantive)):
+        blend_names = [i.raw for b, (i, _) in zip(blend_flags, substantive) if b]
+        one = len(blend_names) == 1
+        return Classification(None, reason="recognised by name only: " + " and ".join(blend_names) + (" is a spice blend" if one else " are spice blends")
+                              + ". No source read gives " + ("its recipe" if one else "their recipes") + ", so the group cannot be set from the name alone")
     return Classification(None, reason="recognised ingredients, but the combination does not match a group 1, 2 or 3 pattern")
 
 
