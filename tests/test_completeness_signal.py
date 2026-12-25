@@ -24,6 +24,9 @@ def test_clean_input_is_complete_with_every_word_accounted():
     assert c["status"] == "complete" and c["reasons"] == [] and c["heading"] == "exact"
     w = c["words"]
     assert w["unaccounted"] == 0 and w["not_read"] == 0
+    # UPDATED (F-2, PR #157): the pin moved from excluded/declared to allergen/facility because "Contains wheat" is
+    # an allergen statement and the maker line a facility statement, and neither is an additive declaration. The old
+    # pin expected declared > 0; declared is now 0 by design.
     assert w["in_list"] > 0 and w["allergen"] > 0 and w["facility"] > 0           # Contains wheat is an allergen statement, the maker line a factory statement
     assert w["declared"] == 0                                                      # neither is an additive declaration (F-2)
     assert c["list_share"] == 1.0
