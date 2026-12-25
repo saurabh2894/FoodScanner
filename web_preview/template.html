@@ -135,7 +135,7 @@
 
     <div id="pane-text" class="pane" role="tabpanel" aria-labelledby="tab-text">
       <label class="field" for="label-text">Text from the ingredient panel</label>
-      <textarea id="label-text" spellcheck="false" placeholder="Paste the ingredient list here, or try an example below, then press Analyse."></textarea>
+      <textarea id="label-text" spellcheck="false" placeholder="Paste the ingredient list here, or pick an example below and it runs straight away."></textarea>
       <div class="row" aria-label="Examples">
         <span class="hint">Examples:</span>
         <button class="chip" data-example="biscuit">Biscuit (group 4)</button>
@@ -200,7 +200,7 @@
     "4": "This is ultra-processed. The ingredient list has industrial ingredients or additives."
   };
   function whatMeans(a) {
-    if (!String(a.text || "").trim()) return "There is no text to read yet. Paste an ingredient list, or pick an example, then press Analyse.";
+    if (!String(a.text || "").trim()) return "There is no text to read yet. Paste an ingredient list, or pick an example to run it.";
     if (a.retake) return "We cannot read an ingredient list in this photo. Take the photo again, or paste the text.";
     if (classLevel(a)) return "We know the name of each ingredient. But a name does not show how the ingredient was made. So we give no group. The details below tell why.";
     if (vocabGapOnly(a)) return "The list looks complete, but we do not know every word in it yet. We give no group rather than guess. The reason below names the words we do not know. This is a gap in our word list, not in your list.";
@@ -679,7 +679,7 @@
     // card whose only content was a hint, which reads as a verdict on an empty label.
     if (!String(text || "").trim()) {
       resultBox(activeResultTab).textContent = "";
-      setInputStatus("There is no text to read yet. Paste an ingredient list, or pick an example, then press Analyse.");
+      setInputStatus("There is no text to read yet. Paste an ingredient list, or pick an example to run it.");
       return;
     }
     setInputStatus("");
