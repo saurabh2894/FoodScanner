@@ -34,6 +34,7 @@ Historical note attributed the old round boundary to a reviewer. Original user-c
 
 ## OCR
 - Dominant no-list cause is upright text damaged by blur, size or glare: image quality before and during recognition (sharpness, resolution, glare handling, cropping to the ingredients panel). Rotation was measured and switched off.
+- Tesseract is pinned only in the millet OCR job (Dockerfile.ocr pins 5.5.0). The general test job still runs with whatever Tesseract its runner image ships, so it is not pinned there.
 
 ## Deferred: narrow sourced fix for the 407/407a name-tie hint
 - Suppress name-tie "Possible misread" hints only for curated, sourced same-family code pairs stored as data (start: 407/407a). Until then the 407 (carrageenan) display row stays withheld from `ins_names.csv`, because with it "Carrageenan (INS 407a)" raised a false hint (a legitimate family code, e.g. processed eucheuma seaweed). Do not ship the noisy hint together with the 407 row.
