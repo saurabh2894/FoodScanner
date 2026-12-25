@@ -428,7 +428,31 @@
     (a.drivers || []).forEach(function (d) { var n = String(d.ingredient || "").replace(/\s+/g, " ").trim(); if (n && seen.indexOf(n) < 0) seen.push(n); });
     return seen;
   }
+  // A no-group hint line has to carry the reason it did not decide, not only what was seen. When the engine tags a
+  // hint as an ordinary additive, that reason goes into the line: "pectin (INS 440), an ordinary additive".
+  function weakHintLine(detail) {
+    var out = [], plain = false;
+    String(detail).split("; ").forEach(function (entry) {
+      var cut = entry.indexOf(" -> ");
+      if (cut < 0) { plain = true; return; }
+      var term = entry.slice(0, cut), facts = entry.slice(cut + 4).split(" and ").filter(function (f) {
+        var c = f.match(/^INS (\w+) \(/);
+        return !(c && new RegExp("INS " + c[1] + "\\b").test(term));
+      });
+      var kind = (facts[0] || "").match(/\((\w+)\)\s*$/);
+      if (kind && kind[1] === "ordinary_additive") out.push(term + ", an ordinary additive");
+      else plain = true;
+    });
+    return plain || !out.length ? "" : out.join("; ");
+  }
   function shopperSummary(a) {
+    if (!a.answered) {
+      var weak = /^only weak or unlisted markers present \((.*)\); not enough to call a group/.exec(a.reason || "");
+      if (weak) {
+        var line = weakHintLine(weak[1]);
+        if (line) return "Hints seen, not enough to decide: " + line + ".";
+      }
+    }
     var n = driverNames(a); if (!n.length) return "";
     var shown = n.slice(0, 4).join("; "), more = n.length > 4 ? " and " + (n.length - 4) + " more" : "";
     return (a.answered ? "What decided this: " : "Hints seen, not enough to decide: ") + shown + more + ".";
