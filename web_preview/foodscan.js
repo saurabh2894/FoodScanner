@@ -1254,7 +1254,7 @@
         return namesTwoOils(parts) ? [[raw], 0] : [parts, connectors.reduce((n, c) => n + countWords(c), 0)];     // culinary-guard-1: 'Corn and Canola Oil' names two oils, kept whole
       return [[raw], 0];
     }
-    // mirrors pipeline._split_echoed_pair (pasted text only)
+    // mirrors pipeline._split_echoed_pair (pasted text only). NARROW ON PURPOSE: written for one record with a stray trailing "Milk" (fresh_batch_3 Q07). Do not generalise it.
     function splitEchoedPair(raw) {
       const [parts, connectors] = splitTopLevelAndEx(raw);
       if (parts.length === 2 && !/[(\[{)\]}]/.test(raw)) {

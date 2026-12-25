@@ -56,6 +56,41 @@ def test_the_photo_path_is_unchanged():
     assert a.ingredients == ["Sugar", "Acidity Regulator [INS 339 (ii), Salt, Milk & Milk Solids Milk"]
 
 
+@pytest.mark.parametrize("item", [
+    "Milk & Milk Solids Sugar",           # trailing word is not a repeat of the left side
+    "Milk & Milk Solids Zzz",             # unrecognised right side with no repeat
+    "Milk & Zzz Milk",                    # repeat, but what precedes it is not recognised
+    "Zzz & Milk Solids Zzz",              # repeat, but the left side is not recognised
+    "Milk & Milk Zzz Solids",             # the repeat is not at the end
+    "Milk & Buttermilk",                  # ends in the same letters, not the same word
+    "Salt & Black Salt",                  # right side is itself recognised: left to the ordinary pair rule
+    "Milk & Sugar & Milk Solids Milk",    # more than two sides
+    "Milk & Milk Solids (Cow) Milk",      # brackets
+    "Milk, Milk Solids Milk",             # no joiner
+])
+def test_the_echo_rule_stays_narrow(item):
+    from foodscan.pipeline import _split_echoed_pair
+
+    assert _split_echoed_pair(item) == ([item], 0)
+
+
+def test_across_the_pasted_corpus_the_echo_rule_fires_only_on_q07():
+    """A widened rule would start firing on other known texts. Items are the ones the parser hands to the rule."""
+    from foodscan.parser import parse_ingredient_list
+    from foodscan.pipeline import _split_echoed_pair
+
+    sys.path.insert(0, str(INPUTS.parents[2] / "scripts"))
+    from parity_check import PAIRS
+
+    texts = [t for t, source in PAIRS if source == "text"]
+    texts += [f.read_text(encoding="utf-8") for f in sorted(INPUTS.parents[1].glob("**/inputs/*.txt"))]
+    fired = set()
+    for text in texts:
+        parsed = parse_ingredient_list(text, assume_list=True)
+        fired.update(item for item in (parsed.items if parsed.found else []) if len(_split_echoed_pair(item)[0]) > 1)
+    assert fired == {"Milk & Milk Solids Milk"}
+
+
 @pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
 def test_browser_engine_matches_python_on_these_shapes():
     """The parity corpus holds neither shape, so the JS mirror is checked here."""

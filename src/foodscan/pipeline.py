@@ -251,6 +251,9 @@ def _split_pairs(raw: str) -> list[str]:
     return _split_pairs_ex(raw)[0]
 
 
+# NARROW ON PURPOSE (owner decision, paste-merge-1). Written for ONE record, evaluation/fresh_batch_3 Q07, which carries a stray trailing "Milk".
+# The test is on the shape, "X & Y X" with X and Y recognised and "Y X" not, so it is not tied to the word "Milk". Do not generalise it: no
+# splitting on an unrecognised side, a different trailing word, or a repeat elsewhere in the item. tests/test_paste_merged_pairs.py pins this.
 def _split_echoed_pair(raw: str) -> tuple[list[str], int]:
     """Pasted text only. "Milk & Milk Solids Milk": the right side is a recognised entry followed by a stray repeat of the left side, which
     made the pair rule see one unrecognised item. Split at the joiner; both sides keep every word, so the right side stays unrecognised."""
