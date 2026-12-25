@@ -31,7 +31,7 @@ def test_class_level_status_only_on_recognised_by_name_holds():
     assert r.returncode == 0, r.stderr[-400:]
     o = json.loads(r.stdout.strip().splitlines()[-1])
     for i in (0, 1):  # recognised by name, no group: class-level match with a visible reason
-        assert o[i]["status"] == "Status: class-level match" and o[i]["h2"].startswith("Class-level match") and o[i]["reason"].startswith("Reason: recognised")
+        assert o[i]["status"] == "Status: class-level match" and o[i]["h2"].startswith("Class-level match") and o[i]["reason"].startswith(("We know these names", "We know the ingredients"))      # UPDATED (reason-plain-1): plain-words reason line
     for i in (2, 3, 4, 5):  # unknown word, cut-off list, flour hold, multi-item pattern miss: stay plain holds
         assert o[i]["status"] is None and o[i]["h2"] == "Not enough information to assign a NOVA group"
     assert o[6]["status"] is None and o[7]["status"] is None and o[7]["h2"].startswith("NOVA group")
