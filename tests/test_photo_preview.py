@@ -34,6 +34,6 @@ def test_photo_preview_is_a_self_contained_thumbnail_and_never_a_broken_image(tm
         out = json.loads(r.stdout)
         for k in ("selected", "fileGone", "tabRound"):
             assert out[k]["hidden"] is False and out[k]["complete"] and 0 < out[k]["nw"] <= 640 and out[k]["src"] == "data:image/", (k, out[k])
-        assert out["notImage"]["hidden"] is True and out["notImage"]["nw"] == 0 and "no preview could be shown" in out["notImage"]["status"]
+        assert out["notImage"]["hidden"] is True and out["notImage"]["nw"] == 0 and "we cannot show a preview" in out["notImage"]["status"]
     finally:
         srv.terminate()
