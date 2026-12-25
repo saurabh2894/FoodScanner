@@ -145,7 +145,7 @@ def test_colon_quantity_in_cli_and_flask_driver():
 
 
 def test_browser_result_display_matches_python():
-    # The browser uses shopper-facing reasons and coverage instead of CLI status lines.
+    # UPDATED (review-ui-3): the browser uses shopper-facing reasons and coverage instead of CLI status lines.
     mix = "We know the ingredients, but this mix does not fit our rules for group 1, 2 or 3."
     reasons = {
         "Ingredients: Rice 60%, jackfruit seed paste.": "We do not know these words yet: jackfruit seed paste.",

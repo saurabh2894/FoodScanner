@@ -20,6 +20,7 @@ needs_tesseract = pytest.mark.skipif(shutil.which("tesseract") is None, reason="
 def test_real_photo_is_group4_with_sections():
     a = analyse_image(PHOTO)
     assert a.answered and a.group == 4, a.reason
+    # UPDATED (OCR): verify both headings whenever the live engine actually read them.
     assert "Seasoning 12%" in dict(a.sections)
     if "Puff 88%:" in a.extracted_text:
         assert [label for label, _ in a.sections] == ["Puff 88%", "Seasoning 12%"]

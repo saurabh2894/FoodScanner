@@ -32,14 +32,16 @@ async function main() {
       }
       const caption = actual.pop();
       assert.deepEqual(actual, [expected.level, expected.reason, expected.ingredients], text);
-      const { words, list_share, assessed } = expected.coverage;
+      const { words, whole_list, list_share, assessed } = expected.coverage;
       if (!words.in_list) {
         assert.equal(caption, null, text);
         continue;
       }
-      const share = list_share >= 0.995 ? "which is the whole list."
-        : `about ${Math.round(list_share * 100)}% of the words after the heading.`;
-      assert.ok(caption.startsWith(`We read ${words.in_list} words as ingredients, ${share}`), text);
+      const extent = whole_list ? "the whole list" : "part of the list";
+      assert.ok(caption.startsWith(`We read ${words.in_list} words as ingredients, which is ${extent}.`), text);
+      if (!whole_list && list_share < 0.995) {
+        assert.ok(caption.includes(`about ${Math.round(list_share * 100)}% of the words after the heading.`), text);
+      }
       if (words.not_read) assert.ok(caption.includes(`We did not read ${words.not_read} words.`), text);
       if (expected.answered && assessed.not_assessed) {
         assert.ok(caption.includes(`${assessed.not_assessed} of ${assessed.items} items are not fully assessed.`), text);
