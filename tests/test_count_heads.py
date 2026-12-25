@@ -24,3 +24,15 @@ def test_wheat_semolina_is_an_alias_not_a_head():
         assert a.answered and a.group == 1
     a = analyse_text("Ingredients: Wheat semolina (75%), Maltodextrin.", source="text")
     assert a.answered and a.group == 4
+
+
+def test_inference_level_split_is_exhaustive():
+    from count_heads import counts
+    c = counts()
+    # recognition-only rows are placed but are not heads, so the split covers placed rows minus those
+    assert (
+        c["clause_placed_rows"] + c["class_instance_placed_rows"] + len(c["recognition_only"])
+        == c["placed_rows"]
+    )
+    assert c["clause_canonical_placed"] + c["class_instance_canonical_placed"] == c["canonical_placed"]
+    assert c["class_instance_canonical_placed"] <= c["class_instance_placed_rows"]
