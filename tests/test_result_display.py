@@ -173,3 +173,52 @@ def test_browser_result_display_matches_python():
         input=json.dumps(cases), capture_output=True, text=True, timeout=45,
     )
     assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize(("detail", "drivers", "reason", "hint"), [
+    (
+        "pectin (INS 440) -> pectin (ordinary_additive) and INS 440 (pectin); "
+        "citric acid (INS 330) -> INS 330 (citric acid) and citric acid (ordinary_additive)",
+        ["pectin (INS 440)", "citric acid (INS 330)"],
+        "We saw some hints, but they are not enough to give a group: "
+        "pectin (INS 440): pectin (a common additive); citric acid (INS 330): citric acid (a common additive).",
+        "Hints seen, not enough to decide: pectin (INS 440), an ordinary additive; "
+        "citric acid (INS 330), an ordinary additive.",
+    ),
+    (
+        "pectin (INS 440) -> INS 440 (pectin)",
+        ["pectin (INS 440)"],
+        "We saw some hints, but they are not enough to give a group: pectin (INS 440): INS 440 (pectin).",
+        "Hints seen, not enough to decide: pectin (INS 440).",
+    ),
+    (
+        "mystery (unlisted_additive); additive -> INS 999 (other) and additive (ordinary_additive)",
+        ["mystery", "additive"],
+        "We saw some hints, but they are not enough to give a group: mystery (an additive with no rule here); "
+        "additive: INS 999 (other) and additive (a common additive).",
+        "Hints seen, not enough to decide: mystery; additive.",
+    ),
+])
+def test_browser_weak_reason_and_hint_wording(detail, drivers, reason, hint):
+    script = r"""
+const fs = require("node:fs");
+const vm = require("node:vm");
+const template = fs.readFileSync(process.argv[1], "utf8");
+const helpers = template.slice(template.indexOf("  var KIND_WORDS"), template.indexOf("  var GROUP_MEANS")) +
+  template.slice(template.indexOf("  function parseWeakEntries"), template.indexOf("  function $(id)"));
+const context = {};
+vm.runInNewContext(helpers, context);
+const input = JSON.parse(fs.readFileSync(0, "utf8"));
+const engineReason = "only weak or unlisted markers present (" + input.detail + "); not enough to call a group";
+console.log(JSON.stringify([
+  context.reasonLine(engineReason),
+  context.shopperSummary({answered: false, reason: engineReason, drivers: input.drivers.map(ingredient => ({ingredient}))}),
+]));
+"""
+    result = subprocess.run(
+        ["node", "-e", script, str(ROOT / "web_preview/template.html")],
+        input=json.dumps({"detail": detail, "drivers": drivers}),
+        capture_output=True, text=True, timeout=10,
+    )
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout) == [reason, hint]
