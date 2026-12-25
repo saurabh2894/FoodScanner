@@ -29,5 +29,7 @@ def test_lists_that_already_answer_do_not_change(t, group):
 
 
 def test_a_list_without_an_animal_food_keeps_the_general_sentence():
-    r = a("Coriander, Salt")
+    # UPDATED (herb-only-reason-1, 2026-12-25): the example changed from "Coriander, Salt", which is a herb list and now carries
+    # its own sentence. "Sugar, salt" has no herb or spice and no animal food, so it still reaches the general sentence.
+    r = a("Sugar, salt")
     assert r.group is None and r.reason == GENERIC
