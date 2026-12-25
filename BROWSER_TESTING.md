@@ -24,9 +24,9 @@ python scripts/run_provenance_check.py --out-dir /tmp/foodscan-browser-evidence
 python -m pytest -q tests/test_result_source_provenance.py tests/test_provenance_runner.py
 ```
 
-The gate first verifies that the built page exactly matches current sources, using the existing acceptance runner's rebuild comparison. It then serves the built page on localhost only. It does not contact production, publish evidence, alter tracked regression material or install anything. By default evidence goes in a new temporary directory and its path is printed. The 22 check records, screenshot and browser logs are kept there.
+The gate first verifies that the built page exactly matches current sources, using the existing acceptance runner's rebuild comparison. It then serves the built page on localhost only. It does not contact production, publish evidence, alter tracked regression material or install anything. By default evidence goes in a new temporary directory and its path is printed. The 24 check records, screenshot and browser logs are kept there.
 
-Exit codes: 0 means exactly 22 checks passed; 1 means a check failed or execution was incomplete; 2 means setup is missing. Missing setup is never reported as a passing check. The existing pytest wrapper also fails on missing setup rather than silently skipping this reliability gate.
+Exit codes: 0 means exactly 24 checks passed; 1 means a check failed or execution was incomplete; 2 means setup is missing. Missing setup is never reported as a passing check. The existing pytest wrapper also fails on missing setup rather than silently skipping this reliability gate.
 
 ## Limits
 

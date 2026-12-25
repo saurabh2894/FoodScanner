@@ -20,10 +20,21 @@ needs_tesseract = pytest.mark.skipif(shutil.which("tesseract") is None, reason="
 def test_real_photo_is_group4_with_sections():
     a = analyse_image(PHOTO)
     assert a.answered and a.group == 4, a.reason
+    assert "Seasoning 12%" in dict(a.sections)
+    if "Puff 88%:" in a.extracted_text:
+        assert [label for label, _ in a.sections] == ["Puff 88%", "Seasoning 12%"]
+    assert any("Flavours" in d.ingredient and d.section == "Seasoning 12%" for d in a.drivers)
+
+
+def test_captured_photo_reading_preserves_both_sections():
+    # Tesseract 5.5.0 greyscale pass. Other builds can omit the first heading.
+    reading = PHOTO.with_suffix(".ocr.txt").read_text()
+    a = analyse_image(PHOTO, _FakeOcr(reading))
+    assert a.answered and a.group == 4, a.reason
     assert [label for label, _ in a.sections] == ["Puff 88%", "Seasoning 12%"]
     assert any("Flavours" in d.ingredient and d.section == "Seasoning 12%" for d in a.drivers)
     assert {"330", "296", "334", "508", "392"} <= {u.code for u in a.ins_mappings}
-    assert any(u.startswith("Amchur") for u in a.unassessed)
+    assert "Amchur" in a.unplaced
 
 
 class _FakeOcr:

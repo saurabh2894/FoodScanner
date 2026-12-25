@@ -14,9 +14,8 @@ async function main() {
       await page.fill("#label-text", text);
       await page.click("#analyse");
       const actual = await page.locator("#result").evaluate((result) => [
-        result.querySelector(".classification-status").textContent,
+        result.querySelector(".scale").getAttribute("aria-label"),
         result.querySelector(".classification-reason")?.textContent ?? null,
-        result.querySelector(".text-completeness").textContent,
         [...result.querySelectorAll(".ingredient-name")].map((name) => [
           name.textContent, name.parentElement.querySelector(".ingredient-quantity")?.textContent ?? null,
         ]),
@@ -32,13 +31,20 @@ async function main() {
         );
       }
       const caption = actual.pop();
-      const assessment = expected.pop();
-      assert.deepEqual(actual, expected, text);
-      if (assessment === null) {
+      assert.deepEqual(actual, [expected.level, expected.reason, expected.ingredients], text);
+      const { words, list_share, assessed } = expected.coverage;
+      if (!words.in_list) {
         assert.equal(caption, null, text);
+        continue;
+      }
+      const share = list_share >= 0.995 ? "which is the whole list."
+        : `about ${Math.round(list_share * 100)}% of the words after the heading.`;
+      assert.ok(caption.startsWith(`We read ${words.in_list} words as ingredients, ${share}`), text);
+      if (words.not_read) assert.ok(caption.includes(`We did not read ${words.not_read} words.`), text);
+      if (expected.answered && assessed.not_assessed) {
+        assert.ok(caption.includes(`${assessed.not_assessed} of ${assessed.items} items are not fully assessed.`), text);
       } else {
-        assert.ok(caption?.includes(assessment), text);
-        if (expected[1] !== null) assert.doesNotMatch(caption, /fully assessed/, text);
+        assert.doesNotMatch(caption, /fully assessed/, text);
       }
     }
   } finally {
