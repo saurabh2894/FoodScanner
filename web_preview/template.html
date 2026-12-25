@@ -524,6 +524,26 @@
   function effectOf(u) { if (u.declaration_only && !u.class_conflict) return {tone:"unknown",label:"Mentioned outside the ingredient list",help:"The label states this outside the ingredient list. Its code mapping alone cannot decide a group."}; if (u.class_conflict) return {tone:"unknown",label:"Label and code disagree",help:"We use no marker evidence from this entry until the mismatch is fixed."}; return u.name === null ? (u.ref_name ? EFFECTS.reference : EFFECTS.unknown) : (EFFECTS[u.strength] || EFFECTS.unlisted); }
   // review-ui-8: the fallback used to cut the raw mapping text at 48 characters, so a reader saw "Project-maintained
   // classification mapping; the c". The line now says whose mapping it is and keeps the citation when the row has one.
+  // Some rows carry our own research note in place of a source. A reader gets this sentence instead of the note.
+  var UNCITED = "no open source we can cite for this word, so it stays uncertain.";
+  function isUncited(src) { return /^NOT in research\//.test(String(src || "")); }
+  // The parser's notes on a shared word or percentage, in plain words and as quiet notes. Any other warning is left as it is.
+  function pairNotes(warnings) {
+    var shared = {}, plain = [], other = [];
+    (warnings || []).forEach(function (w) {
+      var m = /^"(.+)" was read as shared by both sides of "(.+?) (&|and) (.+)"$/.exec(w);
+      if (m) {
+        var right = m[4].toLowerCase().indexOf(m[1].toLowerCase() + " ") === 0 ? m[4] : m[1] + " " + m[4];
+        shared[m[2] + " " + m[3] + " " + m[4]] = m[2] + " and " + right;
+        plain.push('We read "' + m[1] + '" as applying to both ' + m[2] + " and " + right + ".");
+        return;
+      }
+      var p = /^The (\S+) after "(.+)" applies to the pair, not to each item separately$/.exec(w);
+      if (p) plain.push("We read " + p[1] + " as applying to " + (shared[p[2]] || p[2]) + " together, not to each one.");
+      else other.push(w);
+    });
+    return { plain: plain, other: other };
+  }
   function shortSource(src) {
     if (!src) return "";
     if (/^research\//.test(src)) return "Our own rule notes, not an outside source";
@@ -635,7 +655,8 @@
     // f5-sources: the sources sat only at the bottom of Show details, below the fold. A short line beside the explanation
     // now names them, with a button that opens the full wording where it is written out.
     var srcList = [];
-    (a.drivers || []).forEach(function (d) { if (d.source && srcList.indexOf(d.source) < 0) srcList.push(d.source); });
+    var uncited = false;
+    (a.drivers || []).forEach(function (d) { if (isUncited(d.source)) uncited = true; else if (d.source && srcList.indexOf(d.source) < 0) srcList.push(d.source); });
     var srcNames = srcList.map(shortSource).filter(function (v, i, arr) { return v && arr.indexOf(v) === i; });
     if (srcNames.length) {
       var srcLine = el("p", { "class": "hint result-sources" }, [el("strong", { text: "Sources: " }),
@@ -648,7 +669,7 @@
       });
       srcLine.appendChild(openSources);
       card.appendChild(srcLine);
-    }
+    } else if (uncited) card.appendChild(el("p", { "class": "hint result-sources" }, [el("strong", { text: "Sources: " }), document.createTextNode(UNCITED)]));
     var knownReading = knownWordsReading(a);
     if (knownReading) card.appendChild(el("p", { "class": "known-words", text: knownReading }));
     var sum = shopperSummary(a);
@@ -661,7 +682,9 @@
       if (reasonText) card.appendChild(el("p", { "class": "classification-reason", text: reasonText }));
     }
     if (a.answered) det.appendChild(el("p", { "class": "hint", text: "This NOVA group comes from the ingredient text on the label. It does not show if an ingredient or product is safe or healthy." }));
-    (a.warnings || []).forEach(function (w) { card.appendChild(el("p", { "class": "warn", text: "Warning: " + w })); });
+    var notes = pairNotes(a.warnings);
+    notes.other.forEach(function (w) { card.appendChild(el("p", { "class": "warn", text: "Warning: " + w })); });
+    notes.plain.forEach(function (t) { card.appendChild(el("p", { "class": "hint pair-note", text: t })); });
     if (a.reading_conflict) {
       var conflict = a.reading_conflict;
       var compare = el("details", {}, [el("summary", { text: "Compare both readings" }),
@@ -721,7 +744,7 @@
           if (d.section) li.appendChild(el("em", { text: " (" + d.section + ")" }));
           li.appendChild(document.createTextNode(": " + d.details.map(plainDetail).join("; ")));
           if (d.sources.length) li.appendChild(el("details", { "class": "driver-evidence" }, [
-            el("summary", { text: "Source" })].concat(d.sources.map(function (s) { return el("span", { "class": "src", text: s }); }))));
+            el("summary", { text: "Source" })].concat(d.sources.map(function (s) { return el("span", { "class": "src", text: isUncited(s) ? UNCITED.charAt(0).toUpperCase() + UNCITED.slice(1) : s }); }))));
           return li;
         }))
       ]));

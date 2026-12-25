@@ -19,7 +19,9 @@ await p.setContent(fs.readFileSync(dist+'/index.html','utf8'));
 for(const t of lists){await p.fill('#label-text',t);await p.click('#analyse');
 const reason=p.locator('#result .classification-reason');
 out.push({open:await p.locator('#result details[open]').count(),card:await p.locator('#result').innerText(),
-hint:await p.locator('#result .shopper-summary').innerText(),reason:await reason.count()?await reason.innerText():null});}
+hint:await p.locator('#result .shopper-summary').innerText(),
+all:await p.locator('#result').textContent(),sources:await p.locator('#result .result-sources').innerText(),
+notes:await p.locator('#result .pair-note').allInnerTexts(),reason:await reason.count()?await reason.innerText():null});}
 await b.close();console.log(JSON.stringify(out));})();
 """
 
@@ -43,6 +45,14 @@ def test_every_blocker_is_on_the_closed_card_and_the_hint_is_named_once():
         "We know these names, but nothing we have read says how to group them: Sprouted Ragi, Sprouted Jowar. "
         "We do not know what is in this powder: Date Powder (9%), Banana Powder, Strawberry Powder (5%), Beetroot Powder.")
     assert l01["card"].count("Antioxidant") == 1
+    assert l01["sources"] == "Sources: no open source we can cite for this word, so it stays uncertain."
+    assert "NOT in research" not in l01["all"]                        # not under Show details either
+    assert l01["notes"] == [                                          # innerText of a closed section is empty: these are on the open card
+        'We read "Sprouted" as applying to both Sprouted Ragi and Sprouted Jowar.',
+        "We read 23.4% as applying to Sprouted Ragi and Sprouted Jowar together, not to each one.",
+        "We read 22.3% as applying to Rice & Oat together, not to each one.",
+    ]
+    assert all(note in l01["card"] for note in l01["notes"]) and "Warning" not in l01["card"]
 
     # a hint with nothing else open: the block says it, and no sentence repeats it
     assert "pectin (INS 440)" in hint_only["hint"]
