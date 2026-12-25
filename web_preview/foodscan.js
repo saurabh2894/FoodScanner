@@ -259,7 +259,8 @@
     }
     const ALLERGEN_LABEL = /^(?:allerg(?:en|y)[a-z ]*|note)\s*:\s*/i;
     // every "Contains ..." sentence of the text after the list ("May contain" never matches); see parser._contains_sentences
-    function containsSentences(tail) {
+    // The sentences of the text after the list: a sentence ends at a full stop outside brackets or at a line break (mirrors parser.tail_sentences)
+    function tailSentences(tail) {
       const out = []; let buf = "", depth = 0;
       for (let i = 0; i < tail.length; i++) {
         const ch = tail[i];
@@ -268,7 +269,10 @@
         if (isStop || (ch === "\n" && depth === 0)) { out.push(buf); buf = ""; } else buf += ch;
       }
       out.push(buf);
-      return out.flatMap((seg) => positiveSpans(collapse(seg).replace(ALLERGEN_LABEL, "")));
+      return out.map(collapse).filter(Boolean);
+    }
+    function containsSentences(tail) {
+      return tailSentences(tail).flatMap((seg) => positiveSpans(seg.replace(ALLERGEN_LABEL, "")));
     }
     // See parser._positive_spans: only POSITIVE spans of a "contains"/negator sentence are declarations; negation is scoped to its span.
     const POLARITY = /(?<maybe>\bmay\s+contain\b)|(?<neg>\b(?:does\s+not\s+contain|do\s+not\s+contain|contains?\s+(?:no|nil|none|without)|free\s+(?:from|of)|without|nil|none|no|not)\b)|(?<pos>\bcontains?\b)/gi;
@@ -371,7 +375,7 @@
         if (cur.length) { sections.push({ label: curLabel, items: cur }); items.push(...cur); }
       }
       if (!items.length) return { found: false };
-      return { found: true, items, terminated, unbalanced, openEnded, declarations, sections, composition, ignored: read.unread ? [collapse(read.unread)] : [], headingKind, headingText, regionWords, keptWords, tailWords: regionWords - keptWords };
+      return { found: true, items, terminated, unbalanced, openEnded, declarations, sections, composition, ignored: read.unread ? [collapse(read.unread)] : [], headingKind, headingText, regionWords, keptWords, tailWords: regionWords - keptWords, tail: collapse(bodyWithTail) };
     }
 
     function* bracketGroups(raw) {
@@ -1153,7 +1157,7 @@
     const MIN_CHARS = 20, MIN_ALPHA_RATIO = 0.5;
 
     function abstain(reason, text, extra) {
-      return Object.assign({ answered: false, group: null, reason, ingredients: [], drivers: [], ins: [], warnings: [], sections: [], unassessed: [], unplaced: [], ignored: [], declared: [], heading: { kind: "none", text: "" }, completeness: { status: "uncertain", heading: "none", reasons: ["no ingredient list was read"], list_share: 0.0, words: { region: 0, in_list: 0, declared: 0, excluded: 0, not_read: 0, unaccounted: 0 }, assessed: { items: 0, not_assessed: 0 } }, text }, extra || {}, { headline: `${NOT_ENOUGH}: ${reason}` });
+      return Object.assign({ answered: false, group: null, reason, ingredients: [], drivers: [], ins: [], warnings: [], sections: [], unassessed: [], unplaced: [], ignored: [], declared: [], allergen: [], facility: [], heading: { kind: "none", text: "" }, completeness: { status: "uncertain", heading: "none", reasons: ["no ingredient list was read"], list_share: 0.0, whole_list: false, words: { region: 0, in_list: 0, declared: 0, allergen: 0, facility: 0, excluded: 0, not_read: 0, unaccounted: 0 }, assessed: { items: 0, not_assessed: 0 } }, text }, extra || {}, { headline: `${NOT_ENOUGH}: ${reason}` });
     }
     const recognisableIng = (ing) => isRecognised(ing.name) || ing.ins.length > 0 || hitsFor(ing).length > 0;
     // words and phrases of the vocabulary tables, for telling a cut-off fragment from an unknown whole word (mirrors pipeline._looks_cut_off)
@@ -1309,6 +1313,48 @@
       }
       return out;
     }
+    // The clauses of a "Contains ..." sentence, each with true when it names an additive class or an INS code
+    // (mirrors pipeline._declaration_clauses).
+    function declarationClauses(decl) {
+      const body = decl.replace(/^contains\s*:?\s*/i, "");
+      const out = [];
+      for (const part of splitItemsText(body)) for (const clause of splitTopLevelAnd(part)) {
+        const ing = normaliseIngredient(clause);
+        out.push([stripChars(clause, " ."), !!(markerTerms(ing.text).size || ing.ins.length)]);
+      }
+      return out;
+    }
+    // What follows the list, split three ways: additive declarations, allergen statements, facility statements
+    // (mirrors pipeline._tail_statements).
+    const FACILITY = /\b(?:manufactur\w*|produced\s+in|packed\s+(?:in|at|by)|made\s+in|facility|factory|may\s+contain|processed\s+in)\b/i;
+    function tailStatements(parsed) {
+      const additive = [], allergen = [];
+      let declaredW = 0, allergenW = 0;
+      for (const decl of parsed.declarations) {
+        const clauses = declarationClauses(decl);
+        const adds = clauses.filter(([, isAdd]) => isAdd).map(([c]) => c);
+        const others = clauses.filter(([, isAdd]) => !isAdd).map(([c]) => c);
+        additive.push(...adds);
+        const total = countWords(decl);
+        if (adds.length && !others.length) { declaredW += total; continue; }
+        if (others.length && !adds.length) { allergen.push(stripChars(decl, " .")); allergenW += total; continue; }
+        if (!others.length) continue;
+        const keyword = decl.split(/\s+/)[0].replace(/:$/, "");
+        allergen.push(...others.map((c) => `${keyword} ${c}`));
+        const addW = adds.reduce((n, c) => n + countWords(c), 0), otherW = others.reduce((n, c) => n + countWords(c), 0);
+        declaredW += addW + Math.max(0, total - addW - otherW);   // the label's own keyword and joiners belong to the line
+        allergenW += otherW;
+      }
+      const declaredTexts = new Set(parsed.declarations.map((d) => d.trim().toLowerCase().replace(/\s+/g, " ").replace(/[. ]+$/, "")));
+      const facility = [];
+      for (const seg of tailSentences(parsed.tail || "")) {
+        const text = seg.replace(/^[ .]+|[ .]+$/g, "");
+        if (!text || !FACILITY.test(text)) continue;
+        if (declaredTexts.has(text.toLowerCase().replace(/\s+/g, " "))) continue;   // already reported as a "Contains" statement
+        if (!facility.includes(text)) facility.push(text);
+      }
+      return { additive, allergen, facility, declared_words: declaredW, allergen_words: allergenW };
+    }
     const shortText = (t, limit = 100) => (t.length <= limit ? t : t.slice(0, limit - 3) + "...");
     const startsWithDeniedLabel = (seg) => { const m = LABEL.exec(seg); return !!m && DENY.test(m[1].trim()); };
     // unread text after a full stop that could be the rest of the list (mirrors pipeline._looks_like_more_ingredients)
@@ -1450,7 +1496,8 @@
       const ings = expand(sections.flatMap((sec) => sec.items.map((raw) => [raw, sec.label])), 0, heads, ampNotes);
       const bracketColons = ings.flatMap((i) => bracketColonContents(i.raw).map((content) => [i.raw, content]));
       const bracketColonItems = new Set(bracketColons.map(([raw]) => raw));
-      const declared = declaredAdditives(parsed.declarations, ings);
+      const tail = tailStatements(parsed);
+      const declared = declaredAdditives(tail.additive, ings);
       const unassessed = [...new Set([
         ...ings.filter((i) => !recognisableIng(i)).map((i) => i.raw),
         ...heads.map((h) => `${h} (group name; its contents were assessed separately)`),
@@ -1478,7 +1525,7 @@
       if (parsed.unbalanced) sectionWarnings.push(...items.flatMap((it) => unclosedOpeners(it).map((snip) => recovered.has(it)
         ? `A bracket near "${recovered.get(it)}" was never closed. The additive code(s) in it were kept with that item, and the entries after them were read as separate ingredients`
         : `A bracket near "${snip}" was never closed, so the text after it was kept together as one item instead of being split (where it should close cannot be known)`)));
-      const common = { ingredients: items, ins: ings.flatMap((i) => i.ins).concat(declarationEvidence.flatMap((i) => i.ins.map((u) => ({...u,declaration_only:true})))), warnings: [...sectionWarnings], unassessed, unplaced, ignored: [...parsed.ignored], declared, heading: { kind: parsed.headingKind, text: parsed.headingText }, sections: sections.map((sec) => [sec.label, sec.items]) };
+      const common = { ingredients: items, ins: ings.flatMap((i) => i.ins).concat(declarationEvidence.flatMap((i) => i.ins.map((u) => ({...u,declaration_only:true})))), warnings: [...sectionWarnings], unassessed, unplaced, ignored: [...parsed.ignored], declared, allergen: tail.allergen, facility: tail.facility, heading: { kind: parsed.headingKind, text: parsed.headingText }, sections: sections.map((sec) => [sec.label, sec.items]) };
       let truncation = null, vocabLast = false;      // vocabLast: the last item is not in the vocabulary but does not look cut off (a vocabulary gap, not a truncation)
       if (parsed.unbalanced) truncation = "ingredient list looks truncated (unclosed bracket)";
       else if (parsed.openEnded) truncation = 'ingredient list looks truncated (the list ends with "..." or "etc": send the rest of the ingredient panel)';
@@ -1495,7 +1542,9 @@
         headingRisk = `no "Ingredients" heading was found, so the text block used may not be the ingredient list; ${RETAKE}`;
       const inList = sections.reduce((n, sec) => n + countWords(sec.label || "") + sec.items.reduce((m, x) => m + countWords(x), 0), 0) + joiners;
       const notRead = parsed.ignored.reduce((n, x) => n + countWords(x), 0);
-      const declaredW = parsed.declarations.reduce((n, x) => n + countWords(x), 0);
+      const declaredW = tail.declared_words;
+      const allergenW = tail.allergen_words;
+      const facilityW = tail.facility.reduce((n, x) => n + countWords(x), 0);
       const unaccounted = Math.max(0, parsed.keptWords - inList - notRead - provenanceWords);
       const reasons = [];
       if (source === "ocr" && parsed.headingKind === "fuzzy") reasons.push(`the heading was read as "${parsed.headingText}": the photo may be cut off at the left edge`);
@@ -1511,14 +1560,19 @@
       if (boundarySuspects.length) reasons.push("an additive-class bracket follows a closed food bracket without a separator: ingredient-item boundaries are uncertain, even though the words are accounted for");
       if (implausible) reasons.push("few of the items were recognised: this text may not be an ingredient list");
       const denom = inList + notRead + unaccounted;
+      // "the whole list" needs an empty tail: allergen and facility lines are accounted for on their own, but any word
+      // set aside, unread or unaccounted means the ingredient text read is a subset, and the page says so.
+      const excludedW = Math.max(0, parsed.tailWords - declaredW - allergenW - facilityW) + provenanceWords;
+      const wholeList = !reasons.length && excludedW === 0 && notRead === 0 && unaccounted === 0;
       common.completeness = {
         status: reasons.length ? "uncertain" : "complete", heading: parsed.headingKind, reasons,
-        list_share: denom ? Math.round(inList / denom * 1000) / 1000 : 0.0,
-        words: { region: parsed.regionWords, in_list: inList, declared: declaredW, excluded: Math.max(0, parsed.tailWords - declaredW) + provenanceWords, not_read: notRead, unaccounted },
+        list_share: denom ? Math.round(inList / denom * 1000) / 1000 : 0.0, whole_list: wholeList,
+        words: { region: parsed.regionWords, in_list: inList, declared: declaredW, allergen: allergenW, facility: facilityW, excluded: excludedW, not_read: notRead, unaccounted },
         assessed: { items: ings.length, not_assessed: ings.filter((i) => { const l = lookup(i.name); return bracketColonItems.has(i.raw) || !recognisableIng(i) || i.ins.some((u) => u.class_conflict) || (l && l.kind === "unplaced") || nestedUnplaced(i).length > 0 || (l && l.kind === "fruit_juice" && !(ings.length === 1 && plainJuiceStated(i))) || nestedJuiceUnresolved(i).length > 0 || namedWaterUnresolved(i, ings.length === 1).length > 0; }).length } };
       if (parsed.composition.length) {
         const compositionWords = parsed.composition.reduce((n, x) => n + countWords(x), 0);
         common.completeness.words.composition = compositionWords; common.completeness.words.excluded -= compositionWords;
+        common.completeness.whole_list = common.completeness.whole_list && common.completeness.words.excluded === 0;
         sectionWarnings.push("Existing milk mappings may be PROVISIONAL: NOVA names milk, not each species or standardised class. The composition note supplies no new placement evidence; see full source evidence.");
         common.warnings = [...sectionWarnings];
       }
