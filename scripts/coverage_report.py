@@ -10,7 +10,9 @@ classifier on the text path (no OCR, no tesseract). Printed, in this order and s
   recognition_pct: P             100 * (items - not_assessed) / items, one decimal; "n/a" when there are no items
   labels_with_group: N           labels whose analysis answered with a NOVA group (the rest abstained)
   top_unrecognised (20):         then up to 20 lines "<labels>\t<string>": the unrecognised ingredient strings (Analysis.unassessed, lowercased,
-                                 whitespace collapsed) with the number of DISTINCT labels that carry each, most frequent first, ties alphabetical
+                                 whitespace collapsed) with the number of DISTINCT labels that carry each, most frequent first, ties alphabetical.
+                                 The engine's own group-name note ("X (group name; its contents were assessed separately)") is left out: it is the
+                                 engine's words, not label text, and the group's contents are already counted as items of their own.
 
 The recognition figure is a count of items, not a claim that a classification is right. Read-only: it edits no file, resource table or engine code.
 No network, no downloads, standard library plus the repo's own `foodscan` package.
@@ -30,6 +32,11 @@ sys.path.insert(0, str(ROOT / "src"))
 from foodscan.pipeline import analyse_text  # noqa: E402
 
 TOP = 20
+# The engine adds its own note to the group names it expanded ("Filling (group name; its contents were assessed separately)").
+# That string is the engine talking, not label text, so it is never listed as an unrecognised ingredient: the same filter is
+# already applied by scripts/mine_unassessed.py and by the web preview's display. The group's contents are counted as items in
+# their own right, so nothing is lost from the recognition figure.
+GROUP_NAME_NOTE = "(group name; its contents were assessed separately)"
 
 
 def load_labels(path: Path) -> list[dict]:
@@ -48,7 +55,7 @@ def coverage(rows: list[dict]) -> dict:
         items += assessed["items"]
         not_assessed += assessed["not_assessed"]
         with_group += a.group is not None
-        for term in {" ".join(u.lower().split()) for u in a.unassessed}:      # once per label
+        for term in {" ".join(u.lower().split()) for u in a.unassessed if GROUP_NAME_NOTE not in u}:      # once per label
             seen_in[term] += 1
     top = sorted(seen_in.items(), key=lambda kv: (-kv[1], kv[0]))[:TOP]
     return {"labels": len(rows), "items": items, "not_assessed": not_assessed, "labels_with_group": with_group, "top": top,
