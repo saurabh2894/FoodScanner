@@ -942,18 +942,20 @@
     }, 250);
   });
 
-  // Last three scans, kept in this browser only (no upload), for side-by-side comparison. Small on purpose: three short entries.
-  var RECENT_KEY = "foodscan.recent", RECENT_MAX = 3, RECENT_CHARS = 240;
+  // Last three scans, kept in this browser only (no upload), for side-by-side comparison. Three entries.
+  // The stored text is the text that was analysed, because tapping a chip runs it again: a shortened copy gave the
+  // same label a different answer (a cut ending in "…" reads as "etc" and loses the ingredient that decided the group).
+  // Only the chip label is shortened. RECENT_KEEP bounds what one entry may hold; a real label is far below it.
+  var RECENT_KEY = "foodscan.recent.v2", RECENT_MAX = 3, RECENT_KEEP = 20000;
   function readRecent() {
     try { var v = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); return Array.isArray(v) ? v.slice(0, RECENT_MAX) : []; } catch (e) { return []; }
   }
   function rememberScan(text) {
     var t = String(text || "").trim();
-    if (!t) return;
-    var short = t.length > RECENT_CHARS ? t.slice(0, RECENT_CHARS) + "…" : t;
+    if (!t || t.length > RECENT_KEEP) return;
     var a = engine.analyseText(t, { source: "text" });
-    var list = readRecent().filter(function (x) { return x.t !== short; });
-    list.unshift({ t: short, g: a.answered ? a.group : null, at: Date.now() });
+    var list = readRecent().filter(function (x) { return x.t !== t; });
+    list.unshift({ t: t, g: a.answered ? a.group : null, at: Date.now() });
     list = list.slice(0, RECENT_MAX);
     try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch (e) {}
     renderRecent();

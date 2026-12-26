@@ -34,3 +34,7 @@ def test_footer_credit_and_example_labels_on_input_and_result_screens():
 
 def test_no_group_recent_scan_shows_analysis_reason():
     _browser_test("recent-reason")
+
+
+def test_recent_scan_reanalyses_the_whole_label_it_shows_a_group_for():
+    _browser_test("recent-long-label")

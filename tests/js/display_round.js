@@ -55,6 +55,24 @@ async function main() {
       const recent = page.locator("#recent-row button");
       assert.ok((await recent.textContent()).includes("No group · Sugar, salt. · " + reason));
       assert.equal(await recent.evaluate((button) => getComputedStyle(button).whiteSpace), "nowrap");
+    } else if (mode === "recent-long-label") {
+      // A recent-scan chip used to store a 240-character copy of the label and analyse that copy on click, so the same
+      // label got two answers on one screen: the chip said "Group 4" and the card said "not enough information".
+      const label = "Ingredients: Potato, tomato, onion, garlic, ginger, green chilli, coriander leaves, curry leaves, "
+        + "cumin, turmeric, red chilli powder, mustard seeds, fenugreek seeds, salt, water, lemon juice, sugar, "
+        + "tamarind, asafoetida, black pepper, cardamom, clove, cinnamon, bay leaf, nutmeg, mace, poppy seeds, "
+        + "sesame seeds, dried mango, jaggery, vinegar, emulsifier (INS 471).";
+      await page.fill("#label-text", label);
+      await page.click("#analyse");
+      const first = await page.locator("#result h2").textContent();
+      assert.match(first, /NOVA group 4/);
+      const recent = page.locator("#recent-row button");
+      assert.match(await recent.textContent(), /^Group 4 · /);
+      assert.ok((await recent.textContent()).length < label.length, "the chip label itself stays short");
+      await recent.click();
+      await page.waitForFunction(() => /NOVA group 4/.test(document.querySelector("#result h2").textContent));
+      assert.equal(await page.locator("#result h2").textContent(), first);
+      assert.equal(await page.locator("#label-text").inputValue(), label);
     } else {
       throw new Error(`unknown test mode: ${mode}`);
     }
