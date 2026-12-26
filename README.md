@@ -12,3 +12,5 @@ Foodscan reads an ingredient list and says how processed the food is, on the NOV
 - Data derived from Open Food Facts is offered under the same terms: ODbL 1.0 for the database, DbCL 1.0 for the contents.
 
 NOTICE lists each source, its licence and the changes made. If you share a database built from `lexicon_odbl.csv`, credit Open Food Facts and offer it under ODbL 1.0.
+
+Deploy check: 2026-12-26 06:12 IST.
