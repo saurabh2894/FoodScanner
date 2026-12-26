@@ -1398,6 +1398,19 @@
     // source "ocr" (default, photo path): short/noisy text is blamed on OCR and the heading is required.
     // source "text" (typed or pasted): no length gate, a heading-less text is the list, messages are about the text.
     const SUSPECT_PCT = /\(\s*\d+(?:\.\d+)?\s*%\s*\)\s+(?!and\b|or\b|with\b|of\b|in\b|&|\(|\[|\{)[A-Za-z]/i;
+    // A broken code bracket leaves a stray "<digits>)" behind: "Flavour Enhancers INS 627,631)" splits the last code into its own
+    // item, and a name can keep one at its end ("salt 631)"). It names no food, so it is not an item to judge. The unclosed-bracket
+    // warning still tells the reader the code list was damaged. Mirrors the Python pipeline exactly (parity_check.py compares them).
+    const BRACKET_DIGIT_FRAGMENT = /^\s*\d+\)\s*$/;
+    const TRAILING_BRACKET_DIGIT = /\s+\d+\)\s*$/;
+    const dropBracketDigitFragments = (list) => list.flatMap((it) => {
+      if (BRACKET_DIGIT_FRAGMENT.test(it)) return [];            // the fragment alone names no food
+      if ((it.match(/\)/g) || []).length > (it.match(/\(/g) || []).length && TRAILING_BRACKET_DIGIT.test(it)) {
+        const cleaned = it.replace(TRAILING_BRACKET_DIGIT, "").trim();
+        return [cleaned || it];
+      }
+      return [it];
+    });
     function roleNotes(ings) {      // a role phrase read as its class word is a PROVISIONAL mapping: keep that visible
       const out = [];
       for (const i of ings) {
@@ -1489,16 +1502,16 @@
         }
       }
       let joiners = 0;
-      const sections = parsed.sections.map((sec) => ({ label: sec.label, items: sec.items.flatMap((raw) => {
+      const sections = parsed.sections.map((sec) => ({ label: sec.label, items: dropBracketDigitFragments(sec.items.flatMap((raw) => {
         let [parts, j] = splitPairsEx(raw);
         if (source === "text" && parts.length === 1) [parts, j] = splitEchoedPair(raw);
         joiners += j;          // only the joiner words; any other word a split dropped stays "unaccounted"
         return parts;
-      }) }));
+      })) }));
       const items = sections.flatMap((sec) => sec.items);
       const heads = [];
       const ampNotes = [];
-      const ings = expand(sections.flatMap((sec) => sec.items.map((raw) => [raw, sec.label])), 0, heads, ampNotes);
+      const ings = expand(sections.flatMap((sec) => sec.items.filter((raw) => !BRACKET_DIGIT_FRAGMENT.test(raw)).map((raw) => [raw, sec.label])), 0, heads, ampNotes);
       const bracketColons = ings.flatMap((i) => bracketColonContents(i.raw).map((content) => [i.raw, content]));
       const bracketColonItems = new Set(bracketColons.map(([raw]) => raw));
       const tail = tailStatements(parsed);

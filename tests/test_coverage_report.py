@@ -30,3 +30,13 @@ def test_synthetic_a_file_that_is_not_a_list_of_label_rows_exits_one(tmp_path):
     bad.write_text(json.dumps({"code": "x"}), encoding="utf-8")
     r = run(bad)
     assert r.returncode == 1 and r.stdout == "" and "error:" in r.stderr
+
+
+def test_the_engine_group_name_note_is_not_listed_as_an_unrecognised_ingredient(tmp_path):
+    # "Filling (...)" is a group head: the engine expands it and notes it in Analysis.unassessed in its own words. That note is
+    # not label text, so the report must not name it as a word the vocabulary is missing (the contents are counted as items).
+    labels = tmp_path / "labels.json"
+    labels.write_text(json.dumps([{"code": "G1", "name": "Group head", "text": "Ingredients: Filling (sugar, wheat flour, palm oil), salt."}]), encoding="utf-8")
+    r = run(labels)
+    assert r.returncode == 0
+    assert "group name; its contents were assessed separately" not in r.stdout

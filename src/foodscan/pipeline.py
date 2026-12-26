@@ -154,6 +154,27 @@ def _ends_in_code_bracket(part: str) -> bool:
 
 
 _SUSPECT_PCT = re.compile(r"\(\s*\d+(?:\.\d+)?\s*%\s*\)\s+(?!and\b|or\b|with\b|of\b|in\b|&|\(|\[|\{)[A-Za-z]", re.IGNORECASE)
+# A broken code bracket leaves a stray "<digits>)" behind: "Flavour Enhancers INS 627,631)" splits the last code into its
+# own item, and a name can keep one at its end ("salt 631)"). It carries no food name, so it is not an item to judge.
+# The unclosed-bracket warning still tells the reader the code list was damaged.
+_BRACKET_DIGIT_FRAGMENT = re.compile(r"^\s*\d+\)\s*$")
+_TRAILING_BRACKET_DIGIT = re.compile(r"\s+\d+\)\s*$")
+
+
+def _drop_bracket_digit_fragments(items: list[str]) -> list[str]:
+    """Strip the stray "<digits>)" a broken code bracket leaves at the end of an item ("salt 631)" -> "salt"), and drop an
+    item that is only that fragment: it names no food. Only a closing bracket with no opening bracket of its own is touched,
+    so "...(INS 508)" keeps its code. The unclosed-bracket warning still tells the reader the code list was damaged."""
+    out: list[str] = []
+    for it in items:
+        if _BRACKET_DIGIT_FRAGMENT.match(it):
+            continue
+        if it.count(")") > it.count("(") and _TRAILING_BRACKET_DIGIT.search(it):
+            cleaned = _TRAILING_BRACKET_DIGIT.sub("", it).strip()
+            out.append(cleaned if cleaned else it)
+        else:
+            out.append(it)
+    return out
 def _role_phrase_notes(ings) -> list[str]:
     """A role phrase ("emulsifying agent") read as its class word is a PROVISIONAL mapping (no source names the phrase): keep that visible."""
     out = []
@@ -569,11 +590,12 @@ def analyse_text(text: str, *, source: str = "ocr") -> Analysis:
 
     split = [[(raw, *split_entry(raw)) for raw in sec.items] for sec in parsed.sections]
     sections = [(sec.label, [p for _, parts, _j in grp for p in parts]) for sec, grp in zip(parsed.sections, split)]
+    sections = [(label, _drop_bracket_digit_fragments(its)) for label, its in sections]
     items = [raw for _, its in sections for raw in its]
     joiners = sum(j for grp in split for _raw, _parts, j in grp)       # only the joiner words; any other word a split dropped stays "unaccounted"
     heads: list[str] = []
     amp_notes: list[str] = []
-    ings = _expand([(raw, label) for label, its in sections for raw in its], heads=heads, notes=amp_notes)
+    ings = _expand([(raw, label) for label, its in sections for raw in its if not _BRACKET_DIGIT_FRAGMENT.match(raw)], heads=heads, notes=amp_notes)
     bracket_colons = [(i.raw, content) for i in ings for content in bracket_colon_contents(i.raw)]
     bracket_colon_items = {raw for raw, _ in bracket_colons}
     statements = _tail_statements(parsed)
