@@ -568,6 +568,7 @@
     const CODE = "\\d{3,4}(?:\\s*\\(\\s*[ivx]+\\s*\\))?(?:[a-z](?![a-z]))?";
     const INS_RE = new RegExp("(?<![a-z0-9])(?:ins|e)\\s*[-:.]?\\s*(?<codes>" + CODE + "(?:\\s*(?:,|and|&|/)\\s*" + CODE + ")*)", "g");
     const CODE_RE = new RegExp(CODE, "g");
+    const JOINED_CODES = new RegExp("(?<![a-z0-9])" + CODE + "\\s+(?:or|and)\\s+(?:(?:ins|e)\\s*[-:.]?\\s*)?" + CODE + "(?![a-z0-9])", "i");
     const canonicalCode = (c) => c.toLowerCase().replace(/\s+/g, "");
 
     const ADDITIVE_CLASSES = new Set(["cosmetic_additive", "ordinary_additive", "unlisted_additive"]);
@@ -639,10 +640,12 @@
       let [name, inner] = splitBrackets(text);
       name = stripFootnotes(name);
       inner = stripFootnotes(inner);
-      const roles = declaredRoles(name), phrase = roles.length ? labelPhrase(raw) : null, notes = declaredRoleNotes(roles, phrase || "");
+      const roles = declaredRoles(name), shared = uses.length > 1 && JOINED_CODES.test(raw);
+      const phrase = shared ? raw.trim() : roles.length ? labelPhrase(raw) : null;
+      const notes = shared && !roles.length ? [`Declared on the label as: "${phrase}".`] : declaredRoleNotes(roles, phrase || "");
       uses.forEach((u) => { u.ingredient = raw; u.declared = phrase; u.declared_roles = roles;
         u.class_conflict = !!(u.classes.length && roles.length && !u.classes.some((c) => roles.includes(c)));
-        u.role_notes = u.class_conflict ? [`This entry declares ${roles.join(" & ")}, but at least one code has a different class in this project mapping. The mismatch is unresolved, not proof the label is wrong or that a code has no other function. No marker evidence from this entry is used.`] : notes; });
+        u.role_notes = u.class_conflict ? [...(shared ? [`Declared on the label as: "${phrase}".`] : []), `This entry declares ${roles.join(" & ")}, but at least one code has a different class in this project mapping. The mismatch is unresolved, not proof the label is wrong or that a code has no other function. No marker evidence from this entry is used.`] : notes; });
       if (uses.some((u) => u.class_conflict)) {
         const conflictNotes = uses.find((u) => u.class_conflict).role_notes;
         uses.forEach((u) => {u.class_conflict = true; u.role_notes = conflictNotes;});
@@ -1543,7 +1546,23 @@
       if (parsed.unbalanced) sectionWarnings.push(...items.flatMap((it) => unclosedOpeners(it).map((snip) => recovered.has(it)
         ? `A bracket near "${recovered.get(it)}" was never closed. The additive code(s) in it were kept with that item, and the entries after them were read as separate ingredients`
         : `A bracket near "${snip}" was never closed, so the text after it was kept together as one item instead of being split (where it should close cannot be known)`)));
-      const common = { ingredients: items, ins: ings.flatMap((i) => i.ins).concat(declarationEvidence.flatMap((i) => i.ins.map((u) => ({...u,declaration_only:true})))), warnings: [...sectionWarnings], unassessed, unplaced, ignored: [...parsed.ignored], declared, allergen: tail.allergen, facility: tail.facility, heading: { kind: parsed.headingKind, text: parsed.headingText }, sections: sections.map((sec) => [sec.label, sec.items]) };
+      // Parsing collapses whitespace; recover the original spelling for shared-code display only.
+      const occurrences = new Map();
+      function displayUses(ing, declarationOnly = false) {
+        let shared = ing.ins.find((u) => u.declared && u.declared === ing.raw.trim() && JOINED_CODES.test(u.declared))?.declared;
+        if (shared) {
+          const matches = [...text.matchAll(new RegExp(shared.split(/\s+/).map(esc).join("\\s+"), "g"))];
+          const index = occurrences.get(shared) || 0;
+          occurrences.set(shared, index + 1);
+          if (index < matches.length) shared = matches[index][0];
+        }
+        return ing.ins.map((u) => {
+          const phrase = shared && u.declared === ing.raw.trim() ? shared : u.declared;
+          return {...u, declared: phrase, declaration_only: declarationOnly,
+            role_notes: u.role_notes.map((n) => n === `Declared on the label as: "${u.declared}".` ? `Declared on the label as: "${phrase}".` : n)};
+        });
+      }
+      const common = { ingredients: items, ins: ings.flatMap((i) => displayUses(i)).concat(declarationEvidence.flatMap((i) => displayUses(i, true))), warnings: [...sectionWarnings], unassessed, unplaced, ignored: [...parsed.ignored], declared, allergen: tail.allergen, facility: tail.facility, heading: { kind: parsed.headingKind, text: parsed.headingText }, sections: sections.map((sec) => [sec.label, sec.items]) };
       let truncation = null, vocabLast = false;      // vocabLast: the last item is not in the vocabulary but does not look cut off (a vocabulary gap, not a truncation)
       if (parsed.unbalanced) truncation = "ingredient list looks truncated (unclosed bracket)";
       else if (parsed.openEnded) truncation = 'ingredient list looks truncated (the list ends with "..." or "etc": send the rest of the ingredient panel)';

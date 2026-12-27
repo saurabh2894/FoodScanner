@@ -74,6 +74,50 @@ def test_shared_entry_does_not_claim_a_role_per_code():
         assert any("share this entry" in n for n in u.role_notes)
 
 
+@pytest.mark.parametrize("phrase,codes", [
+    ("emulsifier (INS 322 or INS 471)", {"322", "471"}),
+    ("Emulsifier [INS 322  AND  INS 471]", {"322", "471"}),
+    ("emulsifier (322 and 471)", {"322", "471"}),
+    ("lecithin (INS 322 or INS 471)", {"322", "471"}),
+    ("emulsifier (INS 322, INS 471 or INS 472e)", {"322", "471", "472e"}),
+    ("emulsifier (INS 322 or INS 211)", {"322", "211"}),
+])
+def test_joined_additive_rows_keep_exact_source_phrase(phrase, codes):
+    result = a(f"Ingredients: sugar, wheat flour, palm oil, {phrase}, salt, raising agent (INS 500).")
+    rows = [u for u in result.ins_mappings if u.code in codes]
+    assert {u.code for u in rows} == codes
+    for row in rows:
+        assert f'Declared on the label as: "{phrase}".' in row.role_notes
+    if "211" not in codes:
+        assert result.group == 4
+        assert any(d.ingredient == " ".join(phrase.split()) for d in result.drivers)
+    assert next(u for u in result.ins_mappings if u.code == "500").role_notes[0] == (
+        'Declared on the label as: "raising agent".'
+    )
+
+
+def test_repeated_joined_entries_keep_their_own_spacing():
+    first = "emulsifier (INS 322 or INS 471)"
+    second = "emulsifier (INS 322  or  INS 471)"
+    result = a(f"Ingredients: sugar, {first}, {second}, salt.")
+    assert [u.declared for u in result.ins_mappings] == [first, first, second, second]
+
+
+def test_joined_additive_browser_engine_matches_python():
+    from scripts.parity_check import py_result, run_js
+
+    texts = [
+        "Ingredients: sugar, wheat flour, palm oil, emulsifier (INS 322 or INS 471), salt, raising agent (INS 500).",
+        "Ingredients: sugar, Emulsifier [INS 322  AND  INS 471], salt.",
+        "Ingredients: sugar, emulsifier (322 and 471), salt.",
+        "Ingredients: sugar, lecithin (INS 322 or INS 471), salt.",
+        "Ingredients: sugar, emulsifier (INS 322 or INS 471), emulsifier (INS 322  or  INS 471), salt.",
+        "Ingredients: sugar, emulsifier (INS 322 or INS 211), salt.",
+    ]
+    pairs = [(text, "text") for text in texts]
+    assert run_js(pairs) == [py_result(text, source) for text, source in pairs]
+
+
 def test_filler_words_around_the_class_do_not_hide_it():
     assert a("Ingredients: Water, Food Colour (INS 150d).").ins_mappings[0].declared_roles == ("colour",)
     assert a("Ingredients: Water, Class II Preservative (INS 211).").ins_mappings[0].declared_roles == ("preservative",)

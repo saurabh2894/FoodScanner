@@ -24,6 +24,10 @@ with (ROOT / "src/foodscan/resources/descriptors.csv").open() as _fh:
     WATER_CONTROLS += ["Ingredients: " + text + "." for row in csv.DictReader(_fh) for d in [next(iter(row.values()))] for text in [d + " Carbonated Water", "Carbonated Water " + d]]
 CORPUS = ['Ingredients: Mixed Spices (Clove, Cinnamon, Chilli) Preservative (INS 211).', 'Ingredients: Rice (Rice) Colour (INS 102).', 'Ingredients: Spices [Clove, Cinnamon] preservative (INS 211).', 'Ingredients: Rice (Rice), Preservative (INS 211).', 'Ingredients: Spices (Pepper Preservative (INS 211)).', 'Ingredients: Stabilizer (INS 414) Preservative (INS 211).', 'Ingredients: Stabiliser (INS 414) Preservative (INS 211).', 'Ingredients: Emulsifying Agent (INS 322) Preservative (INS 211).', 'Ingredients: Rice (Rice) (100%).', 'Ingredients: Rice (Rice) as colouring.', 'Ingredients: Mixed Spices (Clove, Cinnamon, Chilli).', 'Ingredients: Rice (Rice) with salt (1%).', 'Ingredients: Rice (Rice) and Preservative (INS 211).', 'Ingredients: Rice (Rice) Preservative free (claim).', 'Ingredients: Rice (Rice) Natural Flavour (vanilla).'] + WATER_CONTROLS + [
     BISCUIT,
+    "Ingredients: sugar, wheat flour, palm oil, emulsifier (INS 322 or INS 471), salt, raising agent (INS 500).",
+    "Ingredients: sugar, Emulsifier [INS 322  AND  INS 471], salt.",
+    "Ingredients: sugar, emulsifier (322 and 471), salt.",
+    "Ingredients: sugar, emulsifier (INS 322 or INS 211), salt.",
     "Ingredients: Whole wheat flour.",
     (ROOT / "tests/fixtures/native_n08_readings/second.txt").read_text(),
     "Ingredients: Pasteurized Buffalo Milk Fat 6.00% Min., SNF 9.00% Min. Allergen Information: Contains Milk",
