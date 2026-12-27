@@ -670,6 +670,8 @@ def analyse_text(text: str, *, source: str = "ocr") -> Analysis:
     vocab_last = False      # the list runs on and its last item is not in the vocabulary, but that item does not look cut off: a vocabulary gap, not a truncation
     if parsed.unbalanced_brackets:
         truncation = "ingredient list looks truncated (unclosed bracket)"
+    elif parsed.interrupted:
+        truncation = "ingredient list looks truncated (interrupted by nutrition information)"
     elif parsed.open_ended:
         truncation = 'ingredient list looks truncated (the list ends with "..." or "etc": send the rest of the ingredient panel)'
     elif not parsed.terminated and not _recognisable(ings[-1]):

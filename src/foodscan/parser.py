@@ -126,6 +126,7 @@ class ParsedList:
     terminated: bool = False          # closed by full stop or stop-phrase
     unbalanced_brackets: bool = False
     open_ended: bool = False          # the list region ends on "...", an ellipsis or "etc": the rest of the panel was not shown
+    interrupted: bool = False
     declarations: list[str] = field(default_factory=list)  # "Contains ..." sentences after the list
     tail: str = ""                    # the text after the list as written (for the allergen and facility statements)
     sections: list[Section] = field(default_factory=list)
@@ -675,6 +676,33 @@ _MILK_COMPOSITION = re.compile(
     re.IGNORECASE)
 
 
+_TABLE_VALUE = re.compile(r"\d\s*(?:kcal|kj|mg|g|mcg|%)(?:\s|$)", re.I)
+
+
+def _resume_list(body: str) -> tuple[str, bool]:
+    """Only bridge a nutrition block when there is evidence of a continuation."""
+    stop = _STOP.search(body)
+    if not stop or not stop.group().lower().startswith("nutrition"):
+        return body, False
+    prefix = body[:stop.start()].rstrip()
+    pending = prefix.endswith((",", ";"))
+    rows = body[stop.start():].split("\n")
+    for index, row in enumerate(rows[1:], 1):
+        if not row or _TABLE_VALUE.search(row) or re.fullmatch(r"[\d.,% ]+", row):
+            continue
+        if _STOP.match(row):
+            break
+        heading = _find_heading(row)
+        if heading and heading[1] == "exact":
+            rows[index] = row[heading[0]:]
+        elif not ("," in row or (pending and row.endswith("."))):
+            return body, pending or (not prefix.endswith(".") and index > 1)
+        if not prefix or prefix.endswith(".") or not rows[index].strip():
+            return body, True
+        return prefix + (" " if pending else ", ") + "\n".join(rows[index:]), False
+    return body, pending
+
+
 def parse_ingredient_list(text: str, *, assume_list: bool = False) -> ParsedList:
     norm = _normalise_ws(text)
     found = _find_heading(norm)
@@ -688,6 +716,7 @@ def parse_ingredient_list(text: str, *, assume_list: bool = False) -> ParsedList
     terminated = False
     declarations: list[str] = []
     region_words = count_words(body)
+    body, interrupted = _resume_list(body)
 
     stop = _STOP.search(body)
     claim = _NEG_CLAIM.search(body)
@@ -749,6 +778,7 @@ def parse_ingredient_list(text: str, *, assume_list: bool = False) -> ParsedList
         terminated=terminated,
         unbalanced_brackets=unbalanced,
         open_ended=open_ended,
+        interrupted=interrupted,
         declarations=declarations,
         sections=sections,
         ignored=ignored,

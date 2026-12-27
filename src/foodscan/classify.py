@@ -898,8 +898,10 @@ def other_open_items(ings, skip=()) -> str:
 def classify_ingredients(ings: list[Ingredient], declarations: list[str] | None = None) -> Classification:
     strong: list[Driver] = []
     weak: list[Driver] = []
+    listed = set()
     for ing in ings:
         for h in _hits_for(ing):
+            listed.add((h.detail, frozenset(u.code for u in ing.ins)))
             d = Driver(ing.raw, h.detail, h.source, ing.section)
             (strong if h.strength == "strong" else weak).append(d)
     from .parser import split_items
@@ -909,15 +911,22 @@ def classify_ingredients(ings: list[Ingredient], declarations: list[str] | None 
             if any(u.class_conflict for u in ing.ins):
                 weak.append(Driver(clause, "declared class and local code mapping differ; entry unresolved", "label wording versus existing project mapping; no source resolves this mismatch"))
                 continue
+            # The list supplies the driver and its section. Keep the declaration
+            # for provenance, and keep distinct codes sharing the same class.
+            codes = frozenset(u.code for u in ing.ins)
             # Keep existing positive cosmetic declarations. Other additive/code
             # evidence blocks an unsupported lower-group answer, not a new Group 4 route.
             for h in _hits_for(ing):
+                if (h.detail, codes) in listed:
+                    continue
                 if h.strength != "strong":
                     weak.append(Driver(clause, h.detail, h.source))
                 elif h.marker_class == "ins":
                     weak.append(Driver(clause, "code stated outside ingredient list; verify declaration before using its mapped marker", h.source))
             for pat, row in _markers():
                 if row["strength"] == "strong" and row["marker_class"] == "cosmetic_additive" and pat.search(ing.text):
+                    if (f'"{row["term"]}" (cosmetic_additive)', codes) in listed:
+                        continue
                     strong.append(Driver(decl, f'declared in "Contains" statement: "{row["term"]}"', row["source"]))
 
     if strong:
