@@ -1,9 +1,12 @@
 """dairy-cultures-1: "dairy cultures" is a label class name with no source definition. Name-only recognition, no group by analogy."""
 import csv
+import sys
 from pathlib import Path
 
 import pytest
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+from count_heads import NON_PLACED, counts
 from foodscan.pipeline import analyse_text
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,12 +16,25 @@ def a(t):
     return analyse_text("Ingredients: " + t + ".", source="text")
 
 
-def test_row_is_culture_kind_and_cites_the_label_record():
-    rows = {r["term"]: r for r in csv.DictReader(open(ROOT / "src" / "foodscan" / "resources" / "lexicon.csv"))}
-    r = rows["dairy cultures"]
-    assert r["kind"] == "culture"
-    assert "USDA FoodData Central 392267" in r["source"] and "CC0 1.0" in r["source"]
-    assert "no class definition" in r["source"]
+def test_exact_usda_row_has_no_group_and_is_excluded_from_placed_class_counts():
+    with (ROOT / "src" / "foodscan" / "resources" / "lexicon.csv").open(newline="") as f:
+        rows = list(csv.DictReader(f))
+    matches = [r for r in rows if r["term"] == "dairy cultures"]
+    assert len(matches) == 1
+    r = matches[0]
+    assert r["kind"] in NON_PLACED
+    assert r["source"] == (
+        'USDA FoodData Central (CC0 1.0), record 392267, label text "dairy cultures". '
+        "Naming only: the label term is a class name, but no source read defines the class; "
+        "a starter culture carries no processing signal of its own, so no group is assigned."
+    )
+    assert "group" not in r
+
+    c = counts()
+    assert c["rows"] == len(rows)
+    assert c["placed_rows"] == sum(row["kind"] not in NON_PLACED for row in rows)
+    assert r["kind"] in NON_PLACED
+    assert a("DAIRY CULTURES").group is None
 
 
 def test_culture_beside_milk_and_salt_keeps_the_group_the_salt_decides():

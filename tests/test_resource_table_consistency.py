@@ -52,7 +52,7 @@ def test_every_marker_row_cites_a_research_class():
     assert bad == [], f"markers.csv rows without a known marker class and a research citation: {bad}"
 
 
-PLACEMENT_CLAUSE = re.compile(r"[Gg]roup\s*[1-4]\b|Table [13]\b|\bclause\b")
+PLACEMENT_CLAUSE = re.compile(r"[Gg]roup\s*[1-4]\b|Table [13]\b|\bclause\b|\bno group\b")
 
 
 def test_placed_rows_carry_a_placement_clause_and_unplaced_rows_an_abstention_reason():
