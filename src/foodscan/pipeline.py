@@ -12,7 +12,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from .classify import named_water_unresolved, plain_juice_stated, nested_juice_unresolved, _MILK_TERMS, is_fat_row, is_source_word_fat_row, lookup as _lookup, lexicon as _lexicon, Driver, _hits_for, classify_ingredients, nested_unplaced, colour_note_only, ingredient_marker_terms, sweetener_foods_only, is_colour_note, is_recognised, marker_terms
-from .normalise import Ingredient, InsUse, normalise_list
+from .normalise import Ingredient, InsUse, _JOINED_CODES, normalise_list
 from .ocr import OcrEngine, TesseractOcr
 from .normalise import _ins_reference, is_additive_absence_claim
 from .tables import load_table
@@ -614,7 +614,21 @@ def analyse_text(text: str, *, source: str = "ocr") -> Analysis:
         + [name for i in ings for name in nested_juice_unresolved(i)]
         + [name for i in ings for name in named_water_unresolved(i, len(ings) == 1)]))
     declaration_evidence = [i for decl in parsed.declarations for i in normalise_list(split_items(re.sub(r"^contains?\s*:?[ ]*", "", decl, flags=re.IGNORECASE))) if i.ins or _hits_for(i)]
-    uses = [u for i in ings for u in i.ins] + [replace(u, declaration_only=True) for i in declaration_evidence for u in i.ins]
+    # Parsing collapses whitespace; recover the original spelling for shared-code display only.
+    occurrences: dict[str, int] = {}
+    def display_uses(ing: Ingredient, declaration_only: bool = False) -> list[InsUse]:
+        shared = next((u.declared for u in ing.ins
+                       if u.declared == ing.raw.strip() and _JOINED_CODES.search(u.declared)), None)
+        if shared:
+            pattern = r"\s+".join(re.escape(part) for part in shared.split())
+            matches = list(re.finditer(pattern, text))
+            index = occurrences.get(shared, 0)
+            occurrences[shared] = index + 1
+            if index < len(matches):
+                shared = matches[index].group()
+        return [replace(u, declared=shared if shared and u.declared == ing.raw.strip() else u.declared,
+                        declaration_only=declaration_only) for u in ing.ins]
+    uses = [u for i in ings for u in display_uses(i)] + [u for i in declaration_evidence for u in display_uses(i, True)]
     section_suspects = suspect_section_items(items)
     section_warnings = [f'"{it}" contains a colon, so a section label may not have been split from the ingredient before it'
                         for it in section_suspects] + amp_notes

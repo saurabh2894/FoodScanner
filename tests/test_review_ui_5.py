@@ -35,6 +35,13 @@ out.sources=await p.locator('#result .driver-evidence .src').allTextContents();
 await p.fill('#label-text','Ingredients: rice, preservative.');
 await p.click('#analyse');
 out.uncited=await p.locator('#result .driver-evidence .src').allTextContents();
+await p.fill('#label-text','Ingredients: sugar, wheat flour, palm oil, emulsifier (INS 322 or INS 471), salt, raising agent (INS 500).');
+await p.click('#analyse');
+out.joinedHeadline=await p.locator('#result h2').first().innerText();
+await p.locator('#result details.more > summary').click();
+out.joinedDrivers=await p.locator('#result .driver-name').allTextContents();
+out.joinedRows=await p.locator('#result .ins-row').allTextContents();
+out.joinedOverflow=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
 await b.close();srv.close();console.log(JSON.stringify(out));});
 """
 
@@ -94,6 +101,16 @@ def test_review_ui_5_details_wording():
         "https://creativecommons.org/licenses/by/4.0/",
     ]
     assert o["uncited"] == ["No open source we can cite for this word, so it stays uncertain."]
+
+    phrase = "emulsifier (INS 322 or INS 471)"
+    assert o["joinedHeadline"].startswith("NOVA group 4")
+    assert not o["joinedOverflow"]
+    assert phrase in o["joinedDrivers"]
+    for code in ("322", "471"):
+        row = next(row for row in o["joinedRows"] if row.startswith("INS " + code))
+        assert f'Declared on the label as: "{phrase}".' in row
+    raising_row = next(row for row in o["joinedRows"] if row.startswith("INS 500"))
+    assert 'Declared on the label as: "raising agent".' in raising_row
 
     # review-ui-9: a page-level landmark for screen readers, and a labelled result region
     assert o["mainLandmark"] == 1, o["mainLandmark"]

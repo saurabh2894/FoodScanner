@@ -18,6 +18,10 @@ _INS = re.compile(
     rf"(?<![a-z0-9])(?:ins|e)\s*[-:.]?\s*(?P<codes>{_CODE}(?:\s*(?:,|and|&|/)\s*{_CODE})*)",
 )
 _CODE_RE = re.compile(_CODE)
+_JOINED_CODES = re.compile(
+    rf"(?<![a-z0-9]){_CODE}\s+(?:or|and)\s+(?:(?:ins|e)\s*[-:.]?\s*)?{_CODE}(?![a-z0-9])",
+    re.IGNORECASE,
+)
 
 
 _ADDITIVE_CLASSES = {"cosmetic_additive", "ordinary_additive", "unlisted_additive"}
@@ -65,8 +69,12 @@ class InsUse:
 
     @property
     def role_notes(self) -> list[str]:
+        shared = bool(self.declared and _JOINED_CODES.search(self.declared))
         if self.class_conflict:
-            return [f'This entry declares {" & ".join(self.declared_roles)}, but at least one code has a different class in this project mapping. The mismatch is unresolved, not proof the label is wrong or that a code has no other function. No marker evidence from this entry is used.']
+            notes = [f'This entry declares {" & ".join(self.declared_roles)}, but at least one code has a different class in this project mapping. The mismatch is unresolved, not proof the label is wrong or that a code has no other function. No marker evidence from this entry is used.']
+            return ([f'Declared on the label as: "{self.declared}".'] if shared else []) + notes
+        if shared and not self.declared_roles:
+            return [f'Declared on the label as: "{self.declared}".']
         return role_notes(self.declared_roles, self.declared or "")
 
     @property
@@ -256,7 +264,7 @@ def normalise_ingredient(raw: str) -> Ingredient:
     name = strip_footnotes(name)
     inner = strip_footnotes(inner)
     roles = _declared_roles(name)
-    phrase = label_phrase(raw) if roles else None
+    phrase = raw.strip() if len(uses) > 1 and _JOINED_CODES.search(raw) else label_phrase(raw) if roles else None
     uses = [replace(u, ingredient=raw, declared=phrase, declared_roles=roles) for u in uses]
     if any(u.class_conflict for u in uses):
         uses = [replace(u, entry_conflict=True) for u in uses]
