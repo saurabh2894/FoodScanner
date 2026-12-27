@@ -19,13 +19,14 @@ def a(t):
 def test_exact_usda_row_has_no_group_and_is_excluded_from_placed_class_counts():
     with (ROOT / "src" / "foodscan" / "resources" / "lexicon.csv").open(newline="") as f:
         rows = list(csv.DictReader(f))
-    matches = [r for r in rows if r["term"] == "DAIRY CULTURES"]
+    matches = [r for r in rows if r["term"] == "dairy cultures"]
     assert len(matches) == 1
     r = matches[0]
     assert r["kind"] in NON_PLACED
     assert r["source"] == (
-        'USDA FoodData Central (CC0 1.0), record 392267, label text "DAIRY CULTURES" '
-        "(naming only; no class definition or placement)."
+        'USDA FoodData Central (CC0 1.0), record 392267, label text "dairy cultures". '
+        "Naming only: the label term is a class name, but no source read defines the class; "
+        "a starter culture carries no processing signal of its own, so no group is assigned."
     )
     assert "group" not in r
 
