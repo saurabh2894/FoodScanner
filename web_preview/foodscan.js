@@ -329,6 +329,27 @@
     }
     const countWords = (t) => (t.match(/[\p{L}\p{N}]+/gu) || []).length;
     const MILK_COMPOSITION = /^\s*((?:(?:pasteurized|pasteurised)\s+)?(?:buffalo milk|cow milk|goat milk|toned milk|double toned milk|milk))\s+(Fat\s*\d+(?:\.\d+)?\s*%\s*Min(?:imum)?\.?\s*,\s*SNF\s*\d+(?:\.\d+)?\s*%\s*Min(?:imum)?\.?)\s*$/i;
+    // Mirror parser._resume_list. Keep the original region word count.
+    function resumeList(body) {
+      const stop = STOP.exec(body);
+      if (!stop || !/^nutrition/i.test(stop[0])) return [body, false];
+      const prefix = body.slice(0, stop.index).trimEnd();
+      const pending = /[,;]$/.test(prefix);
+      const rows = body.slice(stop.index).split("\n");
+      for (let index = 1; index < rows.length; index++) {
+        const row = rows[index];
+        if (!row || /\d\s*(?:kcal|kj|mg|g|mcg|%)(?:\s|$)/i.test(row) || /^[\d.,% ]+$/.test(row)) continue;
+        if (STOP.exec(row)?.index === 0) break;
+        const heading = findHeading(row);
+        if (heading?.kind === "exact") rows[index] = row.slice(heading.end);
+        else if (!row.includes(",") && !(pending && row.endsWith(".")))
+          return [body, pending || (!prefix.endsWith(".") && index > 1)];
+        if (!prefix || prefix.endsWith(".") || !rows[index].trim()) return [body, true];
+        return [prefix + (pending ? " " : ", ") + rows.slice(index).join("\n"), false];
+      }
+      return [body, pending];
+    }
+
     function parseIngredientList(text, opts) {
       const assumeList = !!(opts && opts.assumeList);
       const norm = normaliseWs(text);
@@ -339,6 +360,8 @@
       else return { found: false };
       let terminated = false; const declarations = [];
       const regionWords = countWords(body);
+      const [resumed, interrupted] = resumeList(body);
+      body = resumed;
       let stop = STOP.exec(body);
       const claim = NEG_CLAIM.exec(body);
       if (claim) { const cs = claim.index + claim[0].length - claim[1].length; if (!stop || cs < stop.index) stop = { index: cs }; }   // a negation claim after the list is not an ingredient
@@ -375,7 +398,7 @@
         if (cur.length) { sections.push({ label: curLabel, items: cur }); items.push(...cur); }
       }
       if (!items.length) return { found: false };
-      return { found: true, items, terminated, unbalanced, openEnded, declarations, sections, composition, ignored: read.unread ? [collapse(read.unread)] : [], headingKind, headingText, regionWords, keptWords, tailWords: regionWords - keptWords, tail: collapse(bodyWithTail) };
+      return { found: true, items, terminated, unbalanced, openEnded, interrupted, declarations, sections, composition, ignored: read.unread ? [collapse(read.unread)] : [], headingKind, headingText, regionWords, keptWords, tailWords: regionWords - keptWords, tail: collapse(bodyWithTail) };
     }
 
     function* bracketGroups(raw) {
@@ -986,7 +1009,12 @@
     }
     function classifyIngredients(ings, declarations) {
       const strong = [], weak = [];
-      for (const ing of ings) for (const h of hitsFor(ing)) (h.strength === "strong" ? strong : weak).push({ ingredient: ing.raw, detail: h.detail, source: h.source, section: ing.section ?? null });
+      const listed = new Set();
+      const evidenceKey = (ing, detail) => JSON.stringify([detail, [...new Set(ing.ins.map(u => u.code))].sort()]);
+      for (const ing of ings) for (const h of hitsFor(ing)) {
+        listed.add(evidenceKey(ing, h.detail));
+        (h.strength === "strong" ? strong : weak).push({ ingredient: ing.raw, detail: h.detail, source: h.source, section: ing.section ?? null });
+      }
       for (const decl of declarations || []) {
         for (const clause of splitItemsText(decl.replace(/^contains?\s*:?[ ]*/i, ""))) {
           const ing = normaliseIngredient(clause);
@@ -994,11 +1022,13 @@
             weak.push({ingredient:clause, detail:"declared class and local code mapping differ; entry unresolved", source:"label wording versus existing project mapping; no source resolves this mismatch", section:null}); continue;
           }
           for (const h of hitsFor(ing)) {
+            if (listed.has(evidenceKey(ing, h.detail))) continue;
             if (h.strength !== "strong") weak.push({ingredient:clause, detail:h.detail, source:h.source, section:null});
             else if (h.marker_class === "ins") weak.push({ingredient:clause, detail:"code stated outside ingredient list; verify declaration before using its mapped marker", source:h.source, section:null});
           }
           for (const { re, row } of markers)
-            if (row.strength === "strong" && row.marker_class === "cosmetic_additive" && re.test(ing.text))
+            if (row.strength === "strong" && row.marker_class === "cosmetic_additive" && re.test(ing.text) &&
+                !listed.has(evidenceKey(ing, `"${row.term}" (cosmetic_additive)`)))
               strong.push({ingredient:decl,detail:`declared in "Contains" statement: "${row.term}"`,source:row.source,section:null});
         }
       }
@@ -1565,6 +1595,7 @@
       const common = { ingredients: items, ins: ings.flatMap((i) => displayUses(i)).concat(declarationEvidence.flatMap((i) => displayUses(i, true))), warnings: [...sectionWarnings], unassessed, unplaced, ignored: [...parsed.ignored], declared, allergen: tail.allergen, facility: tail.facility, heading: { kind: parsed.headingKind, text: parsed.headingText }, sections: sections.map((sec) => [sec.label, sec.items]) };
       let truncation = null, vocabLast = false;      // vocabLast: the last item is not in the vocabulary but does not look cut off (a vocabulary gap, not a truncation)
       if (parsed.unbalanced) truncation = "ingredient list looks truncated (unclosed bracket)";
+      else if (parsed.interrupted) truncation = "ingredient list looks truncated (interrupted by nutrition information)";
       else if (parsed.openEnded) truncation = 'ingredient list looks truncated (the list ends with "..." or "etc": send the rest of the ingredient panel)';
       else if (!parsed.terminated && !recognisableIng(ings[ings.length - 1])) {
         if (looksCutOff(ings[ings.length - 1])) truncation = `ingredient list looks truncated (ends mid-word: "${items[items.length - 1]}")`;
