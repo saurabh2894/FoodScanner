@@ -1,3 +1,4 @@
+# Manual check on machines without native OCR: reading rendered text needs Tesseract.
 import shutil
 
 import pytest
@@ -25,6 +26,7 @@ def test_engine_is_swappable():
     assert engine.extract_text("any") == "Ingredients: Salt."
 
 
+@pytest.mark.manual
 @pytest.mark.ocr
 @pytest.mark.skipif(shutil.which("tesseract") is None, reason="tesseract not installed")
 def test_real_tesseract_reads_rendered_text(tmp_path):

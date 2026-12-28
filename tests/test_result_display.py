@@ -1,3 +1,4 @@
+# Browser lane: test_browser_result_display_matches_python needs Playwright, Chromium and the built preview.
 import json
 import subprocess
 from pathlib import Path
@@ -144,6 +145,7 @@ def test_colon_quantity_in_cli_and_flask_driver():
     assert driver.ingredient == "Rice flour: 60 g"
 
 
+@pytest.mark.browser
 def test_browser_result_display_matches_python():
     # UPDATED (review-ui-3): the browser uses shopper-facing reasons and coverage instead of CLI status lines.
     mix = "We know the ingredients, but this mix does not fit our rules for group 1, 2 or 3."

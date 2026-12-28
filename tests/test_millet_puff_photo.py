@@ -1,3 +1,4 @@
+# Manual check on machines without native OCR: reading the millet puff photo needs Tesseract.
 """End to end on a REAL photo (tests/fixtures/millet_puff_label.jpg), the case that showed 'Not enough information'.
 
 The photo has "Puff 88%:" and "Seasoning 12%:" section labels with percentages; before the fix the list ended
@@ -15,6 +16,7 @@ PHOTO = Path(__file__).parent / "fixtures" / "millet_puff_label.jpg"
 needs_tesseract = pytest.mark.skipif(shutil.which("tesseract") is None, reason="tesseract not installed")
 
 
+@pytest.mark.manual
 @pytest.mark.ocr
 @needs_tesseract
 def test_real_photo_is_group4_with_sections():

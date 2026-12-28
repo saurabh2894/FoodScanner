@@ -23,4 +23,9 @@ foodscan = ["resources/*.csv", "web/templates/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["ocr: needs the tesseract binary (skipped if absent)"]
+addopts = "-m 'not browser'"
+markers = [
+    "ocr: needs the tesseract binary (skipped if absent)",
+    "manual: run on a machine with the required native tools",
+    "browser: run explicitly with Playwright, Chromium and the built preview",
+]
