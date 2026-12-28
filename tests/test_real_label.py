@@ -1,3 +1,4 @@
+# Manual check on machines without native OCR: reading the potato chip photo needs Tesseract.
 """A real label (potato chips, photographed small) found while testing: regression cases.
 
 Text below is the list as printed, typed by hand from the photo. The pack's own
@@ -80,6 +81,7 @@ def test_prepare_image_upscales_small_and_leaves_large():
     assert large.width == 1300
 
 
+@pytest.mark.manual
 @pytest.mark.ocr
 @pytest.mark.skipif(shutil.which("tesseract") is None, reason="tesseract not installed")
 def test_real_photo_end_to_end():

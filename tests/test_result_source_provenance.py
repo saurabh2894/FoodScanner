@@ -1,8 +1,13 @@
+# Browser lane: test_results_belong_to_the_active_input needs Playwright, Chromium and the built preview.
 """Deterministic cross-input provenance. Reader results are mocked, not real OCR."""
 from pathlib import Path
 import functools,http.server,json,os,subprocess,threading
+
+import pytest
+
 ROOT=Path(__file__).resolve().parent.parent
 
+@pytest.mark.browser
 def test_results_belong_to_the_active_input(tmp_path):
     logs=(tmp_path/'http.log').open('w')
     class Handler(http.server.SimpleHTTPRequestHandler):
