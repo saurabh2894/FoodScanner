@@ -20,6 +20,8 @@ def _ingredient_line(n: int, item: str) -> str:
 
 
 def format_analysis(a: Analysis) -> str:
+    if a.product_type == "cosmetic":
+        return f"{a.headline}\nRecognised from: {', '.join(a.cosmetic_markers)}"
     lines = []
     if a.ingredients and any(label for label, _ in a.sections):
         lines.append("Ingredients found:")

@@ -1,7 +1,7 @@
 """Evaluate the classifier over labelled samples.
 
 Reports TWO separate numbers, never one (research/03 "Reading the evaluation"):
-  * coverage: answered / total samples
+  * coverage: answered / food-label samples (cosmetic labels are counted separately, see cosmetic.py)
   * accuracy on answered samples vs labels.csv (provisional reference labels,
     not ground truth). Samples with status `uncertain` are excluded from
     accuracy but stay in the abstention analysis.
@@ -44,8 +44,18 @@ class Report:
     errors: list[tuple[Row, str]] = field(default_factory=list)
 
     @property
+    def food(self) -> list[Outcome]:
+        return [o for o in self.outcomes if o.analysis.product_type != "cosmetic"]
+
+    @property
+    def cosmetic(self) -> list[Outcome]:
+        """Labels routed away as cosmetic / personal care: counted on their own, outside coverage and abstentions."""
+        return [o for o in self.outcomes if o.analysis.product_type == "cosmetic"]
+
+    @property
     def total(self) -> int:
-        return len(self.outcomes)
+        """Food labels only: the coverage denominator."""
+        return len(self.food)
 
     @property
     def answered(self) -> list[Outcome]:
@@ -53,7 +63,7 @@ class Report:
 
     @property
     def abstained(self) -> list[Outcome]:
-        return [o for o in self.outcomes if not o.analysis.answered]
+        return [o for o in self.food if not o.analysis.answered]
 
     @property
     def scored(self) -> list[Outcome]:
@@ -151,6 +161,12 @@ def format_report(rep: Report) -> str:
         L.append(f"  - {o.row.file} ({ref}, label {o.row.status}): {o.analysis.reason}")
     if not rep.abstained:
         L.append("  (none)")
+
+    if rep.cosmetic:
+        L.append("")
+        L.append(f"Cosmetic or personal-care labels, not food, excluded from coverage ({len(rep.cosmetic)}):")
+        for o in rep.cosmetic:
+            L.append(f"  - {o.row.file}: {', '.join(o.analysis.cosmetic_markers)}")
 
     if rep.errors:
         L.append("")

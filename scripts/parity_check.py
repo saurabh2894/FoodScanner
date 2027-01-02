@@ -353,6 +353,7 @@ if _f07.exists():
 def py_result(text, source="ocr"):
     a = analyse_text(text, source=source)
     return {
+        "product_type": a.product_type, "cosmetic_markers": a.cosmetic_markers,
         "answered": a.answered, "group": a.group, "reason": a.reason, "headline": a.headline,
         "ingredients": a.ingredients, "warnings": a.warnings, "unassessed": a.unassessed, "unplaced": a.unplaced, "ignored": a.ignored, "declared": a.declared, "heading": a.heading, "completeness": a.completeness,
         "sections": [[label, list(items)] for label, items in a.sections],
@@ -1163,7 +1164,7 @@ NODE = """
 const fs = require('fs');
 const E = require(process.argv[2]).createEngine(JSON.parse(fs.readFileSync(process.argv[3], 'utf8')));
 const corpus = JSON.parse(fs.readFileSync(process.argv[4], 'utf8'));  // [text, source] pairs
-const pick = (a) => ({answered: a.answered, group: a.group, reason: a.reason, headline: a.headline,
+const pick = (a) => ({product_type: a.product_type || "food", cosmetic_markers: a.cosmetic_markers || [], answered: a.answered, group: a.group, reason: a.reason, headline: a.headline,
   ingredients: a.ingredients, warnings: a.warnings, unassessed: a.unassessed, unplaced: a.unplaced, ignored: a.ignored, declared: a.declared, heading: a.heading, completeness: a.completeness, sections: a.sections, drivers: a.drivers, ins: a.ins});
 process.stdout.write(JSON.stringify(corpus.map(([t, source]) => pick(E.analyseText(t, { source })))));
 """
@@ -1780,6 +1781,16 @@ _peel_pf = ["Garlic Powder Seasoning : Onion", "Red chilli powder Sauce : Onion"
             "Cumin Dressing : Onion", "Cumin Base : Onion", "Tomato Concentrate Base : Onion", "Paprika Extract Seasoning : Onion", "Wheat Flour Premix : Onion", "Rice Noodles Soup (22.7%): Onion",
             "Rice Puff Sprinkler : Onion", "Corn Syrup Seasoning : Onion", "Whole Wheat Flour Seasoning : Onion", "Mystery Seasoning : Onion", "Seasoning : Onion", "Rice Bran Oil. Seasoning : Onion"]
 PAIRS += [("Ingredients: Rice, " + i + ", salt.", s) for i in _peel_pf for s in ["ocr", "text"]]
+TOTAL = len(PAIRS)
+
+
+# cosmetic-guard routing parity. Synthetic controls, not accuracy evidence.
+_cosmetic = ["Ingredients: Aqua, Sodium Laureth Sulfate, Cocamidopropyl Betaine, Parfum.", "Ingredients: Aqua (Water), Glycerin, Parfum 0.5%, Methylparaben.", "INGREDIENTS Water/Aqua, Glycerin, Fragrance.",
+             "Purified Water, Sodium Lauryl Sulphate, Propyl Paraben, Dimethicone", "Sodium palmate, glycerin. For external use only.", "Ingredients: Water, Glycerin, Phenoxyethanol.",
+             "Ingredients: Water, Sugar, Preservative (Sodium methyl paraben).", "Ingredients: Water, Vegetable oil, Antifoaming agent (Dimethicone).", "Ingredients: Sugar, Rose Water, Fragrance.",
+             "Ingredients: Carbonated Water, Sugar, Fragrance.", "Ingredients: Water, Sugar. Phenoxyethanol free.", "Ingredients: Sugar, Wheat flour, Salt.", "Ingredients: Water, Methylparaben, Propylparaben.",
+             "Ingredients: Water, Salt. Free from cocamidopropyl betaine.", "", "Ingredients: Aqua, Salt."]
+PAIRS += [(t, s) for t in _cosmetic for s in ["ocr", "text"]]
 TOTAL = len(PAIRS)
 
 
