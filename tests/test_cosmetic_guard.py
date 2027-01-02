@@ -1,5 +1,11 @@
-"""Cosmetic / personal-care routing guard (cosmetic.py). Synthetic texts, not real-label validation."""
+"""Cosmetic / personal-care routing guard (cosmetic.py). Synthetic texts, not real-label validation.
+
+Why the rule leans towards food: a false positive is worse than a missed cosmetic in a food app. A rose or kewra syrup that lists water,
+sugar, rose and fragrance must not be told it is not a food label. So water (or aqua) never counts towards the guard, and a label that
+starts with water needs a decisive marker. The accepted cost is that some water-first cosmetics go through the food path (MISSED below).
+"""
 import csv
+import re
 from pathlib import Path
 
 import pytest
@@ -13,14 +19,25 @@ from foodscan.tables import load_table
 SHAMPOO = "Ingredients: Aqua, Sodium Laureth Sulfate, Cocamidopropyl Betaine, Parfum, Methylparaben."
 COSMETIC = [
     SHAMPOO,
+    "Ingredients: Glycerin, Parfum 0.5%, Sodium Lauryl Sulphate.",       # two supporting, no water first
+    "Ingredients: Glycerin, Fragrance, Propyl Paraben.",                 # one supporting, one shared
+    "INGREDIENTS Water/Aqua, Glycerin, Phenoxyethanol.",                 # water first, but a decisive marker
+    "Ingredients: Water, Glycerin, Phenoxyethanol.",
+    "Sodium palmate, glycerin. For external use only.",
+]
+# water first and no decisive marker: deliberately left to the food path
+MISSED = [
     "Ingredients: Water (Aqua), Glycerin, Parfum 0.5%.",
     "INGREDIENTS Water/Aqua, Glycerin, Fragrance.",
     "Ingredients: Aqua, Glycerin, Propylparaben.",
     "Ingredients: Purified Water, Sodium Lauryl Sulphate, Methyl Paraben.",
-    "Ingredients: Water, Glycerin, Phenoxyethanol.",
-    "Sodium palmate, glycerin. For external use only.",
 ]
 FOOD = [
+    "Ingredients: Water, Sugar, Rose, Fragrance.",                                # rose syrup
+    "Ingredients: Water, Sugar, Kewra, Fragrance, Preservative (Sodium methyl paraben).",
+    "Ingredients: Rose Water, Fragrance, Dimethicone.",
+    "Ingredients: Carbonated Water, Fragrance, Dimethicone.",
+    "Water, Sugar, Fragrance. Dermatologically tested.",                          # even two supporting markers
     "Ingredients: Water, Sugar, Preservative (Sodium methyl paraben).",          # water first and a paraben are food too
     "Ingredients: Water, Methylparaben, Propylparaben.",                          # shared markers never add up
     "Ingredients: Water, Vegetable oil, Antifoaming agent (Dimethicone).",
@@ -45,7 +62,7 @@ def test_cosmetic_label_is_named_and_gets_no_group_and_no_score(text, source):
     assert MESSAGE in out and NOT_ENOUGH not in out and "%" not in out.split("Recognised from")[0]
 
 
-@pytest.mark.parametrize("text", FOOD)
+@pytest.mark.parametrize("text", FOOD + MISSED)
 def test_food_label_with_a_cosmetic_sounding_word_is_not_caught(text):
     a = analyse_text(text, source="text")
     assert cosmetic_markers(text) == [] and a.product_type == "food" and a.headline != MESSAGE
@@ -88,8 +105,14 @@ def test_coverage_excludes_cosmetic_rows(tmp_path):
 def test_every_marker_row_has_a_read_source_and_a_known_tier():
     for row in load_table("cosmetic_markers.csv"):
         assert "https://pmc.ncbi.nlm.nih.gov/articles/PMC" in row["source"], row["term"]
-        assert row["tier"] in {"decisive", "supporting", "shared"} and row["where"] in {"first", "item", "anywhere"}
+        assert row["tier"] in {"decisive", "supporting", "shared", "gate"} and row["where"] in {"first", "item", "anywhere"}
+        assert re.search(r"\(read \d{4}-\d{2}-\d{2}, CC BY( 4\.0)?\)", row["source"]), row["term"]      # openly licensed only: no NC, no ND
         assert "NOVA rule" in row["source"]
+
+
+def test_water_and_aqua_are_a_gate_and_never_a_marker():
+    assert {r["term"]: r["tier"] for r in load_table("cosmetic_markers.csv") if r["term"] in ("water", "aqua")} == {"water": "gate", "aqua": "gate"}
+    assert cosmetic_markers("Ingredients: Aqua, Sodium Laureth Sulfate.") == ["sodium laureth sulfate"]
 
 
 def test_markers_stay_out_of_the_nova_tables():
