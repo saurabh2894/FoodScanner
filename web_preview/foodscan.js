@@ -1507,20 +1507,19 @@
       const items = cosmeticItems(flat);
       const heading = /\bingredients?\s*[:\-]/.exec(flat) || /\bingredients?\b/.exec(flat);
       const listed = cosmeticItems(heading ? flat.slice(heading.index + heading[0].length) : flat);
-      let first = listed.slice(0, 2).map((i) => i.replace(/^(?:purified|deionised|deionized|demineralised|demineralized|distilled|dm)\s+/, ""));
-      if (first[0] === "water" && first[1] === "aqua") first = ["aqua"];
+      let waterFirst = false;                        // gate, not a marker: a label starting with water needs a decisive marker
       const found = new Map();                       // key -> [tier, term]
       for (const row of T.cosmetic_markers) {
         const term = row.term;
         let hit;
-        if (row.where === "first") hit = first[0] === term;
-        else if (row.where === "item") hit = items.includes(term);
+        if (row.tier === "gate") { waterFirst = waterFirst || (listed.length > 0 && new RegExp(`\\b${term}\\b`).test(listed[0])); continue; }
+        if (row.where === "item") hit = items.includes(term);
         else hit = [...flat.matchAll(new RegExp(`(?<![a-z])${esc(term)}(?![a-z])`, "g"))].some((m) =>
           !/(?:\bno|\bfree from|\bfree of|\bwithout)\s+(?:added\s+)?$/.test(flat.slice(0, m.index)) && !/^s?[\s-]*free\b/.test(flat.slice(m.index + term.length)));
         if (hit && !found.has(row.key)) found.set(row.key, [row.tier, term]);
       }
       const tiers = [...found.values()].map((v) => v[0]), supporting = tiers.filter((t) => t === "supporting").length;
-      if (tiers.includes("decisive") || supporting >= 2 || (supporting && tiers.includes("shared"))) return [...found.values()].map((v) => v[1]);
+      if (tiers.includes("decisive") || (!waterFirst && (supporting >= 2 || (supporting && tiers.includes("shared"))))) return [...found.values()].map((v) => v[1]);
       return [];
     }
 

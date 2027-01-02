@@ -1789,7 +1789,8 @@ _cosmetic = ["Ingredients: Aqua, Sodium Laureth Sulfate, Cocamidopropyl Betaine,
              "Purified Water, Sodium Lauryl Sulphate, Propyl Paraben, Dimethicone", "Sodium palmate, glycerin. For external use only.", "Ingredients: Water, Glycerin, Phenoxyethanol.",
              "Ingredients: Water, Sugar, Preservative (Sodium methyl paraben).", "Ingredients: Water, Vegetable oil, Antifoaming agent (Dimethicone).", "Ingredients: Sugar, Rose Water, Fragrance.",
              "Ingredients: Carbonated Water, Sugar, Fragrance.", "Ingredients: Water, Sugar. Phenoxyethanol free.", "Ingredients: Sugar, Wheat flour, Salt.", "Ingredients: Water, Methylparaben, Propylparaben.",
-             "Ingredients: Water, Salt. Free from cocamidopropyl betaine.", "", "Ingredients: Aqua, Salt."]
+             "Ingredients: Water, Salt. Free from cocamidopropyl betaine.",
+             "Ingredients: Water, Sugar, Rose, Fragrance.", "Ingredients: Rose Water, Fragrance, Dimethicone.", "Ingredients: Glycerin, Fragrance, Propyl Paraben.", "", "Ingredients: Aqua, Salt."]
 PAIRS += [(t, s) for t in _cosmetic for s in ["ocr", "text"]]
 TOTAL = len(PAIRS)
 

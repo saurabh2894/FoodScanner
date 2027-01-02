@@ -46,8 +46,10 @@ Reports processing level only. Local only (localhost), no paid APIs, no network 
 - Never output health judgements ("healthy", "unhealthy", "should not be eaten").
 - Cosmetic-label guard (owner request, 2027-01-02): a ROUTING GUARD, NOT A NOVA CLASSIFICATION RULE. cosmetic.py (mirrored in foodscan.js) runs before classification
   and only decides whether the text is a food label. A cosmetic or personal-care label is named and stops there: no group, no recognition figure, and evaluate.py counts it
-  apart from coverage. It is a different product type, not a food abstention. Rule: 1 decisive marker, or 2 supporting, or 1 supporting plus 1 shared; shared markers (water
-  first, parabens, dimethicone, which food labels carry too) never decide on their own. Markers and sources: resources/cosmetic_markers.csv. Never reuse them as NOVA markers.
+  apart from coverage. It is a different product type, not a food abstention. Rule: 1 decisive marker, or 2 supporting, or 1 supporting plus 1 shared; shared markers
+  (parabens, dimethicone, which food labels carry too) never decide on their own. Water or aqua never counts, and a label starting with water needs a decisive marker:
+  turning a real food away is worse than missing a cosmetic. Markers and sources: resources/cosmetic_markers.csv, openly licensed (CC BY) sources only, licence recorded
+  in each row. Never reuse them as NOVA markers.
 - No ingredient-count rules. Short lists can be UPF; long lists of foods can be group 3.
 - Every rule or mapping entry cites its source (research/ file or external reference).
   If research is ambiguous, ask before inventing a rule.
