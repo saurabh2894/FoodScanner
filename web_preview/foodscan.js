@@ -1195,7 +1195,7 @@
     const MIN_CHARS = 20, MIN_ALPHA_RATIO = 0.5;
 
     function abstain(reason, text, extra) {
-      return Object.assign({ answered: false, group: null, reason, ingredients: [], drivers: [], ins: [], warnings: [], sections: [], unassessed: [], unplaced: [], ignored: [], declared: [], allergen: [], facility: [], heading: { kind: "none", text: "" }, completeness: { status: "uncertain", heading: "none", reasons: ["no ingredient list was read"], list_share: 0.0, whole_list: false, words: { region: 0, in_list: 0, declared: 0, allergen: 0, facility: 0, excluded: 0, not_read: 0, unaccounted: 0 }, assessed: { items: 0, not_assessed: 0 } }, text }, extra || {}, { headline: `${NOT_ENOUGH}: ${reason}` });
+      return Object.assign({ answered: false, group: null, reason, ingredients: [], drivers: [], ins: [], warnings: [], sections: [], unassessed: [], unplaced: [], ignored: [], declared: [], allergen: [], facility: [], heading: { kind: "none", text: "" }, completeness: { status: "uncertain", heading: "none", reasons: ["no ingredient list was read"], list_share: 0.0, whole_list: false, words: { region: 0, in_list: 0, declared: 0, allergen: 0, facility: 0, excluded: 0, not_read: 0, unaccounted: 0 }, assessed: { items: 0, not_assessed: 0 } }, text }, extra || {}, { headline: extra && extra.product_type === "cosmetic" ? reason : `${NOT_ENOUGH}: ${reason}` });
     }
     const recognisableIng = (ing) => isRecognised(ing.name) || ing.ins.length > 0 || hitsFor(ing).length > 0;
     // words and phrases of the vocabulary tables, for telling a cut-off fragment from an unknown whole word (mirrors pipeline._looks_cut_off)
@@ -1497,10 +1497,39 @@
       return words;
     }
     const ENTITIES = [["&quot;", '"'], ["&#39;", "'"], ["&apos;", "'"], ["&lt;", "<"], ["&gt;", ">"], ["&nbsp;", " "], ["&amp;", "&"]];
+    /* ---------- cosmetic / personal-care guard: mirrors src/foodscan/cosmetic.py ----------
+     * A ROUTING GUARD, NOT A NOVA CLASSIFICATION RULE: it only decides whether the text is a food label at all. */
+    const COSMETIC_MESSAGE = "This looks like a cosmetic or personal-care label, not a food label. No NOVA group is given.";
+    const cosmeticItems = (t) => t.replace(/(\d)\.(?=\d)/g, "$1 ").split(/[,;:.|/()\[\]{}\u2022\u00b7]/)
+      .map((p) => stripChars(p.replace(/\s*\d+(?:\s\d+)?\s*%/g, "").trim(), " *-")).filter(Boolean);
+    function cosmeticMarkers(text) {
+      const flat = collapse(text.toLowerCase());
+      const items = cosmeticItems(flat);
+      const heading = /\bingredients?\s*[:\-]/.exec(flat) || /\bingredients?\b/.exec(flat);
+      const listed = cosmeticItems(heading ? flat.slice(heading.index + heading[0].length) : flat);
+      let first = listed.slice(0, 2).map((i) => i.replace(/^(?:purified|deionised|deionized|demineralised|demineralized|distilled|dm)\s+/, ""));
+      if (first[0] === "water" && first[1] === "aqua") first = ["aqua"];
+      const found = new Map();                       // key -> [tier, term]
+      for (const row of T.cosmetic_markers) {
+        const term = row.term;
+        let hit;
+        if (row.where === "first") hit = first[0] === term;
+        else if (row.where === "item") hit = items.includes(term);
+        else hit = [...flat.matchAll(new RegExp(`(?<![a-z])${esc(term)}(?![a-z])`, "g"))].some((m) =>
+          !/(?:\bno|\bfree from|\bfree of|\bwithout)\s+(?:added\s+)?$/.test(flat.slice(0, m.index)) && !/^s?[\s-]*free\b/.test(flat.slice(m.index + term.length)));
+        if (hit && !found.has(row.key)) found.set(row.key, [row.tier, term]);
+      }
+      const tiers = [...found.values()].map((v) => v[0]), supporting = tiers.filter((t) => t === "supporting").length;
+      if (tiers.includes("decisive") || supporting >= 2 || (supporting && tiers.includes("shared"))) return [...found.values()].map((v) => v[1]);
+      return [];
+    }
+
     function analyseText(text, opts) {
       const source = (opts && opts.source) || "ocr";
       if (source !== "ocr" && source !== "text") throw new Error("source must be 'ocr' or 'text'");
       for (const [a, b] of ENTITIES) text = text.split(a).join(b);
+      const markers = cosmeticMarkers(text);       // routing guard, before any classification; NOT a NOVA rule
+      if (markers.length) return abstain(COSMETIC_MESSAGE, text, { product_type: "cosmetic", cosmetic_markers: markers });
       const compact = text.replace(/\s+/g, "");
       const chars = [...compact];
       const alphaShare = () => chars.filter((c) => /\p{L}/u.test(c)).length / chars.length;

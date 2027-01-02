@@ -3,7 +3,8 @@
 Input: a JSON list of {"code", "name", "text"} rows (the label format used for the frozen label corpora). Each `text` is analysed with this build's
 classifier on the text path (no OCR, no tesseract). Printed, in this order and shape (plain text, one figure per line):
 
-  labels: N                      rows in the file
+  labels: N                      food labels in the file: the same total evaluate.py uses for coverage
+  cosmetic_excluded: N           rows routed away as cosmetic or personal care (cosmetic.py); in no other figure
   items: N                       ingredient items read across all labels (Analysis.completeness["assessed"]["items"])
   not_assessed: N                items the engine could not judge (Analysis.completeness["assessed"]["not_assessed"]: unrecognised, unplaced, bracket
                                  or colon items needing review)
@@ -49,8 +50,12 @@ def load_labels(path: Path) -> list[dict]:
 def coverage(rows: list[dict]) -> dict:
     items = not_assessed = with_group = 0
     seen_in: Counter = Counter()
+    cosmetic = 0
     for r in rows:
         a = analyse_text(r["text"], source="text")
+        if a.product_type == "cosmetic":
+            cosmetic += 1
+            continue
         assessed = a.completeness["assessed"]
         items += assessed["items"]
         not_assessed += assessed["not_assessed"]
@@ -58,12 +63,12 @@ def coverage(rows: list[dict]) -> dict:
         for term in {" ".join(u.lower().split()) for u in a.unassessed if GROUP_NAME_NOTE not in u}:      # once per label
             seen_in[term] += 1
     top = sorted(seen_in.items(), key=lambda kv: (-kv[1], kv[0]))[:TOP]
-    return {"labels": len(rows), "items": items, "not_assessed": not_assessed, "labels_with_group": with_group, "top": top,
+    return {"labels": len(rows) - cosmetic, "cosmetic_excluded": cosmetic, "items": items, "not_assessed": not_assessed, "labels_with_group": with_group, "top": top,
             "recognition_pct": f"{100 * (items - not_assessed) / items:.1f}" if items else "n/a"}
 
 
 def render(c: dict) -> str:
-    lines = [f"labels: {c['labels']}", f"items: {c['items']}", f"not_assessed: {c['not_assessed']}", f"recognition_pct: {c['recognition_pct']}",
+    lines = [f"labels: {c['labels']}", f"cosmetic_excluded: {c['cosmetic_excluded']}", f"items: {c['items']}", f"not_assessed: {c['not_assessed']}", f"recognition_pct: {c['recognition_pct']}",
              f"labels_with_group: {c['labels_with_group']}", f"top_unrecognised ({TOP}):"]
     lines += [f"{n}\t{term}" for term, n in c["top"]]
     return "\n".join(lines)

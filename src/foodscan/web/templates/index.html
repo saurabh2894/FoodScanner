@@ -34,7 +34,14 @@
 <div class="card error"><strong>Error:</strong> {{ error }}</div>
 {% endif %}
 
-{% if result %}
+{% if result and result.product_type == "cosmetic" %}
+<div class="card abstain">
+  <h2>Not a food label</h2>
+  <p class="classification-reason">{{ result.headline }}</p>
+  <p class="src">Recognised from: {{ result.cosmetic_markers|join(", ") }}</p>
+  <details><summary>Raw OCR text</summary><pre style="white-space: pre-wrap">{{ result.extracted_text }}</pre></details>
+</div>
+{% elif result %}
 {% macro ingredient_item(item) -%}
   {% set name, quantity = item|ingredient_display(colon_quantities=true) -%}
   <li><span class="ingredient-name">{{ name }}</span>{% if quantity %} <span class="ingredient-quantity">{{ quantity }}</span>{% endif %}</li>

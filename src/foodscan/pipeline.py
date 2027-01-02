@@ -13,6 +13,7 @@ from pathlib import Path
 
 from .classify import named_water_unresolved, plain_juice_stated, nested_juice_unresolved, _MILK_TERMS, is_fat_row, is_source_word_fat_row, lookup as _lookup, lexicon as _lexicon, Driver, _hits_for, classify_ingredients, nested_unplaced, colour_note_only, ingredient_marker_terms, sweetener_foods_only, is_colour_note, is_recognised, marker_terms
 from .normalise import Ingredient, InsUse, _JOINED_CODES, normalise_list
+from .cosmetic import MESSAGE as COSMETIC_MESSAGE, cosmetic_markers
 from .ocr import OcrEngine, TesseractOcr
 from .normalise import _ins_reference, is_additive_absence_claim
 from .tables import load_table
@@ -71,8 +72,15 @@ class Analysis:
         "words": {"region": 0, "in_list": 0, "declared": 0, "allergen": 0, "facility": 0, "excluded": 0, "not_read": 0, "unaccounted": 0},
         "assessed": {"items": 0, "not_assessed": 0}})
 
+    # Routing guard (cosmetic.py), not a NOVA rule: "cosmetic" means the text is not a food label at all, so there is no group,
+    # no items and no recognition figure. This is a different product type, not a food abstention.
+    product_type: str = "food"
+    cosmetic_markers: list[str] = field(default_factory=list)
+
     @property
     def headline(self) -> str:
+        if self.product_type == "cosmetic":
+            return COSMETIC_MESSAGE
         if self.answered:
             return f"NOVA group {self.group}: {GROUP_NAMES[self.group]}"
         return f"{NOT_ENOUGH}: {self.reason}"
@@ -550,6 +558,9 @@ def analyse_text(text: str, *, source: str = "ocr") -> Analysis:
     if source not in ("ocr", "text"):
         raise ValueError(f"source must be 'ocr' or 'text', not {source!r}")
     text = _decode_entities(text)
+    markers = cosmetic_markers(text)        # routing guard, runs before any classification; NOT a NOVA rule
+    if markers:
+        return _abstain(COSMETIC_MESSAGE, text, product_type="cosmetic", cosmetic_markers=markers)
     compact = re.sub(r"\s+", "", text)
 
     if source == "text":
@@ -782,7 +793,7 @@ RETAKE_GUIDANCE = ("No ingredient list could be read from this photo. Retake it:
 def analyse_image(path: str | Path, ocr: OcrEngine | None = None) -> Analysis:
     """Raises ocr.OcrUnavailable if the OCR backend cannot run (an error, not an abstention)."""
     result = _read_image(path, ocr or TesseractOcr())
-    if not result.ingredients:
+    if not result.ingredients and result.product_type == "food":
         result.retake = RETAKE_GUIDANCE      # no list read: tell the user how to retake the photo (never attached to a found list or to pasted text)
     return result
 
@@ -790,12 +801,16 @@ def analyse_image(path: str | Path, ocr: OcrEngine | None = None) -> Analysis:
 def _read_image(path, engine) -> Analysis:
     first = analyse_text(engine.extract_text(path), source="ocr")
     alt = getattr(engine, "extract_text_alt", None)
+    if first.product_type == "cosmetic":
+        return first
     clean = first.answered and first.completeness["status"] == "complete" and not first.ins_mappings
     if alt is None or clean:
         return first
     # One bounded second pass for photos that did not read cleanly, and for any reading that holds additive codes (digits are the
     # characters OCR confuses most). The better yield is kept; ties keep the first reading. Codes, section labels and extracted ingredient items are compared for review only.
     second = analyse_text(alt(path), source="ocr")
+    if second.product_type == "cosmetic":      # either reading showing a cosmetic label routes the photo away
+        return second
     chosen = second if _ocr_yield(second) > _ocr_yield(first) else first
     note = ocr_code_disagreement([u.code for u in first.ins_mappings], [u.code for u in second.ins_mappings])
     if note:
